@@ -1,9 +1,7 @@
-package id.cpvp;
+package id.bedwars;
 
 import org.bukkit.*;
 import org.bukkit.block.Block;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.*;
@@ -16,13 +14,12 @@ import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
 
-public class CrystalPvP extends JavaPlugin implements Listener {
+class CrystalPvP implements Listener {
 
     static class MenuHolder implements InventoryHolder {
         Inventory inventory;
@@ -42,22 +39,37 @@ public class CrystalPvP extends JavaPlugin implements Listener {
     private boolean countdownDuel;
     private int countdown = -1;
 
-    @Override
-    public void onEnable() {
-        getServer().getPluginManager().registerEvents(this, this);
-        Bukkit.getScheduler().runTaskTimer(this, this::tickQueue, 20L, 20L);
+    private final BedWars plugin;
+
+    CrystalPvP(BedWars plugin) {
+        this.plugin = plugin;
     }
 
-    @Override
-    public void onDisable() {
+    void enable() {
+        Bukkit.getPluginManager().registerEvents(this, plugin);
+        Bukkit.getScheduler().runTaskTimer(plugin, this::tickQueue, 20L, 20L);
+    }
+
+    void disable() {
         stopMatch();
+    }
+
+    boolean isFighting(UUID id) {
+        return fighters.contains(id);
+    }
+
+    void dequeue(UUID id) {
+        duelQueue.remove(id);
+        ffaQueue.remove(id);
     }
 
     // ---------- Command & menu ----------
 
-    @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!(sender instanceof Player p)) return true;
+    void command(Player p, String[] args) {
+        if (plugin.isPlaying(p.getUniqueId())) {
+            p.sendMessage(ChatColor.RED + "Kamu lagi main Bed Wars.");
+            return;
+        }
         String sub = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
         switch (sub) {
             case "" -> openMenu(p);
@@ -79,10 +91,9 @@ public class CrystalPvP extends JavaPlugin implements Listener {
             }
             default -> p.sendMessage(ChatColor.YELLOW + "/cpvp | /cpvp leave | /cpvp stop | /cpvp buildarena");
         }
-        return true;
     }
 
-    private void openMenu(Player p) {
+    void openMenu(Player p) {
         if (fighters.contains(p.getUniqueId())) return;
         MenuHolder holder = new MenuHolder();
         holder.inventory = Bukkit.createInventory(holder, 9, "Crystal PvP");
@@ -107,7 +118,7 @@ public class CrystalPvP extends JavaPlugin implements Listener {
         int slot = e.getRawSlot();
         if (slot != 2 && slot != 4 && slot != 6) return;
         p.closeInventory();
-        if (fighters.contains(p.getUniqueId())) return;
+        if (fighters.contains(p.getUniqueId()) || plugin.isPlaying(p.getUniqueId())) return;
         duelQueue.remove(p.getUniqueId());
         ffaQueue.remove(p.getUniqueId());
         if (slot == 6) {
@@ -118,6 +129,7 @@ public class CrystalPvP extends JavaPlugin implements Listener {
             p.sendMessage(ChatColor.RED + "Arena belum ada. Admin ketik /cpvp buildarena dulu.");
             return;
         }
+        plugin.dequeue(p.getUniqueId());
         (slot == 2 ? duelQueue : ffaQueue).add(p.getUniqueId());
         Bukkit.broadcastMessage(ChatColor.LIGHT_PURPLE + "[CrystalPvP] " + p.getName() + " nyari lawan "
                 + (slot == 2 ? "1v1" : "FFA") + ". Ketik /cpvp buat ikut!");
@@ -170,7 +182,7 @@ public class CrystalPvP extends JavaPlugin implements Listener {
         List<Player> list = new ArrayList<>();
         for (UUID id : queue) {
             Player p = Bukkit.getPlayer(id);
-            if (p != null && !p.isDead() && list.size() < max) list.add(p);
+            if (p != null && !p.isDead() && !plugin.isPlaying(id) && list.size() < max) list.add(p);
         }
         if (list.size() < 2) return;
         resetArena();
@@ -271,7 +283,7 @@ public class CrystalPvP extends JavaPlugin implements Listener {
     }
 
     private File savedFile(UUID id) {
-        return new File(getDataFolder(), "saved/" + id + ".yml");
+        return new File(plugin.getDataFolder(), "saved/" + id + ".yml");
     }
 
     // disimpan ke file, jadi tetap aman kalau server mati mendadak
@@ -287,7 +299,7 @@ public class CrystalPvP extends JavaPlugin implements Listener {
             data.save(savedFile(p.getUniqueId()));
             return true;
         } catch (IOException e) {
-            getLogger().severe("Gagal simpan inventory " + p.getName() + ": " + e.getMessage());
+            plugin.getLogger().severe("Gagal simpan inventory " + p.getName() + ": " + e.getMessage());
             return false;
         }
     }
@@ -310,13 +322,13 @@ public class CrystalPvP extends JavaPlugin implements Listener {
         }
         Location back = data.getLocation("location");
         if (back != null) p.teleport(back);
-        if (!file.delete()) getLogger().warning("Gagal hapus " + file.getName());
+        if (!file.delete()) plugin.getLogger().warning("Gagal hapus " + file.getName());
     }
 
     // ---------- Arena ----------
 
     private Location arena() {
-        return getConfig().getLocation("arena");
+        return plugin.getConfig().getLocation("cpvp-arena");
     }
 
     private void buildArena(Player p) {
@@ -342,8 +354,8 @@ public class CrystalPvP extends JavaPlugin implements Listener {
                 }
             }
         }
-        getConfig().set("arena", new Location(w, x, HEIGHT, z));
-        saveConfig();
+        plugin.getConfig().set("cpvp-arena", new Location(w, x, HEIGHT, z));
+        plugin.saveConfig();
         resetArena();
         p.sendMessage(ChatColor.GREEN + "Arena jadi! Player tinggal ketik /cpvp.");
     }
@@ -403,13 +415,13 @@ public class CrystalPvP extends JavaPlugin implements Listener {
         e.setDroppedExp(0);
         e.setKeepLevel(true);
         Player p = e.getEntity();
-        Bukkit.getScheduler().runTask(this, () -> eliminate(p));
+        Bukkit.getScheduler().runTask(plugin, () -> eliminate(p));
     }
 
     @EventHandler
     public void onRespawn(PlayerRespawnEvent e) {
         Player p = e.getPlayer();
-        Bukkit.getScheduler().runTask(this, () -> {
+        Bukkit.getScheduler().runTask(plugin, () -> {
             if (!fighters.contains(p.getUniqueId())) restore(p);
         });
     }
@@ -417,7 +429,7 @@ public class CrystalPvP extends JavaPlugin implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        Bukkit.getScheduler().runTaskLater(this, () -> {
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (p.isOnline() && !p.isDead() && !fighters.contains(p.getUniqueId())) restore(p);
         }, 10L);
     }

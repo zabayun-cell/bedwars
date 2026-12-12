@@ -14,8 +14,3 @@ jobs:
         with:
           name: BedWarsSimple
           path: target/BedWarsSimple-1.0.jar
-      - run: mvn -B -f crystalpvp/pom.xml package
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CrystalPvP
-          path: crystalpvp/target/CrystalPvP-1.0.jar

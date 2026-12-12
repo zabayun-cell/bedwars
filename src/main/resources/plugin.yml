@@ -7,6 +7,14 @@ commands:
     description: Menu Bed Wars
     usage: /bedwars
     aliases: [bw]
+  cpvp:
+    description: Menu Crystal PvP
+    usage: /cpvp
+  minigames:
+    description: Menu mini games
+    usage: /minigames
 permissions:
   bedwars.admin:
+    default: op
+  cpvp.admin:
     default: op

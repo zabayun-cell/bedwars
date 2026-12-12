@@ -80,6 +80,16 @@ public class BedWars extends JavaPlugin implements Listener {
 
     private static final int ARENA_VERSION = 4;
     private final Map<UUID, Inventory> stashes = new HashMap<>();
+    static class GamesHolder implements InventoryHolder {
+        Inventory inventory;
+
+        @Override
+        public Inventory getInventory() {
+            return inventory;
+        }
+    }
+
+    private CrystalPvP cpvp;
     private final Set<UUID> soloQueue = new LinkedHashSet<>();
     private final Set<UUID> teamQueue = new LinkedHashSet<>();
     private int countdown = -1;
@@ -98,6 +108,8 @@ public class BedWars extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        cpvp = new CrystalPvP(this);
+        cpvp.enable();
         shopKey = new NamespacedKey(this, "shop");
         getServer().getPluginManager().registerEvents(this, this);
         new BukkitRunnable() {
@@ -111,6 +123,7 @@ public class BedWars extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        cpvp.disable();
         endGame(null);
     }
 
@@ -120,6 +133,15 @@ public class BedWars extends JavaPlugin implements Listener {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player p)) {
             sender.sendMessage("Command ini cuma buat player.");
+            return true;
+        }
+        if (command.getName().equals("cpvp")) {
+            cpvp.command(p, args);
+            return true;
+        }
+        if (cpvp.isFighting(p.getUniqueId())) return true;
+        if (command.getName().equals("minigames")) {
+            openGames(p);
             return true;
         }
         String sub = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
@@ -144,6 +166,27 @@ public class BedWars extends JavaPlugin implements Listener {
             default -> p.sendMessage(ChatColor.YELLOW + "/bedwars | /bedwars leave | /bedwars stop | /bedwars buildarena");
         }
         return true;
+    }
+
+    boolean isPlaying(UUID id) {
+        return players.containsKey(id);
+    }
+
+    void dequeue(UUID id) {
+        soloQueue.remove(id);
+        teamQueue.remove(id);
+    }
+
+    private void openGames(Player p) {
+        if (isPlaying(p.getUniqueId())) {
+            p.sendMessage(ChatColor.RED + "Kamu lagi main. /bedwars leave buat keluar.");
+            return;
+        }
+        GamesHolder holder = new GamesHolder();
+        holder.inventory = Bukkit.createInventory(holder, 9, "Mini Games");
+        holder.inventory.setItem(2, icon(Material.RED_BED, ChatColor.RED + "BED WARS"));
+        holder.inventory.setItem(6, icon(Material.END_CRYSTAL, ChatColor.LIGHT_PURPLE + "CRYSTAL PVP"));
+        p.openInventory(holder.inventory);
     }
 
     private void openMenu(Player p) {
@@ -175,6 +218,7 @@ public class BedWars extends JavaPlugin implements Listener {
         if (slot != 2 && slot != 4 && slot != 6) return;
         p.closeInventory();
         if (players.containsKey(p.getUniqueId())) return;
+        if (cpvp.isFighting(p.getUniqueId())) return;
         soloQueue.remove(p.getUniqueId());
         teamQueue.remove(p.getUniqueId());
         if (slot == 6) {
@@ -186,6 +230,7 @@ public class BedWars extends JavaPlugin implements Listener {
             return;
         }
         Set<UUID> queue = slot == 2 ? soloQueue : teamQueue;
+        cpvp.dequeue(p.getUniqueId());
         queue.add(p.getUniqueId());
         Bukkit.broadcastMessage(ChatColor.GOLD + "[BedWars] " + p.getName() + " nyari lawan "
                 + (slot == 2 ? "SOLO" : "TEAM") + " (" + queue.size() + "). Ketik /bedwars buat ikut!");
@@ -497,7 +542,7 @@ public class BedWars extends JavaPlugin implements Listener {
         List<Player> list = new ArrayList<>();
         for (UUID id : queue) {
             Player p = Bukkit.getPlayer(id);
-            if (p != null && !p.isDead() && list.size() < max) list.add(p);
+            if (p != null && !p.isDead() && !cpvp.isFighting(id) && list.size() < max) list.add(p);
         }
         if (list.size() < (countdownSolo ? 2 : 4)) return;
         Collections.shuffle(list);
@@ -688,6 +733,12 @@ public class BedWars extends JavaPlugin implements Listener {
     @EventHandler
     public void onInventoryClick(InventoryClickEvent e) {
         if (!(e.getWhoClicked() instanceof Player p)) return;
+        if (e.getInventory().getHolder() instanceof GamesHolder) {
+            e.setCancelled(true);
+            if (e.getRawSlot() == 2) openLater(p, () -> openMenu(p));
+            if (e.getRawSlot() == 6) openLater(p, () -> cpvp.openMenu(p));
+            return;
+        }
         if (e.getInventory().getHolder() instanceof MenuHolder) {
             e.setCancelled(true);
             menuClick(p, e.getRawSlot());
@@ -720,7 +771,8 @@ public class BedWars extends JavaPlugin implements Listener {
     @EventHandler
     public void onShopDrag(InventoryDragEvent e) {
         if (e.getInventory().getHolder() instanceof ShopHolder
-                || e.getInventory().getHolder() instanceof MenuHolder) e.setCancelled(true);
+                || e.getInventory().getHolder() instanceof MenuHolder
+                || e.getInventory().getHolder() instanceof GamesHolder) e.setCancelled(true);
     }
 
     // ender chest di game = peti sementara, ender chest asli SMP gak bisa diakses
@@ -776,7 +828,8 @@ public class BedWars extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onExplode(EntityExplodeEvent e) {
-        if (running) e.blockList().removeIf(b -> !placed.contains(b.getLocation()));
+        // cuma arena Bed Wars, ledakan di tempat lain gak diganggu
+        if (running) e.blockList().removeIf(b -> inBedArena(b.getLocation()) && !placed.contains(b.getLocation()));
     }
 
     @EventHandler
@@ -853,6 +906,18 @@ public class BedWars extends JavaPlugin implements Listener {
     }
 
     // ---------- Util ----------
+
+    private void openLater(Player p, Runnable open) {
+        Bukkit.getScheduler().runTask(this, open);
+    }
+
+    private boolean inBedArena(Location l) {
+        Location c = getConfig().getLocation("arena");
+        return c != null && l.getWorld().equals(c.getWorld())
+                && Math.abs(l.getBlockX() - c.getBlockX()) <= RADIUS
+                && Math.abs(l.getBlockZ() - c.getBlockZ()) <= RADIUS
+                && l.getBlockY() >= c.getBlockY() + LOW && l.getBlockY() <= c.getBlockY() + HIGH;
+    }
 
     private boolean isCurrency(Material m) {
         return m == Material.IRON_INGOT || m == Material.GOLD_INGOT || m == Material.DIAMOND;

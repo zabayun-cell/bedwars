@@ -17,3 +17,7 @@ Game mulai otomatis (hitung mundur 30 detik, 5 detik kalau penuh). `/bedwars lea
 ## Catatan
 - Satu arena, satu game dalam satu waktu.
 - Inventory asli disimpan di memori: dikembalikan setelah game, hilang kalau server crash.
+
+## Mini games
+- `/minigames` : pilih Bed Wars atau Crystal PvP.
+- Crystal PvP: admin `/cpvp buildarena` (dari tanah), player `/cpvp` (1v1 atau FFA), `/cpvp leave`.
