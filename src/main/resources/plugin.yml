@@ -13,6 +13,9 @@ commands:
   kejar:
     description: Kucing-kucingan
     usage: /kejar
+  npc:
+    description: NPC yang menjalankan command
+    usage: /npc
   minigames:
     description: Menu mini games
     usage: /minigames

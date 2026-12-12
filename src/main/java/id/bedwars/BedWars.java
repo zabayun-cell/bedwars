@@ -91,6 +91,7 @@ public class BedWars extends JavaPlugin implements Listener {
 
     private CrystalPvP cpvp;
     private Kejar kejar;
+    private Npc npc;
     private final Set<UUID> soloQueue = new LinkedHashSet<>();
     private final Set<UUID> teamQueue = new LinkedHashSet<>();
     private int countdown = -1;
@@ -113,6 +114,8 @@ public class BedWars extends JavaPlugin implements Listener {
         cpvp.enable();
         kejar = new Kejar(this, cpvp);
         kejar.enable();
+        npc = new Npc(this);
+        getServer().getPluginManager().registerEvents(npc, this);
         shopKey = new NamespacedKey(this, "shop");
         getServer().getPluginManager().registerEvents(this, this);
         new BukkitRunnable() {
@@ -137,6 +140,10 @@ public class BedWars extends JavaPlugin implements Listener {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player p)) {
             sender.sendMessage("Command ini cuma buat player.");
+            return true;
+        }
+        if (command.getName().equals("npc")) {
+            npc.command(p, args);
             return true;
         }
         if (command.getName().equals("kejar")) {
@@ -183,6 +190,10 @@ public class BedWars extends JavaPlugin implements Listener {
 
     boolean isTagging(UUID id) {
         return kejar.isPlaying(id);
+    }
+
+    boolean isBusy(UUID id) {
+        return isPlaying(id) || cpvp.isFighting(id) || kejar.isPlaying(id);
     }
 
     boolean isPlaying(UUID id) {
