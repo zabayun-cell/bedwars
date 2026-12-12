@@ -226,6 +226,11 @@ public class BedWars extends JavaPlugin implements Listener {
             p.sendMessage(ChatColor.RED + "Jalankan di overworld.");
             return;
         }
+        // dari atas bisa jatuh pas arena dibongkar
+        if (p.getLocation().getY() > 160) {
+            p.sendMessage(ChatColor.RED + "Turun ke tanah dulu, baru ketik lagi.");
+            return;
+        }
         // arena lama (versi mana pun) dibongkar dan dibangun ulang di tempat yang sama
         Location old = getConfig().getLocation("arena");
         boolean current = getConfig().getInt("arena-version") == ARENA_VERSION;
@@ -266,9 +271,6 @@ public class BedWars extends JavaPlugin implements Listener {
         base(w, x, y, z, Team.GREEN, BlockFace.NORTH);
         base(w, x, y, z, Team.YELLOW, BlockFace.SOUTH);
         saveConfig();
-        // tempat nonton di atas tengah, biar gak jatuh
-        set(w, x, y + 22, z, Material.GLASS);
-        p.teleport(new Location(w, x + 0.5, y + 23, z + 0.5));
         p.sendMessage(ChatColor.GREEN + "Arena jadi! Player tinggal ketik /bedwars.");
     }
 
