@@ -130,6 +130,7 @@ class CrystalPvP implements Listener {
             return;
         }
         plugin.dequeue(p.getUniqueId());
+        plugin.dequeueKejar(p.getUniqueId());
         (slot == 2 ? duelQueue : ffaQueue).add(p.getUniqueId());
         Bukkit.broadcastMessage(ChatColor.LIGHT_PURPLE + "[CrystalPvP] " + p.getName() + " nyari lawan "
                 + (slot == 2 ? "1v1" : "FFA") + ". Ketik /cpvp buat ikut!");
@@ -182,7 +183,7 @@ class CrystalPvP implements Listener {
         List<Player> list = new ArrayList<>();
         for (UUID id : queue) {
             Player p = Bukkit.getPlayer(id);
-            if (p != null && !p.isDead() && !plugin.isPlaying(id) && list.size() < max) list.add(p);
+            if (p != null && !p.isDead() && !plugin.isPlaying(id) && !plugin.isTagging(id) && list.size() < max) list.add(p);
         }
         if (list.size() < 2) return;
         resetArena();
@@ -313,7 +314,7 @@ class CrystalPvP implements Listener {
     }
 
     // disimpan ke file, jadi tetap aman kalau server mati mendadak
-    private boolean save(Player p) {
+    boolean save(Player p) {
         YamlConfiguration data = new YamlConfiguration();
         data.set("items", Arrays.asList(p.getInventory().getContents()));
         data.set("location", p.getLocation());
@@ -332,7 +333,7 @@ class CrystalPvP implements Listener {
         }
     }
 
-    private void restore(Player p) {
+    void restore(Player p) {
         File file = savedFile(p.getUniqueId());
         if (!file.exists()) return;
         YamlConfiguration data = YamlConfiguration.loadConfiguration(file);

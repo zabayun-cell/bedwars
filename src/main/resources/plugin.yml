@@ -10,6 +10,9 @@ commands:
   cpvp:
     description: Menu Crystal PvP
     usage: /cpvp
+  kejar:
+    description: Kucing-kucingan
+    usage: /kejar
   minigames:
     description: Menu mini games
     usage: /minigames

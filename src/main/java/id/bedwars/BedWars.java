@@ -90,6 +90,7 @@ public class BedWars extends JavaPlugin implements Listener {
     }
 
     private CrystalPvP cpvp;
+    private Kejar kejar;
     private final Set<UUID> soloQueue = new LinkedHashSet<>();
     private final Set<UUID> teamQueue = new LinkedHashSet<>();
     private int countdown = -1;
@@ -110,6 +111,8 @@ public class BedWars extends JavaPlugin implements Listener {
         saveDefaultConfig();
         cpvp = new CrystalPvP(this);
         cpvp.enable();
+        kejar = new Kejar(this, cpvp);
+        kejar.enable();
         shopKey = new NamespacedKey(this, "shop");
         getServer().getPluginManager().registerEvents(this, this);
         new BukkitRunnable() {
@@ -123,6 +126,7 @@ public class BedWars extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        kejar.stop();
         cpvp.disable();
         endGame(null);
     }
@@ -135,6 +139,11 @@ public class BedWars extends JavaPlugin implements Listener {
             sender.sendMessage("Command ini cuma buat player.");
             return true;
         }
+        if (command.getName().equals("kejar")) {
+            kejar.command(p, args);
+            return true;
+        }
+        if (kejar.isPlaying(p.getUniqueId())) return true;
         if (command.getName().equals("cpvp")) {
             cpvp.command(p, args);
             return true;
@@ -168,6 +177,14 @@ public class BedWars extends JavaPlugin implements Listener {
         return true;
     }
 
+    void dequeueKejar(UUID id) {
+        kejar.dequeue(id);
+    }
+
+    boolean isTagging(UUID id) {
+        return kejar.isPlaying(id);
+    }
+
     boolean isPlaying(UUID id) {
         return players.containsKey(id);
     }
@@ -185,6 +202,7 @@ public class BedWars extends JavaPlugin implements Listener {
         GamesHolder holder = new GamesHolder();
         holder.inventory = Bukkit.createInventory(holder, 9, "Mini Games");
         holder.inventory.setItem(2, icon(Material.RED_BED, ChatColor.RED + "BED WARS"));
+        holder.inventory.setItem(4, icon(Material.LEAD, ChatColor.AQUA + "KUCING-KUCINGAN", "3-8 player, 1 menit"));
         holder.inventory.setItem(6, icon(Material.END_CRYSTAL, ChatColor.LIGHT_PURPLE + "CRYSTAL PVP"));
         p.openInventory(holder.inventory);
     }
@@ -231,6 +249,7 @@ public class BedWars extends JavaPlugin implements Listener {
         }
         Set<UUID> queue = slot == 2 ? soloQueue : teamQueue;
         cpvp.dequeue(p.getUniqueId());
+        kejar.dequeue(p.getUniqueId());
         queue.add(p.getUniqueId());
         Bukkit.broadcastMessage(ChatColor.GOLD + "[BedWars] " + p.getName() + " nyari lawan "
                 + (slot == 2 ? "SOLO" : "TEAM") + " (" + queue.size() + "). Ketik /bedwars buat ikut!");
@@ -542,7 +561,7 @@ public class BedWars extends JavaPlugin implements Listener {
         List<Player> list = new ArrayList<>();
         for (UUID id : queue) {
             Player p = Bukkit.getPlayer(id);
-            if (p != null && !p.isDead() && !cpvp.isFighting(id) && list.size() < max) list.add(p);
+            if (p != null && !p.isDead() && !cpvp.isFighting(id) && !kejar.isPlaying(id) && list.size() < max) list.add(p);
         }
         if (list.size() < (countdownSolo ? 2 : 4)) return;
         Collections.shuffle(list);
@@ -735,6 +754,12 @@ public class BedWars extends JavaPlugin implements Listener {
         if (!(e.getWhoClicked() instanceof Player p)) return;
         if (e.getInventory().getHolder() instanceof GamesHolder) {
             e.setCancelled(true);
+            if (e.getRawSlot() == 4) {
+                openLater(p, () -> {
+                    p.closeInventory();
+                    kejar.join(p);
+                });
+            }
             if (e.getRawSlot() == 2) openLater(p, () -> openMenu(p));
             if (e.getRawSlot() == 6) openLater(p, () -> cpvp.openMenu(p));
             return;
