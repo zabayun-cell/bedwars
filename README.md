@@ -10,7 +10,10 @@ Hasilnya `target/BedWarsSimple-1.0.jar`. Taruh di folder `plugins/`, lalu restar
 Tanpa install apa-apa: upload isi folder ini ke repo GitHub (termasuk folder `.github`),
 buka tab Actions, tunggu selesai, download jar dari bagian Artifacts.
 
-## Setup arena (sebagai OP)
+## Arena otomatis
+Sebagai OP, berdiri di tempat yang jauh dari base lalu ketik `/bw buildarena`. Arena 2 tim dibuat di ketinggian y=180.
+
+## Setup arena manual (sebagai OP)
 Pakai world khusus arena dan backup dulu.
 
 1. Berdiri di lobby: `/bw setlobby`

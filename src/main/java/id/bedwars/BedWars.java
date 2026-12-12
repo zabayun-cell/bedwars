@@ -2,6 +2,7 @@ package id.bedwars;
 
 import org.bukkit.*;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.Bed;
 import org.bukkit.command.Command;
@@ -109,7 +110,7 @@ public class BedWars extends JavaPlugin implements Listener {
         switch (sub) {
             case "join" -> join(p);
             case "leave" -> leave(p);
-            case "setlobby", "setspawn", "setbed", "addgen", "addshop", "start", "stop" -> {
+            case "setlobby", "setspawn", "setbed", "addgen", "addshop", "buildarena", "start", "stop" -> {
                 if (!p.hasPermission("bedwars.admin")) {
                     p.sendMessage(ChatColor.RED + "Khusus admin.");
                 } else {
@@ -117,7 +118,7 @@ public class BedWars extends JavaPlugin implements Listener {
                 }
             }
             default -> p.sendMessage(ChatColor.YELLOW
-                    + "/bw join | leave | start | stop | setlobby | setspawn <tim> | setbed <tim> | addgen <iron|gold|diamond> | addshop");
+                    + "/bw join | leave | start | stop | buildarena | setlobby | setspawn <tim> | setbed <tim> | addgen <iron|gold|diamond> | addshop");
         }
         return true;
     }
@@ -136,16 +137,14 @@ public class BedWars extends JavaPlugin implements Listener {
             start(p);
             return;
         }
+        if (sub.equals("buildarena")) {
+            buildArena(p);
+            return;
+        }
         if (sub.equals("setlobby")) {
             getConfig().set("lobby", p.getLocation());
         } else if (sub.equals("addshop")) {
-            Villager v = p.getWorld().spawn(p.getLocation(), Villager.class);
-            v.setAI(false);
-            v.setInvulnerable(true);
-            v.setRemoveWhenFarAway(false);
-            v.setCustomName(ChatColor.GOLD + "SHOP");
-            v.setCustomNameVisible(true);
-            v.getPersistentDataContainer().set(shopKey, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+            spawnShop(p.getLocation());
         } else if (sub.equals("addgen")) {
             String type = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
             if (!List.of("iron", "gold", "diamond").contains(type)) {
@@ -180,6 +179,93 @@ public class BedWars extends JavaPlugin implements Listener {
             if (t.name().equalsIgnoreCase(args[1])) return t;
         }
         return null;
+    }
+
+    private void spawnShop(Location at) {
+        Villager v = at.getWorld().spawn(at, Villager.class);
+        v.setAI(false);
+        v.setInvulnerable(true);
+        v.setRemoveWhenFarAway(false);
+        v.setCustomName(ChatColor.GOLD + "SHOP");
+        v.setCustomNameVisible(true);
+        v.getPersistentDataContainer().set(shopKey, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+    }
+
+    // ---------- Arena otomatis ----------
+
+    private void buildArena(Player p) {
+        World w = p.getWorld();
+        if (w.getEnvironment() != World.Environment.NORMAL) {
+            p.sendMessage(ChatColor.RED + "Jalankan di overworld.");
+            return;
+        }
+        int x = p.getLocation().getBlockX();
+        int z = p.getLocation().getBlockZ();
+        int y = 180;
+        // jangan sampai nimpa bangunan orang
+        for (int dx = -36; dx <= 36; dx++) {
+            for (int dy = -2; dy <= 22; dy++) {
+                for (int dz = -7; dz <= 7; dz++) {
+                    if (!w.getBlockAt(x + dx, y + dy, z + dz).isEmpty()) {
+                        p.sendMessage(ChatColor.RED + "Di atas sini udah ada block. Pindah dulu yang jauh.");
+                        return;
+                    }
+                }
+            }
+        }
+
+        platform(w, x, y, z, 3, Material.SMOOTH_STONE);
+        platform(w, x, y + 15, z, 4, Material.GLASS);
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                if (Math.abs(dx) != 4 && Math.abs(dz) != 4) continue;
+                for (int dy = 16; dy <= 18; dy++) {
+                    w.getBlockAt(x + dx, y + dy, z + dz).setType(Material.GLASS);
+                }
+            }
+        }
+        getConfig().set("lobby", new Location(w, x + 0.5, y + 16, z + 0.5));
+        getConfig().set("teams", null);
+        getConfig().set("generators", null);
+        getConfig().set("generators.diamond.mid", new Location(w, x + 0.5, y + 1, z + 0.5));
+
+        island(w, x - 30, y, z, Team.RED, BlockFace.EAST);
+        island(w, x + 30, y, z, Team.BLUE, BlockFace.WEST);
+        saveConfig();
+        p.sendMessage(ChatColor.GREEN + "Arena jadi di atas kamu! Ketik /bw join, lalu /bw start (min. 2 player).");
+    }
+
+    private void platform(World w, int x, int y, int z, int radius, Material material) {
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                w.getBlockAt(x + dx, y, z + dz).setType(material);
+            }
+        }
+    }
+
+    // toMid: arah dari pulau ke tengah
+    private void island(World w, int x, int y, int z, Team team, BlockFace toMid) {
+        platform(w, x, y, z, 5, Material.SANDSTONE);
+        int f = toMid.getModX();
+        String path = "teams." + team.name();
+        float yaw = f > 0 ? -90f : 90f;
+        getConfig().set(path + ".spawn", new Location(w, x - f * 2 + 0.5, y + 1, z + 0.5, yaw, 0f));
+
+        Block foot = w.getBlockAt(x + f * 2, y + 1, z);
+        Material bedType = Material.valueOf(team.name() + "_BED");
+        for (Bed.Part part : Bed.Part.values()) {
+            Bed data = (Bed) bedType.createBlockData();
+            data.setPart(part);
+            data.setFacing(toMid);
+            Block block = part == Bed.Part.FOOT ? foot : foot.getRelative(toMid);
+            block.setBlockData(data, false);
+        }
+        getConfig().set(path + ".bed", foot.getLocation());
+
+        Location gen = new Location(w, x - f * 4 + 0.5, y + 1, z + 0.5);
+        getConfig().set("generators.iron." + team.name(), gen);
+        getConfig().set("generators.gold." + team.name(), gen);
+        spawnShop(new Location(w, x + 0.5, y + 1, z - 3.5, 0f, 0f));
     }
 
     // ---------- Alur game ----------
