@@ -78,7 +78,8 @@ public class BedWars extends JavaPlugin implements Listener {
         }
     }
 
-    private static final int ARENA_VERSION = 3;
+    private static final int ARENA_VERSION = 4;
+    private final Map<UUID, Inventory> stashes = new HashMap<>();
     private final Set<UUID> soloQueue = new LinkedHashSet<>();
     private final Set<UUID> teamQueue = new LinkedHashSet<>();
     private int countdown = -1;
@@ -218,7 +219,7 @@ public class BedWars extends JavaPlugin implements Listener {
 
     // ---------- Arena otomatis ----------
 
-    private static final int RADIUS = 48, LOW = -10, HIGH = 26;
+    private static final int RADIUS = 62, LOW = -10, HIGH = 26;
 
     private void buildArena(Player p) {
         World w = p.getWorld();
@@ -233,8 +234,9 @@ public class BedWars extends JavaPlugin implements Listener {
         }
         // arena lama (versi mana pun) dibongkar dan dibangun ulang di tempat yang sama
         Location old = getConfig().getLocation("arena");
-        boolean current = getConfig().getInt("arena-version") == ARENA_VERSION;
-        int[] oldBox = current ? new int[]{RADIUS, LOW, HIGH, RADIUS} : new int[]{40, -7, 22, 9};
+        int version = getConfig().getInt("arena-version");
+        int[] oldBox = version == ARENA_VERSION ? new int[]{RADIUS, LOW, HIGH, RADIUS}
+                : version == 3 ? new int[]{48, -10, 26, 48} : new int[]{40, -7, 22, 9};
         if (old != null && (old.getWorld() != w
                 || Math.abs(p.getLocation().getX() - old.getX()) > 80
                 || Math.abs(p.getLocation().getZ() - old.getZ()) > 80)) {
@@ -333,11 +335,37 @@ public class BedWars extends JavaPlugin implements Listener {
             double angle = Math.PI / 8 + i * Math.PI / 4;
             rock(w, x + (int) Math.round(Math.cos(angle) * 12), y, z + (int) Math.round(Math.sin(angle) * 12), 6);
         }
+        smallIslands(w, x, y, z);
+    }
+
+    private void smallIslands(World w, int x, int y, int z) {
         int n = 0;
-        for (int dx = -7; dx <= 7; dx += 14) {
-            for (int dz = -7; dz <= 7; dz += 14) {
+        // 4 pulau diamond di antara tim
+        for (int dx = -30; dx <= 30; dx += 60) {
+            for (int dz = -30; dz <= 30; dz += 60) {
+                islet(w, x + dx, y, z + dz, 5);
                 set(w, x + dx, y, z + dz, Material.DIAMOND_BLOCK);
                 getConfig().set("generators.diamond.d" + n++, new Location(w, x + dx + 0.5, y + 1, z + dz + 0.5));
+                rock(w, x + dx + (dx > 0 ? 2 : -2), y, z + dz + (dz > 0 ? 2 : -2), 4);
+            }
+        }
+        // pulau mungil buat batu loncatan
+        for (int[] pos : new int[][]{{24, 52}, {-24, 52}, {24, -52}, {-24, -52}, {52, 24}, {52, -24}, {-52, 24}, {-52, -24}}) {
+            islet(w, x + pos[0], y, z + pos[1], 3);
+            set(w, x + pos[0], y + 1, z + pos[1], Material.DEAD_BUSH);
+        }
+    }
+
+    private void islet(World w, int x, int y, int z, int radius) {
+        Random random = new Random(x * 31L + z);
+        for (int depth = 0; depth < radius; depth++) {
+            double r = radius - depth + 0.3;
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.sqrt(dx * dx + dz * dz) > r) continue;
+                    set(w, x + dx, y - depth, z + dz,
+                            depth == 0 ? Material.SMOOTH_SANDSTONE : CLIFF[random.nextInt(CLIFF.length)]);
+                }
             }
         }
     }
@@ -346,19 +374,19 @@ public class BedWars extends JavaPlugin implements Listener {
     private void base(World w, int x, int y, int z, Team team, BlockFace side) {
         BlockFace toMid = side.getOppositeFace();
         int fx = toMid.getModX(), fz = toMid.getModZ();
-        int cx = x + side.getModX() * 38, cz = z + side.getModZ() * 38;
+        int cx = x + side.getModX() * 46, cz = z + side.getModZ() * 46;
         java.util.function.BiFunction<Integer, Integer, int[]> at =
                 (u, v) -> new int[]{cx + u * fx - v * fz, cz + u * fz + v * fx};
         Random random = new Random(cx * 31L + cz);
-        for (int depth = 0; depth <= 7; depth++) {
-            double r = 9.3 - depth * 1.2;
-            for (int u = -9; u <= 9; u++) {
-                for (int v = -9; v <= 9; v++) {
+        for (int depth = 0; depth <= 8; depth++) {
+            double r = 13.3 - depth * 1.45;
+            for (int u = -13; u <= 13; u++) {
+                for (int v = -13; v <= 13; v++) {
                     double d = Math.sqrt(u * u + v * v);
                     if (d > r) continue;
                     Material m;
                     if (depth > 0) m = CLIFF[random.nextInt(CLIFF.length)];
-                    else if (d > 8) m = Material.valueOf(team.name() + "_TERRACOTTA");
+                    else if (d > 12) m = Material.valueOf(team.name() + "_TERRACOTTA");
                     else if (Math.abs(v) <= 1) m = Material.CUT_RED_SANDSTONE;
                     else m = Material.SMOOTH_SANDSTONE;
                     int[] c = at.apply(u, v);
@@ -373,7 +401,7 @@ public class BedWars extends JavaPlugin implements Listener {
         getConfig().set(path + ".spawn", new Location(w, spawn[0] + 0.5, y + 1, spawn[1] + 0.5, yaw, 0f));
 
         // bed
-        int[] bedPos = at.apply(3, 0);
+        int[] bedPos = at.apply(6, 0);
         Block foot = w.getBlockAt(bedPos[0], y + 1, bedPos[1]);
         Material bedType = Material.valueOf(team.name() + "_BED");
         for (Bed.Part part : Bed.Part.values()) {
@@ -385,35 +413,50 @@ public class BedWars extends JavaPlugin implements Listener {
         }
         getConfig().set(path + ".bed", foot.getLocation());
 
-        // rumah generator di belakang
-        for (int u = -7; u <= -3; u++) {
-            for (int v = -2; v <= 2; v++) {
+        // rumah base: generator, shop, ender chest. depannya terbuka ke arah tengah
+        for (int u = -11; u <= -3; u++) {
+            for (int v = -5; v <= 5; v++) {
                 int[] c = at.apply(u, v);
-                if ((u == -7 || u == -3) && Math.abs(v) == 2) {
-                    for (int dy = 1; dy <= 4; dy++) set(w, c[0], y + dy, c[1], Material.QUARTZ_PILLAR);
+                boolean sideWall = Math.abs(v) == 5, back = u == -11, front = u == -3;
+                boolean corner = sideWall && (back || front);
+                for (int dy = 1; dy <= 4; dy++) {
+                    boolean window = sideWall && !corner && (dy == 2 || dy == 3) && u >= -8 && u <= -6;
+                    boolean door = front && Math.abs(v) <= 2 && dy <= 3;
+                    if (!(sideWall || back || front) || window || door) continue;
+                    set(w, c[0], y + dy, c[1], corner ? Material.QUARTZ_PILLAR : Material.SMOOTH_SANDSTONE);
                 }
-                set(w, c[0], y + 5, c[1], Material.SMOOTH_SANDSTONE);
-                if (u > -7 && u < -3 && Math.abs(v) <= 1) set(w, c[0], y + 6, c[1], team.wool());
+                set(w, c[0], y + 5, c[1], sideWall || back || front ? team.wool() : Material.CUT_SANDSTONE);
+                if (u >= -10 && u <= -4 && Math.abs(v) <= 3) set(w, c[0], y + 6, c[1], team.wool());
             }
         }
-        int[] g = at.apply(-5, 0);
+        for (int v = -3; v <= 3; v += 6) {
+            int[] lamp = at.apply(-7, v);
+            set(w, lamp[0], y + 4, lamp[1], Material.SEA_LANTERN);
+        }
+        int[] g = at.apply(-9, 0);
         set(w, g[0], y, g[1], Material.IRON_BLOCK);
         Location gen = new Location(w, g[0] + 0.5, y + 1, g[1] + 0.5);
         getConfig().set("generators.iron." + team.name(), gen);
         getConfig().set("generators.gold." + team.name(), gen);
 
-        int[] shop = at.apply(0, -6);
+        int[] shop = at.apply(-6, -3);
         spawnShop(new Location(w, shop[0] + 0.5, y + 1, shop[1] + 0.5));
+        int[] chest = at.apply(-6, 4);
+        org.bukkit.block.data.Directional ender =
+                (org.bukkit.block.data.Directional) Material.ENDER_CHEST.createBlockData();
+        ender.setFacing(at.apply(0, -1)[0] > cx ? BlockFace.EAST : at.apply(0, -1)[0] < cx ? BlockFace.WEST
+                : at.apply(0, -1)[1] > cz ? BlockFace.SOUTH : BlockFace.NORTH);
+        w.getBlockAt(chest[0], y + 1, chest[1]).setBlockData(ender, false);
 
         // tebing hias dan bendera
-        for (int[] pos : new int[][]{{-5, -5}, {-5, 5}, {4, 6}, {4, -6}}) {
+        for (int[] pos : new int[][]{{7, 9}, {7, -9}, {0, 11}, {0, -11}}) {
             int[] c = at.apply(pos[0], pos[1]);
             rock(w, c[0], y, c[1], 5);
         }
-        int[] flag = at.apply(-8, 0);
+        int[] flag = at.apply(-12, 0);
         for (int dy = 1; dy <= 10; dy++) set(w, flag[0], y + dy, flag[1], Material.OAK_FENCE);
         for (int v = 1; v <= 3; v++) {
-            int[] c = at.apply(-8, v);
+            int[] c = at.apply(-12, v);
             set(w, c[0], y + 9, c[1], team.wool());
             set(w, c[0], y + 10, c[1], team.wool());
         }
@@ -500,6 +543,7 @@ public class BedWars extends JavaPlugin implements Listener {
         placed.clear();
         bedBackup.clear();
         aliveBeds.clear();
+        stashes.clear();
         eliminated.clear();
         respawning.clear();
         List<UUID> ids = new ArrayList<>(players.keySet());
@@ -677,6 +721,19 @@ public class BedWars extends JavaPlugin implements Listener {
     public void onShopDrag(InventoryDragEvent e) {
         if (e.getInventory().getHolder() instanceof ShopHolder
                 || e.getInventory().getHolder() instanceof MenuHolder) e.setCancelled(true);
+    }
+
+    // ender chest di game = peti sementara, ender chest asli SMP gak bisa diakses
+    @EventHandler
+    public void onEnderChest(PlayerInteractEvent e) {
+        Player p = e.getPlayer();
+        if (!players.containsKey(p.getUniqueId()) || e.getClickedBlock() == null
+                || e.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK
+                || e.getClickedBlock().getType() != Material.ENDER_CHEST) return;
+        e.setCancelled(true);
+        if (p.getGameMode() != GameMode.SURVIVAL) return;
+        p.openInventory(stashes.computeIfAbsent(p.getUniqueId(),
+                id -> Bukkit.createInventory(null, 27, "Ender Chest (Bed Wars)")));
     }
 
     // ---------- Block & bed ----------
