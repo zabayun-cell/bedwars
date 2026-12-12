@@ -3,9 +3,10 @@ version: '1.0'
 main: id.bedwars.BedWars
 api-version: '26.3'
 commands:
-  bw:
-    description: Command Bed Wars
-    usage: /bw
+  bedwars:
+    description: Menu Bed Wars
+    usage: /bedwars
+    aliases: [bw]
 permissions:
   bedwars.admin:
     default: op

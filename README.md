@@ -1,34 +1,19 @@
 # BedWarsSimple (Paper 26.3)
 
 ## Build
-Butuh Java 25 dan Maven. Di folder ini jalankan:
+`mvn package` (Java 25), atau download jar dari tab Actions > Artifacts.
 
-    mvn package
+## Admin (OP)
+- `/bedwars buildarena` : bikin arena 4 pulau di y=180. Kalau sudah ada arena, dibongkar lalu dibangun ulang (harus dalam 80 block dari arena).
+- `/bedwars stop` : hentikan game dan kosongkan antrean.
 
-Hasilnya `target/BedWarsSimple-1.0.jar`. Taruh di folder `plugins/`, lalu restart server.
+## Player
+Ketik `/bedwars`, pilih:
+- SOLO: 2-4 player, semua lawan semua.
+- TEAM: merah vs biru, 4-8 player.
 
-Tanpa install apa-apa: upload isi folder ini ke repo GitHub (termasuk folder `.github`),
-buka tab Actions, tunggu selesai, download jar dari bagian Artifacts.
+Game mulai otomatis (hitung mundur 30 detik, 5 detik kalau penuh). `/bedwars leave` buat keluar.
 
-## Arena otomatis
-Sebagai OP, berdiri di tempat yang jauh dari base lalu ketik `/bw buildarena`. Arena 2 tim dibuat di ketinggian y=180. Kalau diketik lagi (dalam 80 block dari arena), arena lama dibongkar dan dibangun ulang; bangunan tambahan di area arena ikut terhapus.
-
-## Setup arena manual (sebagai OP)
-Pakai world khusus arena dan backup dulu.
-
-1. Berdiri di lobby: `/bw setlobby`
-2. Per tim (red, blue, green, yellow; minimal 2):
-   - berdiri di titik spawn: `/bw setspawn red`
-   - pasang bed, lihat ke bed-nya: `/bw setbed red`
-3. Berdiri di titik generator: `/bw addgen iron`, `/bw addgen gold`, `/bw addgen diamond`
-4. Berdiri di tempat shop: `/bw addshop` (klik kanan villager buat belanja)
-
-## Main
-`/bw join` (minimal 2 player), lalu admin `/bw start`. `/bw leave` buat keluar, `/bw stop` buat paksa selesai.
-
-## Batasan versi simpel
-- Satu arena saja.
-- Inventory asli player disimpan di memori: dikembalikan saat keluar/selesai, tapi hilang kalau server crash.
-- Jatuh lebih dari 30 block di bawah spawn dianggap mati (ubah `void-depth` di config.yml).
-- Mau hapus villager shop: `/kill @e[type=villager,name=SHOP]`
-- Mau hapus generator: edit `plugins/BedWarsSimple/config.yml`.
+## Catatan
+- Satu arena, satu game dalam satu waktu.
+- Inventory asli disimpan di memori: dikembalikan setelah game, hilang kalau server crash.

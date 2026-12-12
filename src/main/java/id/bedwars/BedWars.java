@@ -69,6 +69,20 @@ public class BedWars extends JavaPlugin implements Listener {
             new Offer(Material.WOODEN_AXE, 1, Material.IRON_INGOT, 10),
             new Offer(Material.GOLDEN_APPLE, 1, Material.GOLD_INGOT, 3));
 
+    static class MenuHolder implements InventoryHolder {
+        Inventory inventory;
+
+        @Override
+        public Inventory getInventory() {
+            return inventory;
+        }
+    }
+
+    private static final int ARENA_VERSION = 3;
+    private final Set<UUID> soloQueue = new LinkedHashSet<>();
+    private final Set<UUID> teamQueue = new LinkedHashSet<>();
+    private int countdown = -1;
+    private boolean countdownSolo;
     private final Map<UUID, Team> players = new LinkedHashMap<>();
     private final Map<UUID, Saved> saved = new HashMap<>();
     private final Set<UUID> eliminated = new HashSet<>();
@@ -88,6 +102,7 @@ public class BedWars extends JavaPlugin implements Listener {
         new BukkitRunnable() {
             @Override
             public void run() {
+                tickQueue();
                 tickGenerators();
             }
         }.runTaskTimer(this, 20L, 20L);
@@ -98,7 +113,7 @@ public class BedWars extends JavaPlugin implements Listener {
         endGame(null);
     }
 
-    // ---------- Command ----------
+    // ---------- Command & menu ----------
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -108,77 +123,87 @@ public class BedWars extends JavaPlugin implements Listener {
         }
         String sub = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
         switch (sub) {
-            case "join" -> join(p);
+            case "" -> openMenu(p);
             case "leave" -> leave(p);
-            case "setlobby", "setspawn", "setbed", "addgen", "addshop", "buildarena", "start", "stop" -> {
+            case "stop", "buildarena" -> {
                 if (!p.hasPermission("bedwars.admin")) {
                     p.sendMessage(ChatColor.RED + "Khusus admin.");
+                } else if (sub.equals("stop")) {
+                    endGame(null);
+                    soloQueue.clear();
+                    teamQueue.clear();
+                    countdown = -1;
+                    p.sendMessage("Game dan antrean dihentikan.");
+                } else if (running) {
+                    p.sendMessage(ChatColor.RED + "Game lagi jalan.");
                 } else {
-                    admin(p, sub, args);
+                    buildArena(p);
                 }
             }
-            default -> p.sendMessage(ChatColor.YELLOW
-                    + "/bw join | leave | start | stop | buildarena | setlobby | setspawn <tim> | setbed <tim> | addgen <iron|gold|diamond> | addshop");
+            default -> p.sendMessage(ChatColor.YELLOW + "/bedwars | /bedwars leave | /bedwars stop | /bedwars buildarena");
         }
         return true;
     }
 
-    private void admin(Player p, String sub, String[] args) {
-        if (sub.equals("stop")) {
-            endGame(null);
-            p.sendMessage("Game dihentikan.");
+    private void openMenu(Player p) {
+        if (players.containsKey(p.getUniqueId())) {
+            p.sendMessage(ChatColor.RED + "Kamu lagi main. /bedwars leave buat keluar.");
             return;
         }
-        if (running) {
-            p.sendMessage(ChatColor.RED + "Game lagi jalan.");
-            return;
-        }
-        if (sub.equals("start")) {
-            start(p);
-            return;
-        }
-        if (sub.equals("buildarena")) {
-            buildArena(p);
-            return;
-        }
-        if (sub.equals("setlobby")) {
-            getConfig().set("lobby", p.getLocation());
-        } else if (sub.equals("addshop")) {
-            spawnShop(p.getLocation());
-        } else if (sub.equals("addgen")) {
-            String type = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
-            if (!List.of("iron", "gold", "diamond").contains(type)) {
-                p.sendMessage("Pilih: iron, gold, diamond");
-                return;
-            }
-            getConfig().set("generators." + type + "." + System.currentTimeMillis(), p.getLocation());
-        } else {
-            Team team = parseTeam(args);
-            if (team == null) {
-                p.sendMessage("Pilih tim: red, blue, green, yellow");
-                return;
-            }
-            if (sub.equals("setspawn")) {
-                getConfig().set("teams." + team.name() + ".spawn", p.getLocation());
-            } else {
-                Block target = p.getTargetBlockExact(5);
-                if (target == null || !Tag.BEDS.isTagged(target.getType())) {
-                    p.sendMessage(ChatColor.RED + "Lihat ke bed-nya dulu.");
-                    return;
-                }
-                getConfig().set("teams." + team.name() + ".bed", target.getLocation());
-            }
-        }
-        saveConfig();
-        p.sendMessage(ChatColor.GREEN + "Tersimpan.");
+        MenuHolder holder = new MenuHolder();
+        holder.inventory = Bukkit.createInventory(holder, 9, "Bed Wars");
+        String status = running ? "Arena lagi dipakai" : "Arena kosong";
+        holder.inventory.setItem(2, icon(Material.IRON_SWORD, ChatColor.GREEN + "SOLO",
+                "Semua lawan semua, 2-4 player", "Antre: " + soloQueue.size(), status));
+        holder.inventory.setItem(4, icon(Material.SHIELD, ChatColor.AQUA + "TEAM",
+                "Merah vs Biru, sampai 4 lawan 4", "Mulai kalau minimal 4 player", "Antre: " + teamQueue.size()));
+        holder.inventory.setItem(6, icon(Material.BARRIER, ChatColor.RED + "Keluar antrean"));
+        p.openInventory(holder.inventory);
     }
 
-    private Team parseTeam(String[] args) {
-        if (args.length < 2) return null;
-        for (Team t : Team.values()) {
-            if (t.name().equalsIgnoreCase(args[1])) return t;
+    private ItemStack icon(Material material, String name, String... lore) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName(name);
+        meta.setLore(Arrays.stream(lore).map(l -> ChatColor.GRAY + l).toList());
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private void menuClick(Player p, int slot) {
+        if (slot != 2 && slot != 4 && slot != 6) return;
+        p.closeInventory();
+        if (players.containsKey(p.getUniqueId())) return;
+        soloQueue.remove(p.getUniqueId());
+        teamQueue.remove(p.getUniqueId());
+        if (slot == 6) {
+            p.sendMessage("Kamu keluar dari antrean.");
+            return;
         }
-        return null;
+        if (getConfig().getInt("arena-version") != ARENA_VERSION) {
+            p.sendMessage(ChatColor.RED + "Arena belum ada. Admin ketik /bedwars buildarena dulu.");
+            return;
+        }
+        Set<UUID> queue = slot == 2 ? soloQueue : teamQueue;
+        queue.add(p.getUniqueId());
+        Bukkit.broadcastMessage(ChatColor.GOLD + "[BedWars] " + p.getName() + " nyari lawan "
+                + (slot == 2 ? "SOLO" : "TEAM") + " (" + queue.size() + "). Ketik /bedwars buat ikut!");
+    }
+
+    private void leave(Player p) {
+        UUID id = p.getUniqueId();
+        boolean queued = soloQueue.remove(id);
+        queued |= teamQueue.remove(id);
+        if (!players.containsKey(id)) {
+            if (queued && p.isOnline()) p.sendMessage("Kamu keluar dari antrean.");
+            return;
+        }
+        players.remove(id);
+        eliminated.remove(id);
+        respawning.remove(id);
+        restore(p);
+        broadcast(p.getName() + " keluar.");
+        checkWin();
     }
 
     private void spawnShop(Location at) {
@@ -193,27 +218,18 @@ public class BedWars extends JavaPlugin implements Listener {
 
     // ---------- Arena otomatis ----------
 
+    private static final int RADIUS = 48, LOW = -10, HIGH = 26;
+
     private void buildArena(Player p) {
         World w = p.getWorld();
         if (w.getEnvironment() != World.Environment.NORMAL) {
             p.sendMessage(ChatColor.RED + "Jalankan di overworld.");
             return;
         }
-        if (!players.isEmpty()) {
-            p.sendMessage(ChatColor.RED + "Masih ada yang join. /bw stop dulu.");
-            return;
-        }
-        // arena lama dibongkar dan dibangun ulang di tempat yang sama
+        // arena lama (versi mana pun) dibongkar dan dibangun ulang di tempat yang sama
         Location old = getConfig().getLocation("arena");
-        int[] oldBox = {40, -7, 22, 9};
-        if (old == null) {
-            Location lobby = getConfig().getLocation("lobby");
-            if (lobby != null && lobby.getBlockY() == 196
-                    && lobby.getBlock().getRelative(BlockFace.DOWN).getType() == Material.GLASS) {
-                old = lobby.clone().subtract(0, 16, 0);
-                oldBox = new int[]{36, -2, 22, 7}; // ukuran arena versi pertama
-            }
-        }
+        boolean current = getConfig().getInt("arena-version") == ARENA_VERSION;
+        int[] oldBox = current ? new int[]{RADIUS, LOW, HIGH, RADIUS} : new int[]{40, -7, 22, 9};
         if (old != null && (old.getWorld() != w
                 || Math.abs(p.getLocation().getX() - old.getX()) > 80
                 || Math.abs(p.getLocation().getZ() - old.getZ()) > 80)) {
@@ -225,13 +241,13 @@ public class BedWars extends JavaPlugin implements Listener {
         int y = 180;
 
         // jangan sampai nimpa bangunan orang
-        for (int dx = -40; dx <= 40; dx++) {
-            for (int dy = -7; dy <= 22; dy++) {
-                for (int dz = -9; dz <= 9; dz++) {
+        for (int dx = -RADIUS; dx <= RADIUS; dx++) {
+            for (int dy = LOW; dy <= HIGH; dy++) {
+                for (int dz = -RADIUS; dz <= RADIUS; dz++) {
                     boolean ours = old != null && Math.abs(dx) <= oldBox[0]
                             && dy >= oldBox[1] && dy <= oldBox[2] && Math.abs(dz) <= oldBox[3];
                     if (!ours && !w.getBlockAt(x + dx, y + dy, z + dz).isEmpty()) {
-                        p.sendMessage(ChatColor.RED + "Di atas sini udah ada block. Pindah dulu yang jauh.");
+                        p.sendMessage(ChatColor.RED + "Area di atas sini kepake block lain. Pindah dulu yang jauh.");
                         return;
                     }
                 }
@@ -239,22 +255,26 @@ public class BedWars extends JavaPlugin implements Listener {
         }
         if (old != null) clearArena(w, x, y, z, oldBox);
 
-        lobby(w, x, y + 16, z);
-        getConfig().set("arena", new Location(w, x, y, z));
-        getConfig().set("lobby", new Location(w, x + 0.5, y + 17, z + 0.5));
+        getConfig().set("lobby", null);
         getConfig().set("teams", null);
         getConfig().set("generators", null);
-        midIsland(w, x, y, z);
-        island(w, x - 30, y, z, Team.RED, BlockFace.EAST);
-        island(w, x + 30, y, z, Team.BLUE, BlockFace.WEST);
+        getConfig().set("arena", new Location(w, x, y, z));
+        getConfig().set("arena-version", ARENA_VERSION);
+        center(w, x, y, z);
+        base(w, x, y, z, Team.RED, BlockFace.WEST);
+        base(w, x, y, z, Team.BLUE, BlockFace.EAST);
+        base(w, x, y, z, Team.GREEN, BlockFace.NORTH);
+        base(w, x, y, z, Team.YELLOW, BlockFace.SOUTH);
         saveConfig();
-        p.teleport(getConfig().getLocation("lobby"));
-        p.sendMessage(ChatColor.GREEN + "Arena jadi! Ketik /bw join, lalu /bw start (min. 2 player).");
+        // tempat nonton di atas tengah, biar gak jatuh
+        set(w, x, y + 22, z, Material.GLASS);
+        p.teleport(new Location(w, x + 0.5, y + 23, z + 0.5));
+        p.sendMessage(ChatColor.GREEN + "Arena jadi! Player tinggal ketik /bedwars.");
     }
 
     private void clearArena(World w, int x, int y, int z, int[] box) {
-        Location center = new Location(w, x, y + 8, z);
-        for (Entity e : w.getNearbyEntities(center, box[0] + 2, 20, box[3] + 2)) {
+        Location middle = new Location(w, x, y + 8, z);
+        for (Entity e : w.getNearbyEntities(middle, box[0] + 2, 40, box[3] + 2)) {
             if (e instanceof Item || e.getPersistentDataContainer()
                     .has(shopKey, org.bukkit.persistence.PersistentDataType.BYTE)) {
                 e.remove();
@@ -263,7 +283,8 @@ public class BedWars extends JavaPlugin implements Listener {
         for (int dx = -box[0]; dx <= box[0]; dx++) {
             for (int dy = box[1]; dy <= box[2]; dy++) {
                 for (int dz = -box[3]; dz <= box[3]; dz++) {
-                    w.getBlockAt(x + dx, y + dy, z + dz).setType(Material.AIR, false);
+                    Block b = w.getBlockAt(x + dx, y + dy, z + dz);
+                    if (!b.isEmpty()) b.setType(Material.AIR, false);
                 }
             }
         }
@@ -273,87 +294,85 @@ public class BedWars extends JavaPlugin implements Listener {
         w.getBlockAt(x, y, z).setType(material, false);
     }
 
-    // pulau melayang: permukaan di y, meruncing ke bawah
-    private void floating(World w, int x, int y, int z, int radius, Material top, Material under) {
+    private static final Material[] CLIFF = {Material.YELLOW_TERRACOTTA, Material.YELLOW_TERRACOTTA,
+            Material.ORANGE_TERRACOTTA, Material.SANDSTONE, Material.WHITE_TERRACOTTA};
+
+    // tebing batu kecil, puncaknya putih
+    private void rock(World w, int x, int y, int z, int height) {
+        Random random = new Random(x * 17L + z * 31L);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                int h = height - (Math.abs(dx) + Math.abs(dz)) - random.nextInt(2);
+                for (int dy = 1; dy <= h; dy++) {
+                    set(w, x + dx, y + dy, z + dz, dy == h ? Material.SMOOTH_QUARTZ : CLIFF[random.nextInt(CLIFF.length)]);
+                }
+            }
+        }
+    }
+
+    // pulau tengah: cincin dengan lubang
+    private void center(World w, int x, int y, int z) {
         Random random = new Random(x * 31L + z);
-        Material[] rocks = {Material.STONE, Material.STONE, Material.STONE, Material.ANDESITE, Material.COBBLESTONE};
-        for (int depth = 0; depth < radius; depth++) {
-            double r = radius - depth + 0.3;
-            for (int dx = -radius; dx <= radius; dx++) {
-                for (int dz = -radius; dz <= radius; dz++) {
-                    double edge = depth < 2 ? 0 : random.nextDouble() * 1.2;
-                    if (Math.sqrt(dx * dx + dz * dz) > r - edge) continue;
-                    Material m = depth == 0 ? top : depth == 1 ? under : rocks[random.nextInt(rocks.length)];
+        for (int depth = 0; depth <= 8; depth++) {
+            double outer = 14.3 - depth * 1.3;
+            for (int dx = -14; dx <= 14; dx++) {
+                for (int dz = -14; dz <= 14; dz++) {
+                    double d = Math.sqrt(dx * dx + dz * dz);
+                    if (d < 4.5 || d > outer) continue;
+                    Material m;
+                    if (d < 5.8) m = Math.floorMod(dx * 3 + dz, 4) == 0 ? Material.YELLOW_TERRACOTTA : Material.QUARTZ_PILLAR;
+                    else if (depth == 0) m = Math.abs(dx) <= 1 || Math.abs(dz) <= 1 ? Material.CUT_RED_SANDSTONE : Material.SMOOTH_SANDSTONE;
+                    else m = CLIFF[random.nextInt(CLIFF.length)];
                     set(w, x + dx, y - depth, z + dz, m);
                 }
             }
         }
+        for (int i = 0; i < 8; i++) {
+            double angle = Math.PI / 8 + i * Math.PI / 4;
+            rock(w, x + (int) Math.round(Math.cos(angle) * 12), y, z + (int) Math.round(Math.sin(angle) * 12), 6);
+        }
+        int n = 0;
+        for (int dx = -7; dx <= 7; dx += 14) {
+            for (int dz = -7; dz <= 7; dz += 14) {
+                set(w, x + dx, y, z + dz, Material.DIAMOND_BLOCK);
+                getConfig().set("generators.diamond.d" + n++, new Location(w, x + dx + 0.5, y + 1, z + dz + 0.5));
+            }
+        }
     }
 
-    private void tree(World w, int x, int y, int z) {
-        org.bukkit.block.data.type.Leaves leaves =
-                (org.bukkit.block.data.type.Leaves) Material.OAK_LEAVES.createBlockData();
-        leaves.setPersistent(true);
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dy = 3; dy <= 6; dy++) {
-                for (int dz = -2; dz <= 2; dz++) {
-                    int top = dy - 4;
-                    if (dx * dx + dz * dz + top * top <= 5) {
-                        w.getBlockAt(x + dx, y + dy, z + dz).setBlockData(leaves, false);
-                    }
+    // pulau tim. u = arah ke tengah, v = ke samping
+    private void base(World w, int x, int y, int z, Team team, BlockFace side) {
+        BlockFace toMid = side.getOppositeFace();
+        int fx = toMid.getModX(), fz = toMid.getModZ();
+        int cx = x + side.getModX() * 38, cz = z + side.getModZ() * 38;
+        java.util.function.BiFunction<Integer, Integer, int[]> at =
+                (u, v) -> new int[]{cx + u * fx - v * fz, cz + u * fz + v * fx};
+        Random random = new Random(cx * 31L + cz);
+        for (int depth = 0; depth <= 7; depth++) {
+            double r = 9.3 - depth * 1.2;
+            for (int u = -9; u <= 9; u++) {
+                for (int v = -9; v <= 9; v++) {
+                    double d = Math.sqrt(u * u + v * v);
+                    if (d > r) continue;
+                    Material m;
+                    if (depth > 0) m = CLIFF[random.nextInt(CLIFF.length)];
+                    else if (d > 8) m = Material.valueOf(team.name() + "_TERRACOTTA");
+                    else if (Math.abs(v) <= 1) m = Material.CUT_RED_SANDSTONE;
+                    else m = Material.SMOOTH_SANDSTONE;
+                    int[] c = at.apply(u, v);
+                    set(w, c[0], y - depth, c[1], m);
                 }
-            }
-        }
-        for (int dy = 1; dy <= 4; dy++) set(w, x, y + dy, z, Material.OAK_LOG);
-    }
-
-    private void midIsland(World w, int x, int y, int z) {
-        floating(w, x, y, z, 6, Material.MOSSY_STONE_BRICKS, Material.STONE_BRICKS);
-        set(w, x, y, z, Material.DIAMOND_BLOCK);
-        for (int dx = -4; dx <= 4; dx += 8) {
-            for (int dz = -3; dz <= 3; dz += 6) {
-                for (int dy = 1; dy <= 3; dy++) set(w, x + dx, y + dy, z + dz, Material.CHISELED_STONE_BRICKS);
-                set(w, x + dx, y + 4, z + dz, Material.SEA_LANTERN);
-            }
-        }
-        getConfig().set("generators.diamond.mid", new Location(w, x + 0.5, y + 1, z + 0.5));
-    }
-
-    private void lobby(World w, int x, int y, int z) {
-        for (int dx = -6; dx <= 6; dx++) {
-            for (int dz = -6; dz <= 6; dz++) {
-                boolean border = Math.abs(dx) == 6 || Math.abs(dz) == 6;
-                boolean corner = Math.abs(dx) == 6 && Math.abs(dz) == 6;
-                Material floor = border ? Material.DARK_PRISMARINE
-                        : (dx + dz) % 2 == 0 ? Material.SMOOTH_QUARTZ : Material.LIGHT_GRAY_CONCRETE;
-                set(w, x + dx, y, z + dz, floor);
-                if (!border) continue;
-                for (int dy = 1; dy <= 3; dy++) {
-                    set(w, x + dx, y + dy, z + dz, corner ? Material.QUARTZ_PILLAR : Material.GLASS);
-                }
-                if (corner) set(w, x + dx, y + 4, z + dz, Material.SEA_LANTERN);
-            }
-        }
-    }
-
-    // toMid: arah dari pulau ke tengah
-    private void island(World w, int x, int y, int z, Team team, BlockFace toMid) {
-        floating(w, x, y, z, 7, Material.GRASS_BLOCK, Material.DIRT);
-        int f = toMid.getModX();
-        Material concrete = Material.valueOf(team.name() + "_CONCRETE");
-        for (int dx = -7; dx <= 7; dx++) {
-            for (int dz = -7; dz <= 7; dz++) {
-                double d = Math.sqrt(dx * dx + dz * dz);
-                if (d > 6 && d <= 7.3) set(w, x + dx, y, z + dz, concrete);
             }
         }
 
         String path = "teams." + team.name();
-        float yaw = f > 0 ? -90f : 90f;
-        getConfig().set(path + ".spawn", new Location(w, x - f * 2 + 0.5, y + 1, z + 0.5, yaw, 0f));
+        float yaw = fx > 0 ? -90f : fx < 0 ? 90f : fz > 0 ? 0f : 180f;
+        int[] spawn = at.apply(-1, 0);
+        getConfig().set(path + ".spawn", new Location(w, spawn[0] + 0.5, y + 1, spawn[1] + 0.5, yaw, 0f));
 
-        // bed dengan atap warna tim
-        Block foot = w.getBlockAt(x + f * 2, y + 1, z);
+        // bed
+        int[] bedPos = at.apply(3, 0);
+        Block foot = w.getBlockAt(bedPos[0], y + 1, bedPos[1]);
         Material bedType = Material.valueOf(team.name() + "_BED");
         for (Bed.Part part : Bed.Part.values()) {
             Bed data = (Bed) bedType.createBlockData();
@@ -363,91 +382,95 @@ public class BedWars extends JavaPlugin implements Listener {
             block.setBlockData(data, false);
         }
         getConfig().set(path + ".bed", foot.getLocation());
-        for (int i = 1; i <= 4; i++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                if ((i == 1 || i == 4) && Math.abs(dz) == 2) {
-                    for (int dy = 1; dy <= 3; dy++) set(w, x + f * i, y + dy, z + dz, Material.STRIPPED_OAK_LOG);
+
+        // rumah generator di belakang
+        for (int u = -7; u <= -3; u++) {
+            for (int v = -2; v <= 2; v++) {
+                int[] c = at.apply(u, v);
+                if ((u == -7 || u == -3) && Math.abs(v) == 2) {
+                    for (int dy = 1; dy <= 4; dy++) set(w, c[0], y + dy, c[1], Material.QUARTZ_PILLAR);
                 }
-                set(w, x + f * i, y + 4, z + dz, team.wool());
+                set(w, c[0], y + 5, c[1], Material.SMOOTH_SANDSTONE);
+                if (u > -7 && u < -3 && Math.abs(v) <= 1) set(w, c[0], y + 6, c[1], team.wool());
             }
         }
-
-        // alas generator
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) set(w, x - f * 5 + dx, y, z + dz, Material.POLISHED_ANDESITE);
-        }
-        set(w, x - f * 5, y, z, Material.IRON_BLOCK);
-        Location gen = new Location(w, x - f * 5 + 0.5, y + 1, z + 0.5);
+        int[] g = at.apply(-5, 0);
+        set(w, g[0], y, g[1], Material.IRON_BLOCK);
+        Location gen = new Location(w, g[0] + 0.5, y + 1, g[1] + 0.5);
         getConfig().set("generators.iron." + team.name(), gen);
         getConfig().set("generators.gold." + team.name(), gen);
 
-        // stand shop
-        for (int dx = -2; dx <= 2; dx++) {
-            Material stripe = dx % 2 == 0 ? team.wool() : Material.WHITE_WOOL;
-            for (int dz = -5; dz <= -3; dz++) set(w, x + dx, y + 4, z + dz, stripe);
-            if (Math.abs(dx) == 2) {
-                for (int dy = 1; dy <= 3; dy++) set(w, x + dx, y + dy, z - 5, Material.STRIPPED_OAK_LOG);
-            }
-        }
-        spawnShop(new Location(w, x + 0.5, y + 1, z - 3.5, 0f, 0f));
+        int[] shop = at.apply(0, -6);
+        spawnShop(new Location(w, shop[0] + 0.5, y + 1, shop[1] + 0.5));
 
-        tree(w, x - f * 3, y, z + 4);
-        set(w, x + f, y + 1, z + 5, Material.POPPY);
-        set(w, x - f, y + 1, z + 4, Material.DANDELION);
-        set(w, x + f * 4, y + 1, z + 3, Material.CORNFLOWER);
-        set(w, x - f * 5, y + 1, z - 3, Material.OXEYE_DAISY);
-        set(w, x + f * 5, y + 1, z - 2, Material.SHORT_GRASS);
+        // tebing hias dan bendera
+        for (int[] pos : new int[][]{{-5, -5}, {-5, 5}, {4, 6}, {4, -6}}) {
+            int[] c = at.apply(pos[0], pos[1]);
+            rock(w, c[0], y, c[1], 5);
+        }
+        int[] flag = at.apply(-8, 0);
+        for (int dy = 1; dy <= 10; dy++) set(w, flag[0], y + dy, flag[1], Material.OAK_FENCE);
+        for (int v = 1; v <= 3; v++) {
+            int[] c = at.apply(-8, v);
+            set(w, c[0], y + 9, c[1], team.wool());
+            set(w, c[0], y + 10, c[1], team.wool());
+        }
     }
 
-    // ---------- Alur game ----------
+    // ---------- Matchmaking ----------
 
-    private void join(Player p) {
-        Location lobby = getConfig().getLocation("lobby");
-        if (running || lobby == null || players.containsKey(p.getUniqueId())) {
-            p.sendMessage(ChatColor.RED + "Gak bisa join (game jalan, lobby belum diset, atau udah join).");
+    private void tickQueue() {
+        if (running) return;
+        if (countdown >= 0 && (countdownSolo ? soloQueue.size() < 2 : teamQueue.size() < 4)) {
+            countdown = -1;
+            Bukkit.broadcastMessage(ChatColor.RED + "[BedWars] Player kurang, hitung mundur batal.");
+        }
+        if (countdown < 0) {
+            if (soloQueue.size() >= 2) countdownSolo = true;
+            else if (teamQueue.size() >= 4) countdownSolo = false;
+            else return;
+            countdown = 30;
+        }
+        Set<UUID> queue = countdownSolo ? soloQueue : teamQueue;
+        int max = countdownSolo ? 4 : 8;
+        if (queue.size() >= max && countdown > 5) countdown = 5;
+        if (countdown == 0) {
+            countdown = -1;
+            startGame(queue, max);
             return;
         }
-        saved.put(p.getUniqueId(), new Saved(p.getInventory().getContents().clone(), p.getLocation(), p.getGameMode()));
-        players.put(p.getUniqueId(), null);
-        reset(p, GameMode.ADVENTURE);
-        p.teleport(lobby);
-        broadcast(p.getName() + " join (" + players.size() + " player)");
-    }
-
-    private void leave(Player p) {
-        UUID id = p.getUniqueId();
-        if (!players.containsKey(id)) return;
-        players.remove(id);
-        eliminated.remove(id);
-        respawning.remove(id);
-        restore(p);
-        broadcast(p.getName() + " keluar.");
-        checkWin();
-    }
-
-    private void start(Player admin) {
-        List<Team> ready = new ArrayList<>();
-        for (Team t : Team.values()) {
-            if (spawnOf(t) != null && bedOf(t) != null && Tag.BEDS.isTagged(bedOf(t).getBlock().getType())) {
-                ready.add(t);
+        if (countdown == 30 || countdown == 20 || countdown == 10 || countdown <= 5) {
+            for (UUID id : queue) {
+                Player p = Bukkit.getPlayer(id);
+                if (p != null) p.sendMessage(ChatColor.YELLOW + "Game mulai dalam " + countdown + " detik...");
             }
         }
-        if (ready.size() < 2 || players.size() < 2) {
-            admin.sendMessage(ChatColor.RED + "Butuh minimal 2 tim (spawn + bed) dan 2 player yang udah /bw join.");
-            return;
+        countdown--;
+    }
+
+    private void startGame(Set<UUID> queue, int max) {
+        List<Player> list = new ArrayList<>();
+        for (UUID id : queue) {
+            Player p = Bukkit.getPlayer(id);
+            if (p != null && !p.isDead() && list.size() < max) list.add(p);
         }
+        if (list.size() < (countdownSolo ? 2 : 4)) return;
+        Collections.shuffle(list);
+        int teams = countdownSolo ? list.size() : 2;
         running = true;
         seconds = 0;
         aliveBeds.clear();
         bedBackup.clear();
-        List<UUID> ids = new ArrayList<>(players.keySet());
-        Collections.shuffle(ids);
-        for (int i = 0; i < ids.size(); i++) {
-            Team team = ready.get(i % ready.size());
-            players.put(ids.get(i), team);
+        for (int i = 0; i < list.size(); i++) {
+            Player p = list.get(i);
+            Team team = Team.values()[i % teams];
+            UUID id = p.getUniqueId();
+            soloQueue.remove(id);
+            teamQueue.remove(id);
+            p.leaveVehicle();
+            saved.put(id, new Saved(p.getInventory().getContents().clone(), p.getLocation(), p.getGameMode()));
+            players.put(id, team);
             aliveBeds.add(team);
-            Player p = Bukkit.getPlayer(ids.get(i));
-            if (p == null) continue;
             spawnPlayer(p);
             p.sendMessage("Kamu tim " + team.chat + team.name());
         }
@@ -618,7 +641,13 @@ public class BedWars extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent e) {
-        if (!(e.getWhoClicked() instanceof Player p) || !players.containsKey(p.getUniqueId())) return;
+        if (!(e.getWhoClicked() instanceof Player p)) return;
+        if (e.getInventory().getHolder() instanceof MenuHolder) {
+            e.setCancelled(true);
+            menuClick(p, e.getRawSlot());
+            return;
+        }
+        if (!players.containsKey(p.getUniqueId())) return;
         if (e.getSlotType() == InventoryType.SlotType.ARMOR) {
             e.setCancelled(true);
             return;
@@ -644,7 +673,8 @@ public class BedWars extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onShopDrag(InventoryDragEvent e) {
-        if (e.getInventory().getHolder() instanceof ShopHolder) e.setCancelled(true);
+        if (e.getInventory().getHolder() instanceof ShopHolder
+                || e.getInventory().getHolder() instanceof MenuHolder) e.setCancelled(true);
     }
 
     // ---------- Block & bed ----------
