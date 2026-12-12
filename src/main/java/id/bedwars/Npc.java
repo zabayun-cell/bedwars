@@ -77,7 +77,7 @@ class Npc implements Listener {
         e.setCancelled(true); // biar menu dagang villager gak kebuka
         Player p = e.getPlayer();
         if (e.getHand() != EquipmentSlot.HAND || plugin.isBusy(p.getUniqueId())) return;
-        Bukkit.getScheduler().runTask(plugin, () -> p.performCommand(run));
+        Bukkit.getScheduler().runTask(plugin, () -> p.chat("/" + run)); // sama seperti player mengetik sendiri
     }
 
     @EventHandler
