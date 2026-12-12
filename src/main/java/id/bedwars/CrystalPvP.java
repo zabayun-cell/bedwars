@@ -200,6 +200,8 @@ class CrystalPvP implements Listener {
             }
             fighters.add(p.getUniqueId());
             clean(p);
+            p.setLevel(0);
+            p.setExp(0);
             double angle = 2 * Math.PI * i / list.size();
             Location spawn = c.clone().add(0.5 + Math.cos(angle) * 14, 3, 0.5 + Math.sin(angle) * 14);
             spawn.setYaw((float) Math.toDegrees(angle) + 90f);
@@ -261,7 +263,16 @@ class CrystalPvP implements Listener {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         meta.addEnchant(enchantment, level, true);
-        meta.setUnbreakable(true);
+        meta.addEnchant(Enchantment.UNBREAKING, 3, true);
+        meta.addEnchant(Enchantment.MENDING, 1, true);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private ItemStack splash(org.bukkit.potion.PotionType type) {
+        ItemStack item = new ItemStack(Material.SPLASH_POTION);
+        org.bukkit.inventory.meta.PotionMeta meta = (org.bukkit.inventory.meta.PotionMeta) item.getItemMeta();
+        meta.setBasePotionType(type);
         item.setItemMeta(meta);
         return item;
     }
@@ -272,14 +283,29 @@ class CrystalPvP implements Listener {
         inv.setChestplate(enchanted(Material.DIAMOND_CHESTPLATE, Enchantment.PROTECTION, 4));
         inv.setLeggings(enchanted(Material.DIAMOND_LEGGINGS, Enchantment.BLAST_PROTECTION, 4));
         inv.setBoots(enchanted(Material.DIAMOND_BOOTS, Enchantment.PROTECTION, 4));
-        inv.setItem(0, enchanted(Material.DIAMOND_SWORD, Enchantment.SHARPNESS, 5));
+        ItemStack sword = enchanted(Material.DIAMOND_SWORD, Enchantment.SHARPNESS, 5);
+        sword.addUnsafeEnchantment(Enchantment.FIRE_ASPECT, 2);
+
+        // hotbar
+        inv.setItem(0, sword);
         inv.setItem(1, new ItemStack(Material.END_CRYSTAL, 64));
         inv.setItem(2, new ItemStack(Material.OBSIDIAN, 64));
         inv.setItem(3, new ItemStack(Material.ENDER_PEARL, 16));
-        inv.setItem(4, new ItemStack(Material.GOLDEN_APPLE, 32));
+        inv.setItem(4, new ItemStack(Material.GOLDEN_APPLE, 64));
         inv.setItem(5, enchanted(Material.DIAMOND_PICKAXE, Enchantment.EFFICIENCY, 5));
+        inv.setItem(6, new ItemStack(Material.EXPERIENCE_BOTTLE, 64));
+        inv.setItem(7, splash(org.bukkit.potion.PotionType.STRONG_REGENERATION));
+        inv.setItem(8, splash(org.bukkit.potion.PotionType.LONG_FIRE_RESISTANCE));
         inv.setItemInOffHand(new ItemStack(Material.TOTEM_OF_UNDYING));
-        for (int slot = 9; slot < 17; slot++) inv.setItem(slot, new ItemStack(Material.TOTEM_OF_UNDYING));
+
+        // cadangan
+        for (int slot = 9; slot <= 17; slot++) inv.setItem(slot, new ItemStack(Material.TOTEM_OF_UNDYING));
+        for (int slot = 18; slot <= 20; slot++) inv.setItem(slot, new ItemStack(Material.END_CRYSTAL, 64));
+        for (int slot = 21; slot <= 23; slot++) inv.setItem(slot, new ItemStack(Material.OBSIDIAN, 64));
+        for (int slot = 24; slot <= 26; slot++) inv.setItem(slot, new ItemStack(Material.EXPERIENCE_BOTTLE, 64));
+        for (int slot = 27; slot <= 31; slot++) inv.setItem(slot, splash(org.bukkit.potion.PotionType.STRONG_REGENERATION));
+        for (int slot = 32; slot <= 34; slot++) inv.setItem(slot, splash(org.bukkit.potion.PotionType.LONG_FIRE_RESISTANCE));
+        inv.setItem(35, new ItemStack(Material.ENDER_PEARL, 16));
     }
 
     private File savedFile(UUID id) {
@@ -294,6 +320,8 @@ class CrystalPvP implements Listener {
         data.set("mode", p.getGameMode().name());
         data.set("health", p.getHealth());
         data.set("food", p.getFoodLevel());
+        data.set("level", p.getLevel());
+        data.set("exp", (double) p.getExp());
         data.set("effects", new ArrayList<>(p.getActivePotionEffects()));
         try {
             data.save(savedFile(p.getUniqueId()));
@@ -317,6 +345,10 @@ class CrystalPvP implements Listener {
         p.setGameMode(GameMode.valueOf(data.getString("mode", "SURVIVAL")));
         p.setHealth(Math.max(1, Math.min(20, data.getDouble("health", 20))));
         p.setFoodLevel(data.getInt("food", 20));
+        if (data.contains("level")) {
+            p.setLevel(data.getInt("level"));
+            p.setExp((float) data.getDouble("exp"));
+        }
         for (Object effect : data.getList("effects", List.of())) {
             p.addPotionEffect((org.bukkit.potion.PotionEffect) effect);
         }
@@ -383,7 +415,8 @@ class CrystalPvP implements Listener {
             }
         }
         for (Entity e : w.getNearbyEntities(c, RADIUS + 3, 40, RADIUS + 3)) {
-            if (e instanceof EnderCrystal || e instanceof Item || e instanceof EnderPearl) e.remove();
+            if (e instanceof EnderCrystal || e instanceof Item || e instanceof EnderPearl
+                    || e instanceof ExperienceOrb) e.remove();
         }
     }
 
