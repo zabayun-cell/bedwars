@@ -202,7 +202,7 @@ public class BedWars extends JavaPlugin implements Listener {
         GamesHolder holder = new GamesHolder();
         holder.inventory = Bukkit.createInventory(holder, 9, "Mini Games");
         holder.inventory.setItem(2, icon(Material.RED_BED, ChatColor.RED + "BED WARS"));
-        holder.inventory.setItem(4, icon(Material.LEAD, ChatColor.AQUA + "KUCING-KUCINGAN", "3-8 player, 1 menit"));
+        holder.inventory.setItem(4, icon(Material.LEAD, ChatColor.AQUA + "KUCING-KUCINGAN", "2-5 player, 1 menit"));
         holder.inventory.setItem(6, icon(Material.END_CRYSTAL, ChatColor.LIGHT_PURPLE + "CRYSTAL PVP"));
         p.openInventory(holder.inventory);
     }

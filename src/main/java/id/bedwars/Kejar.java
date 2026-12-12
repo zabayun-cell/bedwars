@@ -22,7 +22,7 @@ import java.util.*;
 /** Kucing-kucingan: yang jadi mukul orang buat oper, yang jadi pas waktu habis kalah. */
 class Kejar implements Listener {
 
-    private static final int HALF = 15, HEIGHT = 140, MIN = 3, MAX = 8, SECONDS = 60;
+    private static final int HALF = 15, HEIGHT = 140, MIN = 2, MAX = 5, WAIT = 15, SECONDS = 60;
 
     private final BedWars plugin;
     private final CrystalPvP inventories;
@@ -93,9 +93,10 @@ class Kejar implements Listener {
         }
         plugin.dequeue(id);
         inventories.dequeue(id);
-        queue.add(id);
+        // tiap ada yang join, waktu tunggu diulang 15 detik
+        if (queue.add(id)) countdown = queue.size() >= MAX ? 3 : WAIT;
         Bukkit.broadcastMessage(ChatColor.AQUA + "[Kucing-kucingan] " + p.getName() + " ikut antre ("
-                + queue.size() + "/" + MIN + "). Ketik /kejar buat ikut!");
+                + queue.size() + "/" + MAX + "). Ketik /kejar buat ikut!");
     }
 
     private void leave(Player p) {
@@ -130,13 +131,13 @@ class Kejar implements Listener {
             countdown = -1;
             return;
         }
-        if (countdown < 0) countdown = 10;
+        if (countdown < 0) countdown = WAIT;
         if (countdown == 0) {
             countdown = -1;
             start();
             return;
         }
-        if (countdown == 10 || countdown <= 3) {
+        if (countdown == WAIT || countdown == 10 || countdown <= 3) {
             for (UUID id : queue) {
                 Player p = Bukkit.getPlayer(id);
                 if (p != null) p.sendMessage(ChatColor.YELLOW + "Kucing-kucingan mulai dalam " + countdown + "...");
