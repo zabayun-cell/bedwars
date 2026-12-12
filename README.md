@@ -11,7 +11,7 @@ Tanpa install apa-apa: upload isi folder ini ke repo GitHub (termasuk folder `.g
 buka tab Actions, tunggu selesai, download jar dari bagian Artifacts.
 
 ## Arena otomatis
-Sebagai OP, berdiri di tempat yang jauh dari base lalu ketik `/bw buildarena`. Arena 2 tim dibuat di ketinggian y=180.
+Sebagai OP, berdiri di tempat yang jauh dari base lalu ketik `/bw buildarena`. Arena 2 tim dibuat di ketinggian y=180. Kalau diketik lagi (dalam 80 block dari arena), arena lama dibongkar dan dibangun ulang; bangunan tambahan di area arena ikut terhapus.
 
 ## Setup arena manual (sebagai OP)
 Pakai world khusus arena dan backup dulu.
