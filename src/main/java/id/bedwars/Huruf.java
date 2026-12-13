@@ -303,6 +303,10 @@ class Huruf implements Listener {
             p.sendMessage(ChatColor.GREEN + "Arena diperbaiki di X " + old.getBlockX() + " Z " + old.getBlockZ() + ".");
             return;
         }
+        if (plugin.tooCloseToArena(p.getLocation(), FULL)) {
+            p.sendMessage(ChatColor.RED + "Terlalu deket sama arena mini game lain. Jalan menjauh dulu.");
+            return;
+        }
         int x = p.getLocation().getBlockX(), z = p.getLocation().getBlockZ();
         for (int dx = -2; dx <= FULL + 2; dx++) {
             for (int dz = -2; dz <= FULL + 2; dz++) {

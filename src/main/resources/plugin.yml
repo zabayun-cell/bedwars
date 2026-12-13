@@ -22,6 +22,9 @@ commands:
   huruf:
     description: Stand On The Letter
     usage: /huruf
+  boss:
+    description: Lawan Raja Lumpur
+    usage: /boss
   minigames:
     description: Menu mini games
     usage: /minigames

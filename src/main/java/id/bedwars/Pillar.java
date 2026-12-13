@@ -286,6 +286,10 @@ class Pillar implements Listener {
             p.sendMessage(ChatColor.GREEN + "Arena diperbaiki di X " + old.getBlockX() + " Z " + old.getBlockZ() + ".");
             return;
         }
+        if (plugin.tooCloseToArena(p.getLocation(), HALF)) {
+            p.sendMessage(ChatColor.RED + "Terlalu deket sama arena mini game lain. Jalan menjauh dulu.");
+            return;
+        }
         int x = p.getLocation().getBlockX(), z = p.getLocation().getBlockZ();
         for (int dx = -HALF; dx <= HALF; dx++) {
             for (int dz = -HALF; dz <= HALF; dz++) {
