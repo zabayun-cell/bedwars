@@ -45,7 +45,7 @@ class ServerEvents implements Listener {
     }
 
     private final BedWars plugin;
-    private final NamespacedKey mobKey, sizeKey;
+    private final NamespacedKey mobKey, sizeKey, gravityKey;
     private final Random random = new Random();
     private final Deque<Type> bag = new ArrayDeque<>(); // semua kebagian dulu baru diacak ulang
     private final List<Entity> zombies = new ArrayList<>();
@@ -59,6 +59,7 @@ class ServerEvents implements Listener {
         this.plugin = plugin;
         this.mobKey = new NamespacedKey(plugin, "event-mob");
         this.sizeKey = new NamespacedKey(plugin, "event-size");
+        this.gravityKey = new NamespacedKey(plugin, "event-gravity");
     }
 
     void enable() {
@@ -198,7 +199,10 @@ class ServerEvents implements Listener {
         bar = null;
         zombies.forEach(Entity::remove);
         zombies.clear();
-        for (Player p : Bukkit.getOnlinePlayers()) resetSize(p);
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            resetSize(p);
+            resetGravity(p);
+        }
         if (started) {
             for (World w : overworlds()) {
                 if (ended == Type.ASAM) w.setStorm(false);
@@ -234,6 +238,7 @@ class ServerEvents implements Listener {
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (!affected(p)) {
                 resetSize(p);
+                resetGravity(p);
                 continue;
             }
             switch (current) {
@@ -244,10 +249,7 @@ class ServerEvents implements Listener {
                 case ZOMBIE -> {
                     if (elapsed % 60 == 1) invade(p);
                 }
-                case GRAVITASI -> {
-                    p.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 60, 2, false, false));
-                    p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 100, 0, false, false));
-                }
+                case GRAVITASI -> lowGravity(p);
                 case UKURAN -> {
                     if (elapsed % 180 == 1 || sizeModifier(p) == null) resize(p);
                 }
@@ -317,6 +319,38 @@ class ServerEvents implements Listener {
             if (!husk.isValid()) continue;
             husk.setTarget(p);
             zombies.add(husk);
+        }
+    }
+
+    // ---------- Gravitasi ----------
+
+    private void lowGravity(Player p) {
+        modify(p, Attribute.GRAVITY, -0.75);               // gravitasi tinggal 25%
+        modify(p, Attribute.FALL_DAMAGE_MULTIPLIER, -1);   // jatuh gak sakit
+        if (elapsed % 30 == 1) p.sendTitle("", ChatColor.AQUA + "Gravitasi rendah! Coba lompat", 5, 40, 10);
+    }
+
+    private void modify(Player p, Attribute attribute, double amount) {
+        AttributeInstance instance = p.getAttribute(attribute);
+        if (instance == null || instance.getModifiers().stream().anyMatch(m -> m.getKey().equals(gravityKey))) return;
+        instance.addTransientModifier(new AttributeModifier(gravityKey, amount,
+                AttributeModifier.Operation.ADD_SCALAR, EquipmentSlotGroup.ANY));
+    }
+
+    private void resetGravity(Player p) {
+        boolean had = false;
+        for (Attribute attribute : new Attribute[]{Attribute.GRAVITY, Attribute.FALL_DAMAGE_MULTIPLIER}) {
+            AttributeInstance instance = p.getAttribute(attribute);
+            if (instance == null) continue;
+            for (AttributeModifier modifier : new ArrayList<>(instance.getModifiers())) {
+                if (!modifier.getKey().equals(gravityKey)) continue;
+                instance.removeModifier(modifier);
+                had = true;
+            }
+        }
+        // yang lagi melayang waktu event selesai turunnya pelan
+        if (had && !plugin.isBusy(p.getUniqueId())) {
+            p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 200, 0, false, false));
         }
     }
 
@@ -419,6 +453,7 @@ class ServerEvents implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         resetSize(e.getPlayer());
+        resetGravity(e.getPlayer());
         acidDeaths.remove(e.getPlayer().getUniqueId());
     }
 }
