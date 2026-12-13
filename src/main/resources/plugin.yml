@@ -32,6 +32,9 @@ commands:
   event:
     description: Event acak SMP
     usage: /event
+  bansos:
+    description: Bansos bulanan
+    usage: /bansos
   minigames:
     description: Menu mini games
     usage: /minigames

@@ -30,3 +30,4 @@ Game mulai otomatis (hitung mundur 30 detik, 5 detik kalau penuh). `/bedwars lea
 - NPC untuk command berspasi pakai `+`, misalnya `/npc buat lb+bw &6JUARA`.
 - Ruang leaderboard: admin `/lb set` (berdiri menghadap arah papan) atau `/lb hapus`; player `/lb` untuk teleport, `/lb balik` untuk kembali.
 - Event acak (15 menit, jeda 1 jam): `/event` cek jadwal; admin `/event on|off|stop` dan `/event mulai <asam|meteor|zombie|darah|gravitasi|ukuran>`.
+- Bansos (tanggal 1, 19.00-20.00 WIB, online dan tidak AFK): admin `/bansos isi`, `/bansos duit <command dengan %player%>`, `/bansos hapusduit`, `/bansos cek`, `/bansos tes`.
