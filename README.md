@@ -24,3 +24,4 @@ Game mulai otomatis (hitung mundur 30 detik, 5 detik kalau penuh). `/bedwars lea
 - Kucing-kucingan: admin `/kejar buildarena` (dari tanah), player `/kejar` atau lewat `/minigames`. 2-5 player, 1 menit.
 - NPC: `/npc buat <command> [nama]` (kode warna pakai &), `/npc hapus` (berdiri di dekatnya). Khusus OP.
 - Pillar of Fortune: admin `/pof buildarena` (dari tanah, di bawah Y 90), player `/pof` atau lewat `/minigames`. 2-8 player.
+- Stand On The Letter: admin `/huruf buildarena` (dari tanah, di bawah Y 90), player `/huruf` atau lewat `/minigames`. 2-8 player.

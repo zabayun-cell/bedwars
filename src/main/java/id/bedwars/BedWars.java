@@ -93,6 +93,7 @@ public class BedWars extends JavaPlugin implements Listener {
     private Kejar kejar;
     private Npc npc;
     private Pillar pof;
+    private Huruf huruf;
     private final Set<UUID> soloQueue = new LinkedHashSet<>();
     private final Set<UUID> teamQueue = new LinkedHashSet<>();
     private int countdown = -1;
@@ -117,6 +118,8 @@ public class BedWars extends JavaPlugin implements Listener {
         kejar.enable();
         pof = new Pillar(this, cpvp);
         pof.enable();
+        huruf = new Huruf(this, cpvp);
+        huruf.enable();
         npc = new Npc(this);
         getServer().getPluginManager().registerEvents(npc, this);
         shopKey = new NamespacedKey(this, "shop");
@@ -132,6 +135,7 @@ public class BedWars extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        huruf.stop();
         pof.stop();
         kejar.stop();
         cpvp.disable();
@@ -150,6 +154,11 @@ public class BedWars extends JavaPlugin implements Listener {
             npc.command(p, args);
             return true;
         }
+        if (command.getName().equals("huruf")) {
+            huruf.command(p, args);
+            return true;
+        }
+        if (huruf.isPlaying(p.getUniqueId())) return true;
         if (command.getName().equals("pof")) {
             pof.command(p, args);
             return true;
@@ -202,10 +211,11 @@ public class BedWars extends JavaPlugin implements Listener {
     void dequeueKejar(UUID id) {
         kejar.dequeue(id);
         pof.dequeue(id);
+        huruf.dequeue(id);
     }
 
     boolean isTagging(UUID id) {
-        return kejar.isPlaying(id) || pof.isPlaying(id);
+        return kejar.isPlaying(id) || pof.isPlaying(id) || huruf.isPlaying(id);
     }
 
     boolean isBusy(UUID id) {
@@ -231,6 +241,7 @@ public class BedWars extends JavaPlugin implements Listener {
         holder.inventory.setItem(1, icon(Material.RED_BED, ChatColor.RED + "BED WARS"));
         holder.inventory.setItem(5, icon(Material.LEAD, ChatColor.AQUA + "KUCING-KUCINGAN", "2-5 player, 1 menit"));
         holder.inventory.setItem(3, icon(Material.END_CRYSTAL, ChatColor.LIGHT_PURPLE + "CRYSTAL PVP"));
+        holder.inventory.setItem(4, icon(Material.OAK_SIGN, ChatColor.GREEN + "STAND ON THE LETTER", "2-8 player"));
         holder.inventory.setItem(7, icon(Material.BEDROCK, ChatColor.GOLD + "PILLAR OF FORTUNE", "2-8 player, item tiap 5 detik"));
         p.openInventory(holder.inventory);
     }
@@ -782,6 +793,12 @@ public class BedWars extends JavaPlugin implements Listener {
         if (!(e.getWhoClicked() instanceof Player p)) return;
         if (e.getInventory().getHolder() instanceof GamesHolder) {
             e.setCancelled(true);
+            if (e.getRawSlot() == 4) {
+                openLater(p, () -> {
+                    p.closeInventory();
+                    huruf.join(p);
+                });
+            }
             if (e.getRawSlot() == 7) {
                 openLater(p, () -> {
                     p.closeInventory();

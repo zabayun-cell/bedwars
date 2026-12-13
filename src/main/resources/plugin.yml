@@ -19,6 +19,9 @@ commands:
   pof:
     description: Pillar of Fortune
     usage: /pof
+  huruf:
+    description: Stand On The Letter
+    usage: /huruf
   minigames:
     description: Menu mini games
     usage: /minigames
