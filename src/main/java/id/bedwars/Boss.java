@@ -103,6 +103,14 @@ class Boss implements Listener {
         return players.contains(id);
     }
 
+    int queued() {
+        return queue.size();
+    }
+
+    boolean isRunning() {
+        return running;
+    }
+
     void dequeue(UUID id) {
         queue.remove(id);
     }
@@ -442,6 +450,7 @@ class Boss implements Listener {
     // ---------- Selesai ----------
 
     private void win() {
+        plugin.won("boss", players);
         String names = String.join(", ", players.stream().map(Bukkit::getPlayer)
                 .filter(Objects::nonNull).map(Player::getName).toList());
         Bukkit.broadcastMessage(ChatColor.GREEN + "[Raja Lumpur] BOS KALAH! Pahlawan: " + names);

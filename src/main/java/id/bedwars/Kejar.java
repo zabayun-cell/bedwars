@@ -51,6 +51,14 @@ class Kejar implements Listener {
         return players.contains(id);
     }
 
+    int queued() {
+        return queue.size();
+    }
+
+    boolean isRunning() {
+        return running;
+    }
+
     void dequeue(UUID id) {
         queue.remove(id);
     }
@@ -240,6 +248,7 @@ class Kejar implements Listener {
     private void finish() {
         Player loser = Bukkit.getPlayer(it);
         if (loser != null) {
+            plugin.won("kejar", players.stream().filter(id -> !id.equals(it)).toList());
             Bukkit.broadcastMessage(ChatColor.GOLD + "[Kucing-kucingan] Waktu habis! " + loser.getName() + " KALAH!");
             for (UUID id : players) {
                 Player p = Bukkit.getPlayer(id);

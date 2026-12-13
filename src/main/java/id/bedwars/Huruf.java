@@ -56,6 +56,14 @@ class Huruf implements Listener {
         return players.contains(id);
     }
 
+    int queued() {
+        return queue.size();
+    }
+
+    boolean isRunning() {
+        return running;
+    }
+
     void dequeue(UUID id) {
         queue.remove(id);
     }
@@ -255,6 +263,7 @@ class Huruf implements Listener {
 
     private void checkWin() {
         if (!running || players.size() > 1) return;
+        plugin.won("huruf", players);
         for (UUID id : players) {
             Player winner = Bukkit.getPlayer(id);
             if (winner != null) {

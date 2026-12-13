@@ -51,6 +51,14 @@ class Pillar implements Listener {
         return players.contains(id);
     }
 
+    int queued() {
+        return queue.size();
+    }
+
+    boolean isRunning() {
+        return running;
+    }
+
     void dequeue(UUID id) {
         queue.remove(id);
     }
@@ -229,6 +237,7 @@ class Pillar implements Listener {
         if (!p.isDead()) inventories.restore(p);
         Bukkit.broadcastMessage(ChatColor.GOLD + "[Pillar of Fortune] " + p.getName() + " gugur!");
         if (running && players.size() <= 1) {
+            plugin.won("pof", players);
             for (UUID id : players) {
                 Player winner = Bukkit.getPlayer(id);
                 if (winner != null) {

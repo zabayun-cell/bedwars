@@ -25,6 +25,10 @@ commands:
   boss:
     description: Lawan Raja Lumpur
     usage: /boss
+  leaderboard:
+    description: Juara mini games
+    usage: /leaderboard <game>
+    aliases: [lb]
   minigames:
     description: Menu mini games
     usage: /minigames

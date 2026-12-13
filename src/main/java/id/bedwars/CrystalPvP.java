@@ -58,6 +58,14 @@ class CrystalPvP implements Listener {
         return fighters.contains(id);
     }
 
+    int queued() {
+        return duelQueue.size() + ffaQueue.size();
+    }
+
+    boolean isRunning() {
+        return running;
+    }
+
     void dequeue(UUID id) {
         duelQueue.remove(id);
         ffaQueue.remove(id);
@@ -218,6 +226,7 @@ class CrystalPvP implements Listener {
         if (!p.isDead()) restore(p);
         Bukkit.broadcastMessage(ChatColor.LIGHT_PURPLE + "[CrystalPvP] " + p.getName() + " kalah!");
         if (running && fighters.size() <= 1) {
+            plugin.won("cpvp", fighters);
             for (UUID id : fighters) {
                 Player winner = Bukkit.getPlayer(id);
                 if (winner != null) Bukkit.broadcastMessage(ChatColor.GOLD + "[CrystalPvP] " + winner.getName() + " menang!");

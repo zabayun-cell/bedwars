@@ -95,6 +95,7 @@ public class BedWars extends JavaPlugin implements Listener {
     private Pillar pof;
     private Huruf huruf;
     private Boss boss;
+    private Leaderboard leaderboard;
     private final Set<UUID> soloQueue = new LinkedHashSet<>();
     private final Set<UUID> teamQueue = new LinkedHashSet<>();
     private int countdown = -1;
@@ -123,6 +124,7 @@ public class BedWars extends JavaPlugin implements Listener {
         huruf.enable();
         boss = new Boss(this, cpvp);
         boss.enable();
+        leaderboard = new Leaderboard(this);
         npc = new Npc(this);
         getServer().getPluginManager().registerEvents(npc, this);
         shopKey = new NamespacedKey(this, "shop");
@@ -150,6 +152,10 @@ public class BedWars extends JavaPlugin implements Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (command.getName().equals("leaderboard")) {
+            leaderboard.command(sender, args);
+            return true;
+        }
         if (!(sender instanceof Player p)) {
             sender.sendMessage("Command ini cuma buat player.");
             return true;
@@ -247,14 +253,72 @@ public class BedWars extends JavaPlugin implements Listener {
             return;
         }
         GamesHolder holder = new GamesHolder();
-        holder.inventory = Bukkit.createInventory(holder, 9, "Mini Games");
-        holder.inventory.setItem(1, icon(Material.RED_BED, ChatColor.RED + "BED WARS"));
-        holder.inventory.setItem(5, icon(Material.LEAD, ChatColor.AQUA + "KUCING-KUCINGAN", "2-5 player, 1 menit"));
-        holder.inventory.setItem(3, icon(Material.END_CRYSTAL, ChatColor.LIGHT_PURPLE + "CRYSTAL PVP"));
-        holder.inventory.setItem(4, icon(Material.OAK_SIGN, ChatColor.GREEN + "STAND ON THE LETTER", "2-8 player"));
-        holder.inventory.setItem(6, icon(Material.MUD, ChatColor.GOLD + "LAWAN RAJA LUMPUR", "1-5 player"));
-        holder.inventory.setItem(7, icon(Material.BEDROCK, ChatColor.GOLD + "PILLAR OF FORTUNE", "2-8 player, item tiap 5 detik"));
-        p.openInventory(holder.inventory);
+        Inventory menu = Bukkit.createInventory(holder, 36, ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "LAPINDO MINI GAMES");
+        holder.inventory = menu;
+
+        for (int slot = 0; slot < 36; slot++) {
+            boolean border = slot < 9 || slot >= 27 || slot % 9 == 0 || slot % 9 == 8;
+            Material pane = !border ? Material.BLACK_STAINED_GLASS_PANE
+                    : slot % 2 == 0 ? Material.PURPLE_STAINED_GLASS_PANE : Material.MAGENTA_STAINED_GLASS_PANE;
+            menu.setItem(slot, icon(pane, " "));
+        }
+        menu.setItem(4, glow(Material.NETHER_STAR, ChatColor.YELLOW + "" + ChatColor.BOLD + "PILIH GAME",
+                "Klik game buat ikut antre", "Lihat juara: /leaderboard <game>"));
+
+        menu.setItem(11, game(Material.RED_BED, ChatColor.RED, "BED WARS", "Lindungi bed, hancurin bed lawan",
+                "2-8 player", soloQueue.size() + teamQueue.size(), running));
+        menu.setItem(13, game(Material.END_CRYSTAL, ChatColor.LIGHT_PURPLE, "CRYSTAL PVP", "Duel crystal, 1v1 atau FFA",
+                "2-8 player", cpvp.queued(), cpvp.isRunning()));
+        menu.setItem(15, game(Material.LEAD, ChatColor.AQUA, "KUCING-KUCINGAN", "Jangan jadi kucing pas waktu habis",
+                "2-5 player", kejar.queued(), kejar.isRunning()));
+        menu.setItem(20, game(Material.BEDROCK, ChatColor.GOLD, "PILLAR OF FORTUNE", "Item acak tiap 5 detik",
+                "2-8 player", pof.queued(), pof.isRunning()));
+        menu.setItem(22, game(Material.OAK_SIGN, ChatColor.GREEN, "STAND ON THE LETTER", "Cari block sesuai huruf",
+                "2-8 player", huruf.queued(), huruf.isRunning()));
+        menu.setItem(24, game(Material.MUD, ChatColor.YELLOW, "RAJA LUMPUR", "Keroyok bos lumpur",
+                "1-5 player", boss.queued(), boss.isRunning()));
+
+        menu.setItem(30, icon(Material.HOPPER, ChatColor.RED + "Keluar antrean"));
+        menu.setItem(32, icon(Material.BARRIER, ChatColor.RED + "Tutup"));
+        p.openInventory(menu);
+    }
+
+    private ItemStack glow(Material material, String name, String... lore) {
+        ItemStack item = icon(material, name, lore);
+        ItemMeta meta = item.getItemMeta();
+        meta.setEnchantmentGlintOverride(true);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private ItemStack game(Material material, ChatColor color, String name, String about, String size,
+                           int queue, boolean busy) {
+        return glow(material, color + "" + ChatColor.BOLD + name, about, size, "Antre: " + queue,
+                busy ? ChatColor.RED + "Lagi dimainin" : ChatColor.GREEN + "Arena kosong",
+                ChatColor.YELLOW + "Klik buat main");
+    }
+
+    private void gamesClick(Player p, int slot) {
+        Runnable action = switch (slot) {
+            case 11 -> () -> openMenu(p);
+            case 13 -> () -> cpvp.openMenu(p);
+            case 15 -> () -> closeThen(p, () -> kejar.join(p));
+            case 20 -> () -> closeThen(p, () -> pof.join(p));
+            case 22 -> () -> closeThen(p, () -> huruf.join(p));
+            case 24 -> () -> closeThen(p, () -> boss.join(p));
+            case 30 -> () -> closeThen(p, () -> {
+                dequeueAll(p.getUniqueId());
+                p.sendMessage("Kamu keluar dari antrean.");
+            });
+            case 32 -> p::closeInventory;
+            default -> null;
+        };
+        if (action != null) openLater(p, action);
+    }
+
+    private void closeThen(Player p, Runnable action) {
+        p.closeInventory();
+        action.run();
     }
 
     private void openMenu(Player p) {
@@ -641,7 +705,15 @@ public class BedWars extends JavaPlugin implements Listener {
         broadcast(ChatColor.GREEN + "Game mulai!");
     }
 
+    void won(String game, Collection<UUID> winners) {
+        leaderboard.win(game, winners);
+    }
+
     private void endGame(Team winner) {
+        if (winner != null && running) {
+            won("bw", players.entrySet().stream()
+                    .filter(entry -> entry.getValue() == winner).map(Map.Entry::getKey).toList());
+        }
         if (winner != null) {
             Bukkit.broadcastMessage(winner.chat + "Tim " + winner.name() + " menang Bed Wars!");
         }
@@ -804,32 +876,7 @@ public class BedWars extends JavaPlugin implements Listener {
         if (!(e.getWhoClicked() instanceof Player p)) return;
         if (e.getInventory().getHolder() instanceof GamesHolder) {
             e.setCancelled(true);
-            if (e.getRawSlot() == 4) {
-                openLater(p, () -> {
-                    p.closeInventory();
-                    huruf.join(p);
-                });
-            }
-            if (e.getRawSlot() == 6) {
-                openLater(p, () -> {
-                    p.closeInventory();
-                    boss.join(p);
-                });
-            }
-            if (e.getRawSlot() == 7) {
-                openLater(p, () -> {
-                    p.closeInventory();
-                    pof.join(p);
-                });
-            }
-            if (e.getRawSlot() == 5) {
-                openLater(p, () -> {
-                    p.closeInventory();
-                    kejar.join(p);
-                });
-            }
-            if (e.getRawSlot() == 1) openLater(p, () -> openMenu(p));
-            if (e.getRawSlot() == 3) openLater(p, () -> cpvp.openMenu(p));
+            gamesClick(p, e.getRawSlot());
             return;
         }
         if (e.getInventory().getHolder() instanceof MenuHolder) {
