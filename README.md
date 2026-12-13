@@ -27,3 +27,4 @@ Game mulai otomatis (hitung mundur 30 detik, 5 detik kalau penuh). `/bedwars lea
 - Stand On The Letter: admin `/huruf buildarena` (dari tanah, di bawah Y 90), player `/huruf` atau lewat `/minigames`. 2-8 player.
 - Raja Lumpur: admin `/boss buildarena` (dari tanah, di bawah Y 90), player `/boss` atau lewat `/minigames`. 1-5 player.
 - `/leaderboard <bw|cpvp|kejar|pof|huruf|boss|total>` (atau `/lb`): 10 pemain dengan menang terbanyak.
+- NPC untuk command berspasi pakai `+`, misalnya `/npc buat lb+bw &6JUARA`.

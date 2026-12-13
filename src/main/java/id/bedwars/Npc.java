@@ -34,7 +34,8 @@ class Npc implements Listener {
         }
         String sub = args.length > 0 ? args[0].toLowerCase() : "";
         if (sub.equals("buat") && args.length >= 2) {
-            String run = args[1].startsWith("/") ? args[1].substring(1) : args[1];
+            // tanda + jadi spasi, misalnya lb+bw -> /lb bw
+            String run = (args[1].startsWith("/") ? args[1].substring(1) : args[1]).replace('+', ' ');
             String name = args.length > 2 ? String.join(" ", Arrays.copyOfRange(args, 2, args.length)) : "&a" + run;
             Villager v = p.getWorld().spawn(p.getLocation(), Villager.class);
             v.setAI(false);
