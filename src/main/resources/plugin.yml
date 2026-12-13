@@ -16,6 +16,9 @@ commands:
   npc:
     description: NPC yang menjalankan command
     usage: /npc
+  pof:
+    description: Pillar of Fortune
+    usage: /pof
   minigames:
     description: Menu mini games
     usage: /minigames

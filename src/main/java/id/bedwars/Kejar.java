@@ -56,7 +56,7 @@ class Kejar implements Listener {
     }
 
     private boolean busy(UUID id) {
-        return plugin.isPlaying(id) || inventories.isFighting(id);
+        return plugin.isBusy(id);
     }
 
     // ---------- Command & antrean ----------
@@ -91,8 +91,7 @@ class Kejar implements Listener {
             p.sendMessage(ChatColor.RED + "Arena belum ada. Admin ketik /kejar buildarena dulu.");
             return;
         }
-        plugin.dequeue(id);
-        inventories.dequeue(id);
+        plugin.dequeueAll(id);
         // tiap ada yang join, waktu tunggu diulang 15 detik
         if (queue.add(id)) countdown = queue.size() >= MAX ? 3 : WAIT;
         Bukkit.broadcastMessage(ChatColor.AQUA + "[Kucing-kucingan] " + p.getName() + " ikut antre ("

@@ -23,3 +23,4 @@ Game mulai otomatis (hitung mundur 30 detik, 5 detik kalau penuh). `/bedwars lea
 - Crystal PvP: admin `/cpvp buildarena` (dari tanah), player `/cpvp` (1v1 atau FFA), `/cpvp leave`.
 - Kucing-kucingan: admin `/kejar buildarena` (dari tanah), player `/kejar` atau lewat `/minigames`. 2-5 player, 1 menit.
 - NPC: `/npc buat <command> [nama]` (kode warna pakai &), `/npc hapus` (berdiri di dekatnya). Khusus OP.
+- Pillar of Fortune: admin `/pof buildarena` (dari tanah, di bawah Y 90), player `/pof` atau lewat `/minigames`. 2-8 player.
