@@ -195,10 +195,7 @@ class Pillar implements Listener {
             if (p != null && !p.isDead() && !plugin.isBusy(id) && list.size() < MAX) list.add(p);
         }
         if (list.size() < MIN) return;
-        players.clear();
-        list.forEach(pl -> players.add(pl.getUniqueId()));
-        reset();
-        players.clear();
+        reset(list.size()); // jumlah tiang harus sama dengan jumlah pemain
         bar = Bukkit.createBossBar("Siap-siap!", BarColor.YELLOW, BarStyle.SOLID);
         int i = 0;
         for (Player p : list) {
@@ -253,7 +250,7 @@ class Pillar implements Listener {
             Player p = Bukkit.getPlayer(id);
             if (p != null && !p.isDead()) inventories.restore(p);
         }
-        if (was) reset();
+        if (was) reset(MAX);
     }
 
     // ---------- Arena ----------
@@ -285,7 +282,7 @@ class Pillar implements Listener {
             return;
         }
         if (old != null) {
-            reset();
+            reset(MAX);
             p.sendMessage(ChatColor.GREEN + "Arena diperbaiki di X " + old.getBlockX() + " Z " + old.getBlockZ() + ".");
             return;
         }
@@ -302,12 +299,12 @@ class Pillar implements Listener {
         }
         plugin.getConfig().set("pof-arena", new Location(w, x, HEIGHT, z));
         plugin.saveConfig();
-        reset();
+        reset(MAX);
         p.sendMessage(ChatColor.GREEN + "Arena jadi! Player tinggal ketik /pof atau /minigames.");
     }
 
-    // kosongkan arena. tiang dibuat sesuai 8 posisi supaya selalu ada di bawah spawn
-    private void reset() {
+    // kosongkan arena lalu pasang tiang sebanyak total
+    private void reset(int total) {
         Location c = arena();
         if (c == null) return;
         World w = c.getWorld();
@@ -324,9 +321,6 @@ class Pillar implements Listener {
                 e.remove();
             }
         }
-        // tiang untuk setiap kemungkinan jumlah pemain
-        int total = Math.max(players.size(), Math.min(MAX, queue.size()));
-        if (total < MIN) total = MAX;
         for (int i = 0; i < total; i++) {
             Location base = pillar(i, total);
             for (int dy = 0; dy <= TOP; dy++) {
