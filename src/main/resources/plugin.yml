@@ -29,6 +29,9 @@ commands:
     description: Juara mini games
     usage: /leaderboard <game>
     aliases: [lb]
+  event:
+    description: Event acak SMP
+    usage: /event
   minigames:
     description: Menu mini games
     usage: /minigames

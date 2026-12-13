@@ -96,6 +96,7 @@ public class BedWars extends JavaPlugin implements Listener {
     private Huruf huruf;
     private Boss boss;
     private Leaderboard leaderboard;
+    private ServerEvents events;
     private final Set<UUID> soloQueue = new LinkedHashSet<>();
     private final Set<UUID> teamQueue = new LinkedHashSet<>();
     private int countdown = -1;
@@ -125,6 +126,8 @@ public class BedWars extends JavaPlugin implements Listener {
         boss = new Boss(this, cpvp);
         boss.enable();
         leaderboard = new Leaderboard(this);
+        events = new ServerEvents(this);
+        events.enable();
         npc = new Npc(this);
         getServer().getPluginManager().registerEvents(npc, this);
         shopKey = new NamespacedKey(this, "shop");
@@ -140,6 +143,7 @@ public class BedWars extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        events.stop();
         boss.stop();
         huruf.stop();
         pof.stop();
@@ -152,6 +156,10 @@ public class BedWars extends JavaPlugin implements Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (command.getName().equals("event")) {
+            events.command(sender, args);
+            return true;
+        }
         if (command.getName().equals("leaderboard")) {
             leaderboard.command(sender, args);
             return true;
