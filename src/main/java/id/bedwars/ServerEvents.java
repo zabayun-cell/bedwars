@@ -263,11 +263,11 @@ class ServerEvents implements Listener {
     private void acid(Player p) {
         if (!outdoors(p)) return;
         p.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, p.getLocation().add(0, 2, 0), 12, 0.8, 0.5, 0.8, 0);
-        if (elapsed % 3 != 0) return;
+        if (elapsed % 2 != 0) return;
         p.playSound(p.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, 0.5f, 1.4f);
         p.sendTitle("", ChatColor.GREEN + "Kena hujan asam! Cari atap!", 0, 30, 5);
-        if (p.getHealth() > 1) {
-            p.setHealth(p.getHealth() - 1);
+        if (p.getHealth() > 2) {
+            p.setHealth(p.getHealth() - 2);
         } else {
             acidDeaths.add(p.getUniqueId());
             p.setHealth(0);
