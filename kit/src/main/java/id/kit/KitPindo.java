@@ -15,8 +15,10 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -29,14 +31,14 @@ public class KitPindo extends JavaPlugin implements Listener {
     private static final long HOUR = 60L * 60 * 1000;
     private static final long ONCE = -1; // cuma sekali seumur hidup
     private static final long RANK_COOLDOWN = 5 * 24 * HOUR;
-    private static final int MEMBER_SLOT = 10, BACK_SLOT = 22;
+    private static final int MEMBER_SLOT = 19, BOTTOM_SLOT = 40; // tombol bawah: tutup / kembali
 
     enum Kit {
-        MEMBERGEAR("membergear", "Member Gear", ChatColor.GREEN, Material.IRON_CHESTPLATE, null, 11, ONCE),
-        MEMBERSHULKER("membershulker", "Member Shulker Box", ChatColor.GREEN, Material.SHULKER_BOX, null, 15, 5 * HOUR),
-        PINDOPLUS("pindoplus", "Pindo+", ChatColor.AQUA, Material.DIAMOND_CHESTPLATE, "kit.pindoplus", 12, RANK_COOLDOWN),
-        PINDOPLUSPLUS("pindoplusplus", "Pindo++", ChatColor.GOLD, Material.NETHERITE_CHESTPLATE, "kit.pindoplusplus", 14, RANK_COOLDOWN),
-        STREAMER("streamer", "Streamer", ChatColor.LIGHT_PURPLE, Material.SPYGLASS, "kit.streamer", 16, RANK_COOLDOWN);
+        MEMBERGEAR("membergear", "Member Gear", ChatColor.GREEN, Material.IRON_CHESTPLATE, null, 20, ONCE),
+        MEMBERSHULKER("membershulker", "Member Shulker Box", ChatColor.GREEN, Material.SHULKER_BOX, null, 24, 5 * HOUR),
+        PINDOPLUS("pindoplus", "Pindo+", ChatColor.AQUA, Material.DIAMOND_CHESTPLATE, "kit.pindoplus", 21, RANK_COOLDOWN),
+        PINDOPLUSPLUS("pindoplusplus", "Pindo++", ChatColor.GOLD, Material.NETHERITE_CHESTPLATE, "kit.pindoplusplus", 23, RANK_COOLDOWN),
+        STREAMER("streamer", "Streamer", ChatColor.LIGHT_PURPLE, Material.SPYGLASS, "kit.streamer", 25, RANK_COOLDOWN);
 
         final String id, title;
         final ChatColor color;
@@ -140,46 +142,95 @@ public class KitPindo extends JavaPlugin implements Listener {
     // ---------- Menu ----------
 
     private void openMenu(Player p) {
-        Holder holder = menu(false, "KIT LAPINDO");
-        holder.inventory.setItem(MEMBER_SLOT, icon(Material.CHEST, ChatColor.GREEN + "" + ChatColor.BOLD + "Kit Member",
-                List.of(ChatColor.GRAY + "Gear dan Shulker Box", ChatColor.YELLOW + "Klik buat buka")));
+        Holder holder = menu(p, false, "✦ KIT LAPINDO ✦");
+        boolean ready = false;
         for (Kit kit : Kit.values()) {
-            if (!kit.member()) button(p, holder, kit);
+            if (kit.member()) ready |= ready(p, kit);
+            else button(p, holder, kit);
         }
+        holder.inventory.setItem(MEMBER_SLOT, icon(Material.CHEST, ChatColor.GREEN + "" + ChatColor.BOLD + "Kit Member",
+                List.of(line(),
+                        ChatColor.WHITE + "⚔ Gear " + ChatColor.GRAY + "(sekali ambil)",
+                        ChatColor.WHITE + "▣ Shulker Box " + ChatColor.GRAY + "(5 jam sekali)",
+                        "",
+                        ready ? ChatColor.GREEN + "✔ Ada yang bisa diambil" : ChatColor.RED + "✖ Belum ada yang bisa diambil",
+                        ChatColor.YELLOW + "▶ Klik buat buka",
+                        line()), ready));
+        lamp(holder, MEMBER_SLOT, ready ? Material.LIME_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE);
+        holder.inventory.setItem(BOTTOM_SLOT, icon(Material.BARRIER, ChatColor.RED + "Tutup", List.of(), false));
         p.openInventory(holder.inventory);
+        p.playSound(p.getLocation(), Sound.BLOCK_ENDER_CHEST_OPEN, 0.6f, 1.3f);
     }
 
     private void openMemberMenu(Player p) {
-        Holder holder = menu(true, "KIT MEMBER");
+        Holder holder = menu(p, true, "✦ KIT MEMBER ✦");
         for (Kit kit : Kit.values()) {
             if (kit.member()) button(p, holder, kit);
         }
-        holder.inventory.setItem(BACK_SLOT, icon(Material.ARROW, ChatColor.YELLOW + "Kembali", List.of()));
+        holder.inventory.setItem(BOTTOM_SLOT, icon(Material.ARROW, ChatColor.YELLOW + "◀ Kembali", List.of(), false));
         p.openInventory(holder.inventory);
+        p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1f, 1.2f);
     }
 
-    private Holder menu(boolean memberMenu, String title) {
+    // bingkai ungu-pink, dalamnya hitam, kepala pemain di atas
+    private Holder menu(Player p, boolean memberMenu, String title) {
         Holder holder = new Holder(null, memberMenu);
-        holder.inventory = Bukkit.createInventory(holder, 27, ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + title);
-        ItemStack pane = icon(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
-        for (int slot = 0; slot < 27; slot++) holder.inventory.setItem(slot, pane);
+        holder.inventory = Bukkit.createInventory(holder, 45, ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + title);
+        ItemStack inside = icon(Material.BLACK_STAINED_GLASS_PANE, " ", List.of(), false);
+        ItemStack purple = icon(Material.PURPLE_STAINED_GLASS_PANE, " ", List.of(), false);
+        ItemStack pink = icon(Material.MAGENTA_STAINED_GLASS_PANE, " ", List.of(), false);
+        for (int slot = 0; slot < 45; slot++) {
+            boolean edge = slot < 9 || slot >= 36 || slot % 9 == 0 || slot % 9 == 8;
+            holder.inventory.setItem(slot, !edge ? inside : slot % 2 == 0 ? purple : pink);
+        }
+        ItemStack head = icon(Material.PLAYER_HEAD, ChatColor.GOLD + "" + ChatColor.BOLD + p.getName(),
+                List.of(ChatColor.GRAY + "Lampu di bawah kit:",
+                        ChatColor.GREEN + "■ Hijau " + ChatColor.GRAY + "= bisa diambil",
+                        ChatColor.RED + "■ Merah " + ChatColor.GRAY + "= belum bisa",
+                        ChatColor.DARK_GRAY + "■ Abu " + ChatColor.GRAY + "= terkunci"), false);
+        if (head.getItemMeta() instanceof SkullMeta skull) {
+            skull.setOwningPlayer(p);
+            head.setItemMeta(skull);
+        }
+        holder.inventory.setItem(4, head);
         return holder;
     }
 
     private void button(Player p, Holder holder, Kit kit) {
         List<String> lore = new ArrayList<>();
-        lore.add(ChatColor.GRAY + rule(kit));
+        lore.add(line());
+        lore.add(ChatColor.GRAY + "⌚ " + rule(kit));
+        lore.add(ChatColor.GRAY + "✚ Isi: " + ChatColor.WHITE + items(kit).size() + " macam slot");
+        lore.add("");
+        Material lamp = Material.RED_STAINED_GLASS_PANE;
         if (!allowed(p, kit)) {
-            lore.add(ChatColor.RED + "Terkunci: khusus rank " + kit.title);
+            lore.add(ChatColor.RED + "✖ Khusus rank " + kit.title);
+            lamp = Material.GRAY_STAINED_GLASS_PANE;
         } else if (remaining(p, kit) > 0) {
-            lore.add(ChatColor.RED + (kit.cooldown == ONCE ? "Udah pernah diambil" : "Tunggu " + time(remaining(p, kit))));
+            lore.add(ChatColor.RED + (kit.cooldown == ONCE ? "✖ Udah pernah diambil" : "⌛ Tunggu " + time(remaining(p, kit))));
         } else if (items(kit).isEmpty()) {
-            lore.add(ChatColor.GRAY + "Belum diisi admin");
+            lore.add(ChatColor.GRAY + "✖ Belum diisi admin");
         } else {
-            lore.add(ChatColor.YELLOW + "Klik buat ambil");
+            lore.add(ChatColor.GREEN + "✔ Siap diambil");
+            lore.add(ChatColor.YELLOW + "▶ Klik buat ambil");
+            lamp = Material.LIME_STAINED_GLASS_PANE;
         }
+        lore.add(line());
         Material material = allowed(p, kit) ? kit.icon : Material.BARRIER;
-        holder.inventory.setItem(kit.slot, icon(material, kit.color + "" + ChatColor.BOLD + "Kit " + kit.title, lore));
+        holder.inventory.setItem(kit.slot, icon(material, kit.color + "" + ChatColor.BOLD + "Kit " + kit.title, lore, ready(p, kit)));
+        lamp(holder, kit.slot, lamp);
+    }
+
+    private boolean ready(Player p, Kit kit) {
+        return allowed(p, kit) && remaining(p, kit) <= 0 && !items(kit).isEmpty();
+    }
+
+    private void lamp(Holder holder, int slot, Material material) {
+        holder.inventory.setItem(slot + 9, icon(material, " ", List.of(), false));
+    }
+
+    private String line() {
+        return ChatColor.DARK_GRAY + "" + ChatColor.STRIKETHROUGH + "                        ";
     }
 
     private String rule(Kit kit) {
@@ -213,8 +264,11 @@ public class KitPindo extends JavaPlugin implements Listener {
         int slot = e.getRawSlot();
         if (!holder.memberMenu && slot == MEMBER_SLOT) {
             Bukkit.getScheduler().runTask(this, () -> openMemberMenu(p));
-        } else if (holder.memberMenu && slot == BACK_SLOT) {
-            Bukkit.getScheduler().runTask(this, () -> openMenu(p));
+        } else if (slot == BOTTOM_SLOT) {
+            Bukkit.getScheduler().runTask(this, () -> {
+                if (holder.memberMenu) openMenu(p);
+                else p.closeInventory();
+            });
         }
         for (Kit kit : Kit.values()) {
             if (kit.member() != holder.memberMenu || slot != kit.slot) continue;
