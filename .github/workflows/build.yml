@@ -14,3 +14,8 @@ jobs:
         with:
           name: BedWarsSimple
           path: target/BedWarsSimple-1.0.jar
+      - run: mvn -B -f kit/pom.xml package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KitPindo
+          path: kit/target/KitPindo-1.0.jar

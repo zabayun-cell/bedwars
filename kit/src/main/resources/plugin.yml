@@ -1,0 +1,19 @@
+name: KitPindo
+version: '1.0'
+main: id.kit.KitPindo
+api-version: '26.3'
+softdepend: [BedWarsSimple]
+commands:
+  kit:
+    description: Menu kit
+    usage: /kit
+    aliases: [kitpindo]
+permissions:
+  kit.admin:
+    default: op
+  kit.pindoplus:
+    default: false
+  kit.pindoplusplus:
+    default: false
+  kit.streamer:
+    default: false
