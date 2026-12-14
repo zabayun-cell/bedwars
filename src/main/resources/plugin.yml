@@ -35,6 +35,9 @@ commands:
   bansos:
     description: Bansos bulanan
     usage: /bansos
+  fiery:
+    description: Fiery Footwork
+    usage: /fiery
   minigames:
     description: Menu mini games
     usage: /minigames

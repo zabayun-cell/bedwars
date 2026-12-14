@@ -95,6 +95,7 @@ public class BedWars extends JavaPlugin implements Listener {
     private Pillar pof;
     private Huruf huruf;
     private Boss boss;
+    private Fiery fiery;
     private Leaderboard leaderboard;
     private ServerEvents events;
     private Bansos bansos;
@@ -126,6 +127,8 @@ public class BedWars extends JavaPlugin implements Listener {
         huruf.enable();
         boss = new Boss(this, cpvp);
         boss.enable();
+        fiery = new Fiery(this, cpvp);
+        fiery.enable();
         leaderboard = new Leaderboard(this);
         events = new ServerEvents(this);
         events.enable();
@@ -148,6 +151,7 @@ public class BedWars extends JavaPlugin implements Listener {
     public void onDisable() {
         events.stop();
         boss.stop();
+        fiery.stop();
         huruf.stop();
         pof.stop();
         kejar.stop();
@@ -179,6 +183,11 @@ public class BedWars extends JavaPlugin implements Listener {
             npc.command(p, args);
             return true;
         }
+        if (command.getName().equals("fiery")) {
+            fiery.command(p, args);
+            return true;
+        }
+        if (fiery.isPlaying(p.getUniqueId())) return true;
         if (command.getName().equals("boss")) {
             boss.command(p, args);
             return true;
@@ -243,10 +252,11 @@ public class BedWars extends JavaPlugin implements Listener {
         pof.dequeue(id);
         huruf.dequeue(id);
         boss.dequeue(id);
+        fiery.dequeue(id);
     }
 
     boolean isTagging(UUID id) {
-        return kejar.isPlaying(id) || pof.isPlaying(id) || huruf.isPlaying(id) || boss.isPlaying(id);
+        return kejar.isPlaying(id) || pof.isPlaying(id) || huruf.isPlaying(id) || boss.isPlaying(id) || fiery.isPlaying(id);
     }
 
     boolean isBusy(UUID id) {
@@ -280,12 +290,14 @@ public class BedWars extends JavaPlugin implements Listener {
         menu.setItem(4, glow(Material.NETHER_STAR, ChatColor.YELLOW + "" + ChatColor.BOLD + "PILIH GAME",
                 "Klik game buat ikut antre", "Lihat juara: /leaderboard <game>"));
 
-        menu.setItem(11, game(Material.RED_BED, ChatColor.RED, "BED WARS", "Lindungi bed, hancurin bed lawan",
+        menu.setItem(10, game(Material.RED_BED, ChatColor.RED, "BED WARS", "Lindungi bed, hancurin bed lawan",
                 "2-8 player", soloQueue.size() + teamQueue.size(), running));
-        menu.setItem(13, game(Material.END_CRYSTAL, ChatColor.LIGHT_PURPLE, "CRYSTAL PVP", "Duel crystal, 1v1 atau FFA",
+        menu.setItem(12, game(Material.END_CRYSTAL, ChatColor.LIGHT_PURPLE, "CRYSTAL PVP", "Duel crystal, 1v1 atau FFA",
                 "2-8 player", cpvp.queued(), cpvp.isRunning()));
-        menu.setItem(15, game(Material.LEAD, ChatColor.AQUA, "KUCING-KUCINGAN", "Jangan jadi kucing pas waktu habis",
+        menu.setItem(14, game(Material.LEAD, ChatColor.AQUA, "KUCING-KUCINGAN", "Jangan jadi kucing pas waktu habis",
                 "2-5 player", kejar.queued(), kejar.isRunning()));
+        menu.setItem(16, game(Material.FIRE_CHARGE, ChatColor.RED, "FIERY FOOTWORK", "Hindari tembakan Blaze, jangan jatuh",
+                "2-5 player", fiery.queued(), fiery.isRunning()));
         menu.setItem(20, game(Material.BEDROCK, ChatColor.GOLD, "PILLAR OF FORTUNE", "Item acak tiap 5 detik",
                 "2-8 player", pof.queued(), pof.isRunning()));
         menu.setItem(22, game(Material.OAK_SIGN, ChatColor.GREEN, "STAND ON THE LETTER", "Cari block sesuai huruf",
@@ -315,9 +327,10 @@ public class BedWars extends JavaPlugin implements Listener {
 
     private void gamesClick(Player p, int slot) {
         Runnable action = switch (slot) {
-            case 11 -> () -> openMenu(p);
-            case 13 -> () -> cpvp.openMenu(p);
-            case 15 -> () -> closeThen(p, () -> kejar.join(p));
+            case 10 -> () -> openMenu(p);
+            case 12 -> () -> cpvp.openMenu(p);
+            case 14 -> () -> closeThen(p, () -> kejar.join(p));
+            case 16 -> () -> closeThen(p, () -> fiery.join(p));
             case 20 -> () -> closeThen(p, () -> pof.join(p));
             case 22 -> () -> closeThen(p, () -> huruf.join(p));
             case 24 -> () -> closeThen(p, () -> boss.join(p));
@@ -1064,8 +1077,8 @@ public class BedWars extends JavaPlugin implements Listener {
 
     // supaya arena baru gak numpuk (dan kehapus) oleh arena lain
     boolean tooCloseToArena(Location l, int radius) {
-        String[] keys = {"arena", "cpvp-arena", "kejar-arena", "pof-arena", "huruf-arena", "boss-arena"};
-        int[] radii = {RADIUS, 22, 17, 24, 24, 20};
+        String[] keys = {"arena", "cpvp-arena", "kejar-arena", "pof-arena", "huruf-arena", "boss-arena", "fiery-arena"};
+        int[] radii = {RADIUS, 22, 17, 24, 24, 20, 21};
         for (int i = 0; i < keys.length; i++) {
             Location c = getConfig().getLocation(keys[i]);
             if (c == null || !c.getWorld().equals(l.getWorld())) continue;

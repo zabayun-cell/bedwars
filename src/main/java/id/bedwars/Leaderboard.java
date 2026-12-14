@@ -29,6 +29,7 @@ class Leaderboard {
         GAMES.put("pof", "Pillar of Fortune");
         GAMES.put("huruf", "Stand On The Letter");
         GAMES.put("boss", "Raja Lumpur");
+        GAMES.put("fiery", "Fiery Footwork");
         GAMES.put("total", "Semua Game");
     }
 
@@ -77,10 +78,11 @@ class Leaderboard {
         Vector right = new Vector(-forward.getZ(), 0, forward.getX());
         double side = 0, height = 2.8;
         switch (game) {
-            case "bw" -> side = -6;
-            case "cpvp" -> side = -2;
-            case "kejar" -> side = 2;
-            case "huruf" -> side = 6;
+            case "bw" -> side = -8;
+            case "cpvp" -> side = -4;
+            case "kejar" -> side = 0;
+            case "huruf" -> side = 4;
+            case "fiery" -> side = 8;
             case "pof" -> { side = -5; height = 0.8; }
             case "boss" -> { side = 5; height = 0.8; }
             default -> height = 0.8;
