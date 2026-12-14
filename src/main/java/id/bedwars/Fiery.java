@@ -35,6 +35,7 @@ class Fiery implements Listener {
     private final List<Blaze> blazes = new ArrayList<>();
     private final Random random = new Random();
     private boolean running;
+    private final Map<UUID, Long> lastHit = new HashMap<>();
     private int countdown = -1, ticks, round, nextShot;
     private BossBar bar;
 
@@ -443,6 +444,7 @@ class Fiery implements Listener {
         } else if (e.getHitEntity() instanceof Player p && players.contains(p.getUniqueId())
                 && !down.contains(p.getUniqueId())) {
             p.setVelocity(ball.getVelocity().setY(0).normalize().multiply(0.6).setY(0.35));
+            p.setFireTicks(80);
             burnAround(p.getLocation().subtract(0, 0.5, 0).getBlock());
         }
     }
@@ -459,12 +461,38 @@ class Fiery implements Listener {
         }
     }
 
+    // pukulan antar pemain: cuma dorongan, darah gak berkurang
+    @EventHandler
+    public void onPunch(io.papermc.paper.event.player.PrePlayerAttackEntityEvent e) {
+        Player attacker = e.getPlayer();
+        if (!players.contains(attacker.getUniqueId())) return;
+        e.setCancelled(true);
+        if (!running || down.contains(attacker.getUniqueId()) || !(e.getAttacked() instanceof Player victim)
+                || !players.contains(victim.getUniqueId()) || down.contains(victim.getUniqueId())) return;
+        long now = System.currentTimeMillis();
+        if (now - lastHit.getOrDefault(victim.getUniqueId(), 0L) < 500) return;
+        lastHit.put(victim.getUniqueId(), now);
+        Vector push = attacker.getLocation().getDirection().setY(0);
+        if (push.lengthSquared() < 0.01) return;
+        victim.setVelocity(push.normalize().multiply(attacker.isSprinting() ? 0.85 : 0.55).setY(0.38));
+        victim.playSound(victim.getLocation(), Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1f, 1f);
+        attacker.playSound(victim.getLocation(), Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1f, 1f);
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onDamage(EntityDamageEvent e) {
-        if (e.getEntity() instanceof Player p && players.contains(p.getUniqueId())
-                && e.getCause() != EntityDamageEvent.DamageCause.KILL) {
+        if (!(e.getEntity() instanceof Player p) || !players.contains(p.getUniqueId())
+                || e.getCause() == EntityDamageEvent.DamageCause.KILL) return;
+        boolean fire = e.getCause() == EntityDamageEvent.DamageCause.FIRE
+                || e.getCause() == EntityDamageEvent.DamageCause.FIRE_TICK;
+        if (!running || !fire || down.contains(p.getUniqueId())) {
             e.setCancelled(true);
-            p.setFireTicks(0);
+            return;
+        }
+        e.setCancelled(false);
+        if (e.getFinalDamage() >= p.getHealth()) { // hangus = gugur
+            e.setCancelled(true);
+            fall(p);
         }
     }
 
