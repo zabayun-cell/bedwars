@@ -239,11 +239,13 @@ public class KitPindo extends JavaPlugin implements Listener {
         return "Bisa diambil " + (hours >= 24 ? hours / 24 + " hari" : hours + " jam") + " sekali";
     }
 
-    private ItemStack icon(Material material, String name, List<String> lore) {
+    private ItemStack icon(Material material, String name, List<String> lore, boolean glow) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(name);
         meta.setLore(lore);
+        meta.addItemFlags(ItemFlag.values());
+        if (glow) meta.setEnchantmentGlintOverride(true);
         item.setItemMeta(meta);
         return item;
     }
