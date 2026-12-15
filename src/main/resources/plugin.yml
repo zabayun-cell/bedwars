@@ -38,6 +38,9 @@ commands:
   fiery:
     description: Fiery Footwork
     usage: /fiery
+  sambutan:
+    description: Tes sambutan dan tips
+    usage: /sambutan tes|tips|reload
   minigames:
     description: Menu mini games
     usage: /minigames
