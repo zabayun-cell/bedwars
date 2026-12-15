@@ -99,6 +99,7 @@ public class BedWars extends JavaPlugin implements Listener {
     private Leaderboard leaderboard;
     private ServerEvents events;
     private Bansos bansos;
+    private FlyLimit flyLimit;
     private final Set<UUID> soloQueue = new LinkedHashSet<>();
     private final Set<UUID> teamQueue = new LinkedHashSet<>();
     private int countdown = -1;
@@ -145,10 +146,16 @@ public class BedWars extends JavaPlugin implements Listener {
                 tickGenerators();
             }
         }.runTaskTimer(this, 20L, 20L);
+        flyLimit = new FlyLimit(this);
+        getServer().getPluginManager().registerEvents(flyLimit, this);
         // /fly dari plugin lain dimatiin selama main mini game
         getServer().getScheduler().runTaskTimer(this, () -> {
             for (Player p : Bukkit.getOnlinePlayers()) {
-                if (!p.getAllowFlight() || !noFly(p)) continue;
+                if (!p.getAllowFlight()) continue;
+                if (!noFly(p)) {
+                    flyLimit.tick(p, 2);
+                    continue;
+                }
                 p.setFlying(false);
                 p.setAllowFlight(false);
                 p.setFallDistance(0f);
@@ -170,6 +177,7 @@ public class BedWars extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        flyLimit.save();
         events.stop();
         boss.stop();
         fiery.stop();

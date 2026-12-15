@@ -42,6 +42,10 @@ commands:
     description: Menu mini games
     usage: /minigames
 permissions:
+  fly.30menit:
+    default: false
+  fly.bebas:
+    default: false
   bedwars.admin:
     default: op
   cpvp.admin:
