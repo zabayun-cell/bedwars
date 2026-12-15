@@ -145,6 +145,27 @@ public class BedWars extends JavaPlugin implements Listener {
                 tickGenerators();
             }
         }.runTaskTimer(this, 20L, 20L);
+        // /fly dari plugin lain dimatiin selama main mini game
+        getServer().getScheduler().runTaskTimer(this, () -> {
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                if (!p.getAllowFlight() || !noFly(p)) continue;
+                p.setFlying(false);
+                p.setAllowFlight(false);
+                p.setFallDistance(0f);
+                p.sendMessage(ChatColor.RED + "Gak boleh terbang pas main mini game.");
+            }
+        }, 1L, 2L);
+    }
+
+    // penonton (spectator) tetap boleh terbang
+    private boolean noFly(Player p) {
+        GameMode mode = p.getGameMode();
+        return (mode == GameMode.SURVIVAL || mode == GameMode.ADVENTURE) && isBusy(p.getUniqueId());
+    }
+
+    @EventHandler
+    public void onToggleFlight(PlayerToggleFlightEvent e) {
+        if (e.isFlying() && noFly(e.getPlayer())) e.setCancelled(true);
     }
 
     @Override
