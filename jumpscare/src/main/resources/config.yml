@@ -1,0 +1,8 @@
+# Alamat pack (file ada di repo GitHub). Kalau gambar/suara diganti, push dulu lalu /jumpscare reload.
+pack-url: "https://raw.githubusercontent.com/zabayun-cell/bedwars/main/jumpscare/jumpscare-pack.zip"
+# Berapa lama gambar tampil (tick, 20 tick = 1 detik)
+tahan-tick: 50
+# Jumpscare acak ke 1 pemain online
+acak:
+  aktif: false
+  jeda-menit: 60

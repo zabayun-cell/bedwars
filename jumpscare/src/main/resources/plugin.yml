@@ -1,0 +1,11 @@
+name: Jumpscare
+version: '1.0'
+main: id.jumpscare.Jumpscare
+api-version: '26.3'
+commands:
+  jumpscare:
+    description: Jumpscare
+    usage: /jumpscare <pemain|tes|on|off|pack>
+permissions:
+  jumpscare.admin:
+    default: op

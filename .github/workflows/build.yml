@@ -19,3 +19,8 @@ jobs:
         with:
           name: KitPindo
           path: kit/target/KitPindo-1.0.jar
+      - run: mvn -B -f jumpscare/pom.xml package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jumpscare
+          path: jumpscare/target/Jumpscare-1.0.jar
