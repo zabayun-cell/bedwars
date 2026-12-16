@@ -138,6 +138,7 @@ public class BedWars extends JavaPlugin implements Listener {
         bansos.enable();
         welcome = new Welcome(this);
         welcome.enable();
+        new Heads(this).enable();
         npc = new Npc(this);
         getServer().getPluginManager().registerEvents(npc, this);
         shopKey = new NamespacedKey(this, "shop");

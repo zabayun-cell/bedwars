@@ -1,1 +1,3 @@
 void-depth: 30
+# Peluang kepala jatuh kalau pemain dibunuh pemain lain (persen)
+kepala-peluang: 100
