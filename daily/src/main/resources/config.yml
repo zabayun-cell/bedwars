@@ -9,3 +9,13 @@ uang:
   7: 1000
 # Command yang dijalankan konsol buat ngasih uang. {pemain} dan {jumlah} diganti otomatis.
 perintah-uang: "eco give {pemain} {jumlah}"
+# Hadiah main: uang untuk 1 sampai 5 jam main hari ini
+main:
+  uang:
+    1: 50
+    2: 100
+    3: 150
+    4: 200
+    5: 300
+# Berapa menit diam sebelum dianggap AFK (waktu main berhenti dihitung)
+afk-menit: 5

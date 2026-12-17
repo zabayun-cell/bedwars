@@ -7,6 +7,10 @@ commands:
     description: Hadiah harian
     usage: /daily
     aliases: [hadiah]
+  hadiahmain:
+    description: Hadiah dari lamanya main
+    usage: /hadiahmain
+    aliases: [playtime]
 permissions:
   daily.admin:
     default: op

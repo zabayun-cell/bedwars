@@ -16,7 +16,12 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
@@ -32,13 +37,18 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.List;
 import java.util.Locale;
 
 public class DailyReward extends JavaPlugin implements Listener {
 
     private static final ZoneId WIB = ZoneId.of("Asia/Jakarta");
-    private static final int DAYS = 7, HEAD = 4, INFO = 31, CLOSE = 40, FIRST = 19;
+    private static final int DAYS = 7, HEAD = 4, INFO = 31, CLOSE = 40, FIRST = 19, PLAY_FIRST = 20, PLAY_BUTTON = 38, GOALS = 5;
 
     private static class Holder implements InventoryHolder {
         final int editing; // 0 = menu, 1..7 = admin lagi ngisi hadiah hari itu
@@ -64,10 +74,12 @@ public class DailyReward extends JavaPlugin implements Listener {
         file = new File(getDataFolder(), "data.yml");
         data = YamlConfiguration.loadConfiguration(file);
         getServer().getPluginManager().registerEvents(this, this);
+        Bukkit.getScheduler().runTaskTimer(this, this::playTick, 200L, 200L);
     }
 
     @Override
     public void onDisable() {
+        save();
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (p.getOpenInventory().getTopInventory().getHolder() instanceof Holder) p.closeInventory();
         }
@@ -102,8 +114,12 @@ public class DailyReward extends JavaPlugin implements Listener {
     }
 
     private List<ItemStack> items(int day) {
+        return load("items." + day);
+    }
+
+    private List<ItemStack> load(String key) {
         List<ItemStack> items = new ArrayList<>();
-        for (Object o : data.getList("items." + day, List.of())) {
+        for (Object o : data.getList(key, List.of())) {
             if (o instanceof ItemStack item) items.add(item);
         }
         return items;
@@ -129,6 +145,10 @@ public class DailyReward extends JavaPlugin implements Listener {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player p)) {
             sender.sendMessage("Command ini cuma buat player.");
+            return true;
+        }
+        if (command.getName().equals("hadiahmain")) {
+            playCommand(p, args);
             return true;
         }
         String sub = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
@@ -194,13 +214,7 @@ public class DailyReward extends JavaPlugin implements Listener {
     private void openMenu(Player p) {
         Holder holder = new Holder(0);
         holder.inventory = Bukkit.createInventory(holder, 45, ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "✦ HADIAH HARIAN ✦");
-        ItemStack inside = icon(Material.BLACK_STAINED_GLASS_PANE, " ", List.of(), false);
-        ItemStack purple = icon(Material.PURPLE_STAINED_GLASS_PANE, " ", List.of(), false);
-        ItemStack pink = icon(Material.MAGENTA_STAINED_GLASS_PANE, " ", List.of(), false);
-        for (int slot = 0; slot < 45; slot++) {
-            boolean edge = slot < 9 || slot >= 36 || slot % 9 == 0 || slot % 9 == 8;
-            holder.inventory.setItem(slot, !edge ? inside : slot % 2 == 0 ? purple : pink);
-        }
+        frame(holder.inventory);
 
         boolean can = canClaim(p);
         int done = claimedUpTo(p), target = target(p);
@@ -226,8 +240,26 @@ public class DailyReward extends JavaPlugin implements Listener {
                             ChatColor.GRAY + "Sisa " + left.toHours() + " jam " + left.toMinutesPart() + " menit"), false));
         }
         holder.inventory.setItem(CLOSE, icon(Material.BARRIER, ChatColor.RED + "Tutup", List.of(), false));
+        int ready = 0;
+        for (int g = 1; g <= GOALS; g++) {
+            if (seconds(p) >= g * 3600 && !taken(p).contains(g)) ready++;
+        }
+        holder.inventory.setItem(PLAY_BUTTON, icon(Material.CLOCK, ChatColor.AQUA + "" + ChatColor.BOLD + "Hadiah Main",
+                List.of(line(), ChatColor.GRAY + "Hadiah dari lamanya kamu main hari ini",
+                        ready > 0 ? ChatColor.GREEN + "✔ " + ready + " hadiah siap diambil" : ChatColor.GRAY + "Belum ada yang siap",
+                        ChatColor.YELLOW + "▶ Klik buat buka", line()), ready > 0));
         p.openInventory(holder.inventory);
         p.playSound(p.getLocation(), Sound.BLOCK_ENDER_CHEST_OPEN, 0.6f, 1.3f);
+    }
+
+    private void frame(Inventory inventory) {
+        ItemStack inside = icon(Material.BLACK_STAINED_GLASS_PANE, " ", List.of(), false);
+        ItemStack purple = icon(Material.PURPLE_STAINED_GLASS_PANE, " ", List.of(), false);
+        ItemStack pink = icon(Material.MAGENTA_STAINED_GLASS_PANE, " ", List.of(), false);
+        for (int slot = 0; slot < 45; slot++) {
+            boolean edge = slot < 9 || slot >= 36 || slot % 9 == 0 || slot % 9 == 8;
+            inventory.setItem(slot, !edge ? inside : slot % 2 == 0 ? purple : pink);
+        }
     }
 
     private ItemStack dayItem(int day, int done, int target, boolean can) {
@@ -261,40 +293,53 @@ public class DailyReward extends JavaPlugin implements Listener {
 
     private void edit(Player p, int day) {
         Holder holder = new Holder(day);
-        holder.inventory = Bukkit.createInventory(holder, 36, "Isi Hadiah Hari " + day + " (tutup = simpan)");
-        List<ItemStack> items = items(day);
+        holder.inventory = Bukkit.createInventory(holder, 36, (day > DAYS ? "Isi Hadiah Main " + (day - 10) + " Jam" : "Isi Hadiah Hari " + day) + " (tutup = simpan)");
+        List<ItemStack> items = day > DAYS ? load("itemsmain." + (day - 10)) : items(day);
         for (int i = 0; i < items.size() && i < 36; i++) holder.inventory.setItem(i, items.get(i));
         p.openInventory(holder.inventory);
     }
 
     @EventHandler
     public void onClick(InventoryClickEvent e) {
-        if (!(e.getInventory().getHolder() instanceof Holder holder) || holder.editing != 0
+        if (!(e.getInventory().getHolder() instanceof Holder holder) || holder.editing > 0
                 || !(e.getWhoClicked() instanceof Player p)) return;
         e.setCancelled(true);
         int slot = e.getRawSlot();
-        if (slot == CLOSE) {
-            Bukkit.getScheduler().runTask(this, () -> p.closeInventory());
-        } else if (slot >= FIRST && slot < FIRST + DAYS && canClaim(p) && slot - FIRST + 1 == target(p)) {
-            Bukkit.getScheduler().runTask(this, () -> claim(p));
+        if (holder.editing == 0) {
+            if (slot == CLOSE) {
+                Bukkit.getScheduler().runTask(this, () -> p.closeInventory());
+            } else if (slot == PLAY_BUTTON) {
+                Bukkit.getScheduler().runTask(this, () -> openPlaytime(p));
+            } else if (slot >= FIRST && slot < FIRST + DAYS && canClaim(p) && slot - FIRST + 1 == target(p)) {
+                Bukkit.getScheduler().runTask(this, () -> claim(p));
+            }
+        } else {
+            if (slot == CLOSE) {
+                Bukkit.getScheduler().runTask(this, () -> openMenu(p));
+            } else if (slot >= PLAY_FIRST && slot < PLAY_FIRST + GOALS) {
+                int goal = slot - PLAY_FIRST + 1;
+                Bukkit.getScheduler().runTask(this, () -> claimPlay(p, goal));
+            }
         }
     }
 
     @EventHandler
     public void onDrag(InventoryDragEvent e) {
-        if (e.getInventory().getHolder() instanceof Holder holder && holder.editing == 0) e.setCancelled(true);
+        if (e.getInventory().getHolder() instanceof Holder holder && holder.editing <= 0) e.setCancelled(true);
     }
 
     @EventHandler
     public void onClose(InventoryCloseEvent e) {
-        if (!(e.getInventory().getHolder() instanceof Holder holder) || holder.editing == 0
+        if (!(e.getInventory().getHolder() instanceof Holder holder) || holder.editing <= 0
                 || !(e.getPlayer() instanceof Player p)) return;
         List<ItemStack> items = new ArrayList<>();
         for (ItemStack item : e.getInventory().getContents()) {
             if (item != null) items.add(item.clone());
         }
-        data.set("items." + holder.editing, items);
-        if (save()) p.sendMessage(ChatColor.GREEN + "Hadiah hari " + holder.editing + " disimpan (" + items.size() + " tumpukan).");
+        boolean main = holder.editing > DAYS;
+        data.set((main ? "itemsmain." + (holder.editing - 10) : "items." + holder.editing), items);
+        String name = main ? "main " + (holder.editing - 10) + " jam" : "hari " + holder.editing;
+        if (save()) p.sendMessage(ChatColor.GREEN + "Hadiah " + name + " disimpan (" + items.size() + " tumpukan).");
         else p.sendMessage(ChatColor.RED + "Gagal simpan, cek konsol.");
     }
 
@@ -334,11 +379,7 @@ public class DailyReward extends JavaPlugin implements Listener {
             return;
         }
         for (ItemStack item : items) p.getInventory().addItem(item.clone());
-        if (money > 0) {
-            String cmd = getConfig().getString("perintah-uang", "eco give {pemain} {jumlah}")
-                    .replace("{pemain}", p.getName()).replace("{jumlah}", String.valueOf(money));
-            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd);
-        }
+        giveMoney(p, money);
         p.sendMessage(ChatColor.GREEN + "Hadiah hari " + day + " diambil!"
                 + (money > 0 ? ChatColor.GOLD + " +$" + String.format("%,d", money) : "")
                 + (day >= DAYS ? ChatColor.YELLOW + " Besok mulai dari hari 1 lagi." : ""));
@@ -346,9 +387,197 @@ public class DailyReward extends JavaPlugin implements Listener {
         openMenu(p);
     }
 
+    private void giveMoney(Player p, int money) {
+        if (money <= 0) return;
+        String cmd = getConfig().getString("perintah-uang", "eco give {pemain} {jumlah}")
+                .replace("{pemain}", p.getName()).replace("{jumlah}", String.valueOf(money));
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd);
+    }
+
+    // ---------- Hadiah main (playtime) ----------
+
+    private final Map<UUID, Long> active = new HashMap<>();
+    private final Set<String> notified = new HashSet<>();
+
+    private void ensureToday(Player p) {
+        String base = path(p) + ".main";
+        if (!today().equals(data.getString(base + ".tanggal"))) {
+            data.set(base + ".tanggal", today());
+            data.set(base + ".detik", 0);
+            data.set(base + ".diambil", new ArrayList<Integer>());
+        }
+    }
+
+    private int seconds(Player p) {
+        ensureToday(p);
+        return data.getInt(path(p) + ".main.detik");
+    }
+
+    private List<Integer> taken(Player p) {
+        ensureToday(p);
+        return data.getIntegerList(path(p) + ".main.diambil");
+    }
+
+    private int mainMoney(int goal) {
+        return Math.max(0, getConfig().getInt("main.uang." + goal, 0));
+    }
+
+    private String hm(int seconds) {
+        return seconds / 3600 + " jam " + seconds % 3600 / 60 + " menit";
+    }
+
+    // tiap 10 detik: tambah waktu main yang tidak AFK
+    private void playTick() {
+        long limit = Math.max(1, getConfig().getLong("afk-menit", 5)) * 60_000;
+        long now = System.currentTimeMillis();
+        boolean changed = false;
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (now - active.getOrDefault(p.getUniqueId(), 0L) > limit) continue;
+            int before = seconds(p);
+            data.set(path(p) + ".main.detik", before + 10);
+            changed = true;
+            for (int g = 1; g <= GOALS; g++) {
+                if (before < g * 3600 && before + 10 >= g * 3600 && !taken(p).contains(g)
+                        && notified.add(p.getUniqueId() + ":" + today() + ":" + g)) {
+                    p.sendMessage(Component.text("⏱ Hadiah main " + g + " jam siap diambil! ", NamedTextColor.AQUA)
+                            .append(Component.text("[Klik di sini]", NamedTextColor.YELLOW).clickEvent(ClickEvent.runCommand("/hadiahmain"))));
+                    p.playSound(p.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1f, 1.2f);
+                }
+            }
+        }
+        if (changed) save();
+    }
+
+    private void playCommand(Player p, String[] args) {
+        if (args.length > 0 && args[0].equalsIgnoreCase("isi") && p.hasPermission("daily.admin")) {
+            int goal = args.length > 1 ? parse(args[1]) : 0;
+            if (goal < 1 || goal > GOALS) p.sendMessage(ChatColor.YELLOW + "/hadiahmain isi <1-" + GOALS + ">");
+            else edit(p, goal + 10);
+            return;
+        }
+        openPlaytime(p);
+    }
+
+    private void openPlaytime(Player p) {
+        Holder holder = new Holder(-1);
+        holder.inventory = Bukkit.createInventory(holder, 45, ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "✦ HADIAH MAIN ✦");
+        frame(holder.inventory);
+        int sec = seconds(p);
+        List<Integer> done = taken(p);
+        for (int g = 1; g <= GOALS; g++) {
+            List<String> lore = new ArrayList<>();
+            lore.add(line());
+            int money = mainMoney(g);
+            List<ItemStack> items = load("itemsmain." + g);
+            if (money > 0) lore.add(ChatColor.GOLD + "$ " + ChatColor.WHITE + String.format("%,d", money));
+            for (int i = 0; i < items.size() && i < 8; i++) {
+                lore.add(ChatColor.GRAY + "• " + ChatColor.WHITE + items.get(i).getAmount() + "x " + itemName(items.get(i)));
+            }
+            if (money == 0 && items.isEmpty()) lore.add(ChatColor.GRAY + "Belum diisi admin");
+            lore.add(line());
+            String title = ChatColor.BOLD + "Main " + g + " jam";
+            ItemStack item;
+            if (done.contains(g)) {
+                lore.add(ChatColor.GREEN + "✔ Sudah diambil");
+                item = icon(Material.LIME_STAINED_GLASS_PANE, ChatColor.GREEN + title, lore, false);
+            } else if (sec >= g * 3600) {
+                lore.add(ChatColor.YELLOW + "▶ Klik buat ambil");
+                item = icon(Material.CHEST, ChatColor.GOLD + title, lore, true);
+            } else {
+                lore.add(ChatColor.RED + "✖ Kurang " + hm(g * 3600 - sec));
+                item = icon(Material.GRAY_STAINED_GLASS_PANE, ChatColor.GRAY + title, lore, false);
+            }
+            item.setAmount(g);
+            holder.inventory.setItem(PLAY_FIRST + g - 1, item);
+        }
+        ItemStack head = icon(Material.PLAYER_HEAD, ChatColor.GOLD + "" + ChatColor.BOLD + p.getName(),
+                List.of(ChatColor.GRAY + "Main hari ini: " + ChatColor.WHITE + hm(sec)), false);
+        if (head.getItemMeta() instanceof SkullMeta skull) {
+            skull.setOwningPlayer(p);
+            head.setItemMeta(skull);
+        }
+        holder.inventory.setItem(HEAD, head);
+        holder.inventory.setItem(INFO, icon(Material.CLOCK, ChatColor.YELLOW + "" + ChatColor.BOLD + "Waktu main hari ini",
+                List.of(ChatColor.WHITE + hm(sec), ChatColor.GRAY + "AFK tidak dihitung", ChatColor.GRAY + "Reset jam 00.00 WIB"), false));
+        holder.inventory.setItem(CLOSE, icon(Material.ARROW, ChatColor.YELLOW + "◀ Kembali", List.of(), false));
+        p.openInventory(holder.inventory);
+        p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1f, 1.2f);
+    }
+
+    private void claimPlay(Player p, int goal) {
+        p.closeInventory();
+        if (seconds(p) < goal * 3600) {
+            p.sendMessage(ChatColor.RED + "Belum cukup lama main.");
+            return;
+        }
+        List<Integer> done = new ArrayList<>(taken(p));
+        if (done.contains(goal)) {
+            p.sendMessage(ChatColor.RED + "Hadiah ini sudah diambil hari ini.");
+            return;
+        }
+        List<ItemStack> items = load("itemsmain." + goal);
+        int money = mainMoney(goal);
+        if (items.isEmpty() && money == 0) {
+            p.sendMessage(ChatColor.RED + "Hadiah ini belum diisi admin.");
+            return;
+        }
+        int free = 0;
+        for (ItemStack slot : p.getInventory().getStorageContents()) {
+            if (slot == null || slot.getType().isAir()) free++;
+        }
+        if (free < items.size()) {
+            p.sendMessage(ChatColor.RED + "Inventory kurang kosong. Butuh " + items.size() + " slot.");
+            return;
+        }
+        List<Integer> before = new ArrayList<>(done);
+        done.add(goal);
+        data.set(path(p) + ".main.diambil", done); // dicatat dulu biar gak bisa dobel
+        if (!save()) {
+            data.set(path(p) + ".main.diambil", before);
+            p.sendMessage(ChatColor.RED + "Lagi ada masalah, coba lagi nanti.");
+            return;
+        }
+        for (ItemStack item : items) p.getInventory().addItem(item.clone());
+        giveMoney(p, money);
+        p.sendMessage(ChatColor.GREEN + "Hadiah main " + goal + " jam diambil!" + (money > 0 ? ChatColor.GOLD + " +$" + String.format("%,d", money) : ""));
+        p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.4f);
+        openPlaytime(p);
+    }
+
+    private void touch(Player p) {
+        active.put(p.getUniqueId(), System.currentTimeMillis());
+    }
+
+    @EventHandler
+    public void onMove(PlayerMoveEvent e) {
+        if (e.hasChangedBlock()) touch(e.getPlayer());
+    }
+
+    @EventHandler
+    public void onInteract(PlayerInteractEvent e) {
+        touch(e.getPlayer());
+    }
+
+    @EventHandler
+    public void onChat(AsyncChatEvent e) {
+        touch(e.getPlayer());
+    }
+
+    @EventHandler
+    public void onCommandUse(PlayerCommandPreprocessEvent e) {
+        touch(e.getPlayer());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) {
+        active.remove(e.getPlayer().getUniqueId());
+        save();
+    }
+
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
+        touch(p);
         Bukkit.getScheduler().runTaskLater(this, () -> {
             if (!p.isOnline() || !canClaim(p)) return;
             p.sendMessage(Component.text("🎁 Hadiah harian hari ke-" + target(p) + " belum diambil! ", NamedTextColor.GOLD)
