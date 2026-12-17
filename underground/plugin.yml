@@ -1,0 +1,12 @@
+name: UndergroundGen
+main: dev.ugen.UndergroundGen
+version: 1.0.0
+api-version: '1.21'
+description: Generates hidden underground bases, farms and stashes
+commands:
+  ugen:
+    description: UndergroundGen admin command
+    usage: /ugen <spawn|near|list|reload>
+permissions:
+  ugen.admin:
+    default: op

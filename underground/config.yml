@@ -1,0 +1,21 @@
+# Dunia yang aktif (hanya overworld yang dipakai)
+enabled-worlds:
+  - world
+
+# Jarak minimal antar SEMUA struktur (blok)
+global-min-distance: 40
+
+depth:
+  center-y: -40        # Y dasar struktur yang paling sering
+  spread: 14           # sebaran (standar deviasi) di sekitar center-y
+  random-chance: 0.35  # peluang Y dipilih acak total (bukan di sekitar center-y)
+  min-above-bedrock: 6
+  max-y: 40            # batas atas struktur
+
+# chance = persen PER CHUNK BARU. min-distance = jarak minimal antar struktur tipe yang sama (blok)
+structures:
+  farm_basic: { chance: 10.0,  min-distance: 48 }
+  farm_big:   { chance: 2.0,   min-distance: 96 }
+  farm_mega:  { chance: 0.067, min-distance: 400 }
+  stash:      { chance: 1.0,   min-distance: 64 }
+  base:       { chance: 3.0,   min-distance: 96 }
