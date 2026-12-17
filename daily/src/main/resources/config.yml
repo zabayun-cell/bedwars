@@ -1,0 +1,11 @@
+# Uang per hari (hari 1 sampai 7). Isi 0 kalau tidak mau ada uang.
+uang:
+  1: 100
+  2: 150
+  3: 200
+  4: 300
+  5: 400
+  6: 500
+  7: 1000
+# Command yang dijalankan konsol buat ngasih uang. {pemain} dan {jumlah} diganti otomatis.
+perintah-uang: "eco give {pemain} {jumlah}"

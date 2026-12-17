@@ -24,3 +24,8 @@ jobs:
         with:
           name: Jumpscare
           path: jumpscare/target/Jumpscare-1.0.jar
+      - run: mvn -B -f daily/pom.xml package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DailyReward
+          path: daily/target/DailyReward-1.0.jar

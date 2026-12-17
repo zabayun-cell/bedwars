@@ -1,0 +1,12 @@
+name: DailyReward
+version: '1.0'
+main: id.daily.DailyReward
+api-version: '26.3'
+commands:
+  daily:
+    description: Hadiah harian
+    usage: /daily
+    aliases: [hadiah]
+permissions:
+  daily.admin:
+    default: op
