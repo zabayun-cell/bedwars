@@ -274,7 +274,7 @@ public class DailyReward extends JavaPlugin implements Listener {
         e.setCancelled(true);
         int slot = e.getRawSlot();
         if (slot == CLOSE) {
-            Bukkit.getScheduler().runTask(this, p::closeInventory);
+            Bukkit.getScheduler().runTask(this, () -> p.closeInventory());
         } else if (slot >= FIRST && slot < FIRST + DAYS && canClaim(p) && slot - FIRST + 1 == target(p)) {
             Bukkit.getScheduler().runTask(this, () -> claim(p));
         }
