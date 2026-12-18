@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Raja Lumpur",
+    "description": "Kulit lumpur untuk bos Raja Lumpur",
+    "uuid": "7b3c1e52-9a41-4d0c-8f6e-2a5d9c1b7e10",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      20,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "c4d8a9f3-5e21-47b6-a0d2-8e3f1b6c9a75",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

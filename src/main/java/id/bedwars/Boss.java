@@ -26,63 +26,19 @@ import org.joml.Vector3f;
 
 import java.util.*;
 
-/** Lawan Raja Lumpur. Husk tak terlihat sebagai badan, BlockDisplay sebagai modelnya. */
+/** Lawan Raja Lumpur. Badannya Iron Golem raksasa, kulit lumpurnya dari texture pack (Java dan Bedrock). */
 class Boss implements Listener {
 
     private static final int RADIUS = 18, HEIGHT = 100, MAX = 5, WAIT = 15, TIME_LIMIT = 360;
-    private static final float UNIT = 0.22f; // ukuran 1 kotak model
-
-    /** Bagian model. normal/rage = block saat normal dan ngamuk. */
-    private record Part(float x0, float x1, float y0, float y1, float z0, float z1,
-                        Material normal, Material rage, boolean glow) {}
-
-    private static final List<Part> MODEL = new ArrayList<>();
-
-    private static void part(float x0, float x1, float y0, float y1, float z0, float z1, Material m) {
-        MODEL.add(new Part(x0, x1, y0, y1, z0, z1, m, m, false));
-    }
-
-    static {
-        Material dark = Material.BROWN_TERRACOTTA, mud = Material.MUDDY_MANGROVE_ROOTS, packed = Material.PACKED_MUD;
-        for (int s : new int[]{-1, 1}) {
-            part(Math.min(s, s * 5), Math.max(s, s * 5), 0, 2, -2, 4, dark);                    // kaki
-            part(Math.min(s, s * 4), Math.max(s, s * 4), 2, 5, -2, 2, mud);
-            part(Math.min(s * 6, s * 10), Math.max(s * 6, s * 10), 9, 17, -2, 2, mud);          // lengan
-            part(Math.min(s * 5, s * 11), Math.max(s * 5, s * 11), 14, 19, -3, 3, packed);      // bahu
-            part(Math.min(s * 6, s * 12), Math.max(s * 6, s * 12), 4, 10, -2, 4, dark);         // tinju
-        }
-        part(-5, 5, 5, 9, -3, 3, dark);
-        part(-6, 6, 9, 17, -3, 4, mud);
-        part(-4, 4, 17, 23, -3, 4, packed);
-        part(-4, 4, 17, 18, 3.2f, 5, dark);
-        for (int x : new int[]{-3, 1}) {
-            MODEL.add(new Part(x, x + 2, 20, 21, 3.1f, 4.1f, Material.SHROOMLIGHT, Material.REDSTONE_BLOCK, true));
-        }
-        for (int x : new int[]{-2, 0, 2}) part(x, x + 1, 18, 19, 4.2f, 5.2f, Material.BONE_BLOCK);
-        part(-4, 4, 23, 24, -3, 4, Material.GOLD_BLOCK);
-        for (int x : new int[]{-4, -1, 0, 3}) part(x, x + 1, 24, 26, 3, 4, Material.GOLD_BLOCK);
-        for (int x : new int[]{-4, 3}) part(x, x + 1, 24, 26, -3, -2, Material.GOLD_BLOCK);
-        part(-1, 1, 23, 24, 3.3f, 4.3f, Material.DIAMOND_BLOCK);
-        part(-10, -8, 19, 20, -1, 2, Material.MOSS_BLOCK);
-        part(7, 9, 19, 20, 0, 2, Material.MOSS_BLOCK);
-        part(9, 10, 19, 21, -1, 0, Material.BONE_BLOCK);
-        part(8, 11, 21, 22, -2, 1, Material.RED_MUSHROOM_BLOCK);
-        int[][] cracks = {{-1, 13}, {0, 13}, {0, 12}, {-1, 14}, {1, 11}, {-2, 15}, {1, 12}, {2, 10}, {-3, 15}, {2, 14}, {3, 15}};
-        for (int[] c : cracks) {
-            MODEL.add(new Part(c[0], c[0] + 1, c[1], c[1] + 1, 3.1f, 4.1f, Material.PACKED_MUD, Material.MAGMA_BLOCK, false));
-        }
-    }
-
     private final BedWars plugin;
     private final CrystalPvP inventories;
     private final Set<UUID> queue = new LinkedHashSet<>();
     private final Set<UUID> players = new LinkedHashSet<>();
     private final Set<UUID> down = new HashSet<>(); // sudah mati, jadi penonton
-    private final List<BlockDisplay> displays = new ArrayList<>();
     private final List<Husk> minions = new ArrayList<>();
     private final Random random = new Random();
     private final NamespacedKey key;
-    private Husk boss;
+    private IronGolem boss;
     private BossBar bar;
     private boolean running, rage;
     private int countdown = -1, seconds, round;
@@ -292,38 +248,21 @@ class Boss implements Listener {
     private boolean spawnBoss(double health) {
         Location at = arena().clone().add(0.5, 1, 6.5);
         at.setYaw(180f);
-        boss = at.getWorld().spawn(at, Husk.class, h -> {
-            h.getPersistentDataContainer().set(key, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
-            h.setPersistent(false);
-            h.setRemoveWhenFarAway(false);
-            h.setAdult();
-            h.setInvisible(true);
-            h.setCanPickupItems(false);
-            h.getEquipment().clear();
+        boss = at.getWorld().spawn(at, IronGolem.class, g -> {
+            g.getPersistentDataContainer().set(key, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+            g.setPersistent(false);
+            g.setRemoveWhenFarAway(false);
+            g.setPlayerCreated(false);
+            g.setCanPickupItems(false);
         });
         if (!boss.isValid()) return false;
         attribute(boss, Attribute.MAX_HEALTH, health);
-        attribute(boss, Attribute.SCALE, 3);
+        attribute(boss, Attribute.SCALE, 2.5);
         attribute(boss, Attribute.ATTACK_DAMAGE, 8);
         attribute(boss, Attribute.MOVEMENT_SPEED, 0.23);
         attribute(boss, Attribute.KNOCKBACK_RESISTANCE, 1);
         attribute(boss, Attribute.FOLLOW_RANGE, 48);
         boss.setHealth(health);
-        for (Part part : MODEL) {
-            Location l = boss.getLocation();
-            l.setPitch(0);
-            displays.add(l.getWorld().spawn(l, BlockDisplay.class, d -> {
-                d.getPersistentDataContainer().set(key, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
-                d.setPersistent(false);
-                d.setTeleportDuration(2);
-                d.setBlock(part.normal().createBlockData());
-                if (part.glow()) d.setBrightness(new Display.Brightness(15, 15));
-                d.setTransformation(new Transformation(
-                        new Vector3f(part.x0() * UNIT, part.y0() * UNIT, part.z0() * UNIT), new Quaternionf(),
-                        new Vector3f((part.x1() - part.x0()) * UNIT, (part.y1() - part.y0()) * UNIT,
-                                (part.z1() - part.z0()) * UNIT), new Quaternionf()));
-            }));
-        }
         return true;
     }
 
@@ -335,10 +274,6 @@ class Boss implements Listener {
     // model mengikuti badan bos tiap tick
     private void follow() {
         if (boss == null || !boss.isValid()) return;
-        Location l = boss.getLocation();
-        l.setYaw(boss.getBodyYaw());
-        l.setPitch(0);
-        for (BlockDisplay d : displays) d.teleport(l);
         if (bar != null) {
             double max = boss.getAttribute(Attribute.MAX_HEALTH).getValue();
             double fraction = Math.max(0, Math.min(1, boss.getHealth() / max));
@@ -349,10 +284,7 @@ class Boss implements Listener {
 
     private void enrage() {
         rage = true;
-        for (int i = 0; i < displays.size(); i++) {
-            displays.get(i).setBlock(MODEL.get(i).rage().createBlockData());
-            if (MODEL.get(i).rage() == Material.MAGMA_BLOCK) displays.get(i).setBrightness(new Display.Brightness(15, 15));
-        }
+        boss.getWorld().spawnParticle(Particle.LAVA, boss.getLocation().add(0, 3, 0), 60, 1.5, 2, 1.5);
         bar.setColor(BarColor.RED);
         bar.setTitle("RAJA LUMPUR - NGAMUK!");
         attribute(boss, Attribute.MOVEMENT_SPEED, 0.3);
@@ -478,8 +410,6 @@ class Boss implements Listener {
     }
 
     private void clearEntities() {
-        displays.forEach(Entity::remove);
-        displays.clear();
         minions.forEach(Entity::remove);
         minions.clear();
         if (boss != null) boss.remove();
