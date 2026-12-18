@@ -1,0 +1,13 @@
+name: ScoreboardPindo
+version: '1.0'
+main: id.sb.ScoreboardPindo
+api-version: '26.3'
+softdepend: [Vault, DailyReward]
+commands:
+  sb:
+    description: Hidupkan atau matikan scoreboard
+    usage: /sb [reload]
+    aliases: [scoreboard]
+permissions:
+  scoreboard.admin:
+    default: op

@@ -1,0 +1,35 @@
+# Scoreboard di sisi kanan layar. Warna pakai & (contoh &e kuning, &l tebal, &#FFD700 hex).
+# Maksimal 15 baris.
+judul: "&#FFD700&lLAPINDO SMP"
+
+# Jeda update (detik)
+update-detik: 2
+
+# Isi. Yang bisa dipakai:
+# {pemain} {rank} {uang} {main} {kill} {mati} {daily} {online} {jam}
+baris:
+  - "&8&m              "
+  - "&fPemain: &e{pemain}"
+  - "&fRank: &b{rank}"
+  - "&fUang: &a${uang}"
+  - " "
+  - "&fMain: &d{main}"
+  - "&fKill: &c{kill} &7| &fMati: &c{mati}"
+  - "&fDaily: {daily}"
+  - " "
+  - "&fOnline: &a{online}"
+  - "&fJam: &e{jam} WIB"
+  - "&8&m              "
+
+# Rank dicek dari atas ke bawah, yang pertama cocok dipakai. "op" = admin (OP).
+# Kalau tidak ada yang cocok, tampil rank default.
+rank-default: "MEMBER"
+rank:
+  - izin: "op"
+    nama: "ADMIN"
+  - izin: "kit.streamer"
+    nama: "STREAMER"
+  - izin: "kit.pindoplusplus"
+    nama: "PINDO++"
+  - izin: "kit.pindoplus"
+    nama: "PINDO+"

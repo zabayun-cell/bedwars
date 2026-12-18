@@ -34,3 +34,8 @@ jobs:
         with:
           name: UndergroundGen
           path: underground/target/UndergroundGen-1.0.0.jar
+      - run: mvn -B -f scoreboard/pom.xml package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ScoreboardPindo
+          path: scoreboard/target/ScoreboardPindo-1.0.jar
