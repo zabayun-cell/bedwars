@@ -36,6 +36,7 @@ public class KitPindo extends JavaPlugin implements Listener {
     enum Kit {
         MEMBERGEAR("membergear", "Member Gear", ChatColor.GREEN, Material.IRON_CHESTPLATE, null, 20, ONCE),
         MEMBERSHULKER("membershulker", "Member Shulker Box", ChatColor.GREEN, Material.SHULKER_BOX, null, 24, 5 * HOUR),
+        MAKANAN("makanan", "Makanan", ChatColor.GOLD, Material.COOKED_BEEF, null, 22, 5 * HOUR),
         PINDOPLUS("pindoplus", "Pindo+", ChatColor.AQUA, Material.DIAMOND_CHESTPLATE, "kit.pindoplus", 21, RANK_COOLDOWN),
         PINDOPLUSPLUS("pindoplusplus", "Pindo++", ChatColor.GOLD, Material.NETHERITE_CHESTPLATE, "kit.pindoplusplus", 23, RANK_COOLDOWN),
         STREAMER("streamer", "Streamer", ChatColor.LIGHT_PURPLE, Material.SPYGLASS, "kit.streamer", 25, RANK_COOLDOWN);
@@ -100,6 +101,11 @@ public class KitPindo extends JavaPlugin implements Listener {
             data.set("items.member", null);
             save();
         }
+        // isi awal kit makanan: 1 stack steak (bisa diganti lewat /kit isi makanan)
+        if (!data.contains("items.makanan")) {
+            data.set("items.makanan", List.of(new ItemStack(Material.COOKED_BEEF, 64)));
+            save();
+        }
         getServer().getPluginManager().registerEvents(this, this);
     }
 
@@ -130,7 +136,7 @@ public class KitPindo extends JavaPlugin implements Listener {
         }
         Kit kit = args.length > 1 ? Kit.byId(args[1]) : null;
         if (kit == null || !(sub.equals("isi") || sub.equals("tes"))) {
-            p.sendMessage(ChatColor.YELLOW + "/kit isi <membergear|membershulker|pindoplus|pindoplusplus|streamer> atau /kit tes <nama>");
+            p.sendMessage(ChatColor.YELLOW + "/kit isi <membergear|membershulker|makanan|pindoplus|pindoplusplus|streamer> atau /kit tes <nama>");
         } else if (sub.equals("isi")) {
             edit(p, kit);
         } else if (give(p, kit)) {
@@ -152,6 +158,7 @@ public class KitPindo extends JavaPlugin implements Listener {
                 List.of(line(),
                         ChatColor.WHITE + "⚔ Gear " + ChatColor.GRAY + "(sekali ambil)",
                         ChatColor.WHITE + "▣ Shulker Box " + ChatColor.GRAY + "(5 jam sekali)",
+                        ChatColor.WHITE + "🍖 Makanan " + ChatColor.GRAY + "(5 jam sekali)",
                         "",
                         ready ? ChatColor.GREEN + "✔ Ada yang bisa diambil" : ChatColor.RED + "✖ Belum ada yang bisa diambil",
                         ChatColor.YELLOW + "▶ Klik buat buka",
