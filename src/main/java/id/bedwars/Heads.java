@@ -13,12 +13,14 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -93,7 +95,13 @@ class Heads implements Listener {
         }
         meta.setPlayerProfile(profile);
         meta.setDisplayName(ChatColor.YELLOW + "Kepala " + victim.getName());
-        meta.setLore(List.of(ChatColor.GRAY + "Dibunuh oleh " + killer.getName()));
+        int value = plugin.chip.headValue(victim.getUniqueId());
+        List<String> lore = new ArrayList<>();
+        lore.add(ChatColor.GRAY + "Dibunuh oleh " + killer.getName());
+        lore.add(value > 0 ? ChatColor.GOLD + "Nilai: " + value + " Chip (/tukarkepala)" : ChatColor.DARK_GRAY + "Tidak bernilai (korban sama < 1 jam)");
+        meta.setLore(lore);
+        meta.getPersistentDataContainer().set(plugin.chip.valueKey, PersistentDataType.INTEGER, value);
+        meta.getPersistentDataContainer().set(plugin.chip.victimKey, PersistentDataType.STRING, victim.getUniqueId().toString());
         item.setItemMeta(meta);
         return item;
     }

@@ -44,6 +44,15 @@ commands:
   minigames:
     description: Menu mini games
     usage: /minigames
+  chip:
+    description: Lihat saldo Chip
+    usage: /chip
+  tukarkepala:
+    description: Tukar kepala jadi Chip
+    usage: /tukarkepala [semua]
+  gacha:
+    description: Gacha item custom pakai Chip
+    usage: /gacha
 permissions:
   fly.30menit:
     default: false

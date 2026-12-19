@@ -138,6 +138,12 @@ public class BedWars extends JavaPlugin implements Listener {
         bansos.enable();
         welcome = new Welcome(this);
         welcome.enable();
+        chip = new Chip(this);
+        chip.enable();
+        items = new Items(this);
+        items.enable();
+        gacha = new Gacha(this, chip, items);
+        gacha.enable();
         new Heads(this).enable();
         npc = new Npc(this);
         getServer().getPluginManager().registerEvents(npc, this);
@@ -181,6 +187,7 @@ public class BedWars extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
+        if (gacha != null) gacha.disable();
         flyLimit.save();
         events.stop();
         boss.stop();
@@ -196,6 +203,19 @@ public class BedWars extends JavaPlugin implements Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (command.getName().equals("chip")) {
+            chip.chipCommand(sender, args);
+            return true;
+        }
+        if (command.getName().equals("tukarkepala")) {
+            chip.exchangeCommand(sender, args);
+            return true;
+        }
+        if (command.getName().equals("gacha")) {
+            if (sender instanceof Player gp) gacha.open(gp);
+            else sender.sendMessage("Hanya untuk pemain.");
+            return true;
+        }
         if (command.getName().equals("sambutan")) {
             welcome.command(sender, args);
             return true;
@@ -295,6 +315,10 @@ public class BedWars extends JavaPlugin implements Listener {
     boolean isTagging(UUID id) {
         return kejar.isPlaying(id) || pof.isPlaying(id) || huruf.isPlaying(id) || boss.isPlaying(id) || fiery.isPlaying(id);
     }
+
+    Chip chip;
+    Items items;
+    Gacha gacha;
 
     boolean isBusy(UUID id) {
         return isPlaying(id) || cpvp.isFighting(id) || isTagging(id);

@@ -57,6 +57,10 @@ public class ScoreboardPindo extends JavaPlugin implements Listener {
     private YamlConfiguration dailyData;
     private long dailyStamp = -1;
 
+    private File chipFile;
+    private YamlConfiguration chipData;
+    private long chipStamp = -1;
+
     private Object economy;
     private Method balance;
     private boolean ecoTried;
@@ -198,6 +202,7 @@ public class ScoreboardPindo extends JavaPlugin implements Listener {
         m.put("pemain", p.getName());
         m.put("rank", rank(p));
         m.put("uang", money(p));
+        m.put("chip", String.valueOf(chip(p)));
         m.put("kill", String.valueOf(p.getStatistic(Statistic.PLAYER_KILLS)));
         m.put("mati", String.valueOf(p.getStatistic(Statistic.DEATHS)));
         m.put("online", String.valueOf(Bukkit.getOnlinePlayers().size()));
@@ -223,6 +228,17 @@ public class ScoreboardPindo extends JavaPlugin implements Listener {
             if (ok) return nama.toString();
         }
         return getConfig().getString("rank-default", "MEMBER");
+    }
+
+    private int chip(Player p) {
+        if (chipFile == null) chipFile = new File(getDataFolder().getParentFile(), "BedWarsSimple/chip.yml");
+        if (!chipFile.exists()) return 0;
+        long stamp = chipFile.lastModified();
+        if (chipData == null || stamp != chipStamp) {
+            chipData = YamlConfiguration.loadConfiguration(chipFile);
+            chipStamp = stamp;
+        }
+        return chipData.getInt("players." + p.getUniqueId() + ".chip");
     }
 
     private YamlConfiguration daily() {

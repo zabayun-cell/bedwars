@@ -6,12 +6,13 @@ judul: "&#FFD700&lLAPINDO SMP"
 update-detik: 2
 
 # Isi. Yang bisa dipakai:
-# {pemain} {rank} {uang} {main} {kill} {mati} {daily} {online} {jam}
+# {pemain} {rank} {uang} {chip} {main} {kill} {mati} {daily} {online} {jam}
 baris:
   - "&8&m              "
   - "&fPemain: &e{pemain}"
   - "&fRank: &b{rank}"
   - "&fUang: &a${uang}"
+  - "&fChip: &6{chip}"
   - " "
   - "&fMain: &d{main}"
   - "&fKill: &c{kill} &7| &fMati: &c{mati}"
