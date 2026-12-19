@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Lapindo Item",
+    "description": "Tekstur item custom Lapindo SMP",
+    "uuid": "3e9a6c14-52b7-4f80-9d1a-7c4b2e8f5a60",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "a1d47e90-6b3c-4c25-8e7f-0f2d9b5c3a18",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

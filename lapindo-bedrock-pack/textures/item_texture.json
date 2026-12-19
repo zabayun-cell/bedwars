@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "lapindo",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "lapindo_tnt_bow": {
+      "textures": "textures/items/tnt_bow"
+    },
+    "lapindo_undo_sword": {
+      "textures": "textures/items/undo_sword"
+    }
+  }
+}

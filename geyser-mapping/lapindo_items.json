@@ -1,0 +1,31 @@
+{
+  "format_version": 2,
+  "items": {
+    "minecraft:bow": [
+      {
+        "type": "definition",
+        "model": "lapindo:tnt_bow",
+        "bedrock_identifier": "lapindo:tnt_bow",
+        "display_name": "Busur TNT",
+        "bedrock_options": {
+          "icon": "lapindo_tnt_bow",
+          "allow_offhand": true,
+          "display_handheld": true
+        }
+      }
+    ],
+    "minecraft:netherite_sword": [
+      {
+        "type": "definition",
+        "model": "lapindo:undo_sword",
+        "bedrock_identifier": "lapindo:undo_sword",
+        "display_name": "Pedang Undo",
+        "bedrock_options": {
+          "icon": "lapindo_undo_sword",
+          "allow_offhand": true,
+          "display_handheld": true
+        }
+      }
+    ]
+  }
+}
