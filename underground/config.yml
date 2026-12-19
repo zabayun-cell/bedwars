@@ -2,20 +2,26 @@
 enabled-worlds:
   - world
 
-# Jarak minimal antar SEMUA struktur (blok)
+# Jarak minimal antar SEMUA struktur (blok), dihitung dari tepi struktur
 global-min-distance: 40
 
 depth:
-  center-y: -40        # Y dasar struktur yang paling sering
-  spread: 14           # sebaran (standar deviasi) di sekitar center-y
-  random-chance: 0.35  # peluang Y dipilih acak total (bukan di sekitar center-y)
+  center-y: -40
+  spread: 14
+  random-chance: 0.35
   min-above-bedrock: 6
-  max-y: 40            # batas atas struktur
+  max-y: 40
 
 # chance = persen PER CHUNK BARU. min-distance = jarak minimal antar struktur tipe yang sama (blok)
 structures:
-  farm_basic: { chance: 10.0,  min-distance: 48 }
-  farm_big:   { chance: 2.0,   min-distance: 96 }
-  farm_mega:  { chance: 0.067, min-distance: 400 }
-  stash:      { chance: 1.0,   min-distance: 64 }
-  base:       { chance: 3.0,   min-distance: 96 }
+  farm_basic: { chance: 4.0,   min-distance: 64 }
+  farm_big:   { chance: 0.8,   min-distance: 128 }
+  farm_mega:  { chance: 0.03,  min-distance: 500 }
+  stash:      { chance: 0.4,   min-distance: 96 }
+  base:       { chance: 1.2,   min-distance: 128 }
+  hall:       { chance: 0.15,  min-distance: 256 }   # stash besar (aula chest)
+  raided:     { chance: 0.5,   min-distance: 128 }   # base bekas di-raid
+  armory:     { chance: 0.1,   min-distance: 256 }
+  library:    { chance: 0.15,  min-distance: 200 }
+  mega_cane:  { chance: 0.04,  min-distance: 500 }   # kebun tebu raksasa
+  mega_crop:  { chance: 0.04,  min-distance: 500 }   # kebun tanaman raksasa

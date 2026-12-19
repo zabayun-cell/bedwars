@@ -27,19 +27,36 @@ final class Registry {
         dirty = true;
     }
 
-    synchronized boolean tooClose(String world, String type, double x, double z, double globalMin, double sameMin) {
+    synchronized void remove(P p) {
+        if (!all.remove(p)) return;
+        Map<Long, List<P>> g = grid.get(p.world());
+        if (g != null) {
+            List<P> l = g.get(key(cell(p.x()), cell(p.z())));
+            if (l != null) l.remove(p);
+        }
+        dirty = true;
+    }
+
+    private static int rad(String key) {
+        StructureType t = StructureType.byKey(key);
+        return t == null ? 0 : Math.max(t.sx, t.sz) / 2;
+    }
+
+    /** Jarak dihitung dari tepi struktur (pusat dikurangi radius), supaya struktur raksasa tidak ketimpa. */
+    synchronized boolean tooClose(String world, String type, double x, double z, double globalMin, double sameMin, int selfRad) {
         Map<Long, List<P>> g = grid.get(world);
         if (g == null) return false;
-        int rad = (int) Math.ceil(Math.max(globalMin, sameMin) / 128.0);
+        int cr = (int) Math.ceil((Math.max(globalMin, sameMin) + selfRad + 60) / 128.0);
         int cx = cell(x), cz = cell(z);
-        for (int dx = -rad; dx <= rad; dx++) {
-            for (int dz = -rad; dz <= rad; dz++) {
+        for (int dx = -cr; dx <= cr; dx++) {
+            for (int dz = -cr; dz <= cr; dz++) {
                 List<P> l = g.get(key(cx + dx, cz + dz));
                 if (l == null) continue;
                 for (P p : l) {
                     double d = Math.hypot(p.x() - x, p.z() - z);
-                    if (d < globalMin) return true;
-                    if (p.type().equals(type) && d < sameMin) return true;
+                    double edge = selfRad + rad(p.type());
+                    if (d < globalMin + edge) return true;
+                    if (p.type().equals(type) && d < sameMin + edge) return true;
                 }
             }
         }

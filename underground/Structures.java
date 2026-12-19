@@ -3,6 +3,8 @@ package dev.ugen;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.EntityType;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.Random;
 
@@ -21,7 +23,22 @@ final class Structures {
         new Pal(SPRUCE_PLANKS, DARK_OAK_PLANKS, SPRUCE_PLANKS, OAK_PLANKS, STRIPPED_SPRUCE_LOG)
     };
 
+    // tema kotak-kotak ala base Donut: {dindingA, dindingB, lantaiA, lantaiB, plafonA, plafonB}
+    private static final Material[][] THEMES = {
+        { POLISHED_BLACKSTONE_BRICKS, GILDED_BLACKSTONE, GILDED_BLACKSTONE, POLISHED_BLACKSTONE, POLISHED_BLACKSTONE_BRICKS, GOLD_BLOCK },
+        { PURPLE_CONCRETE, PURPLE_GLAZED_TERRACOTTA, WHITE_CONCRETE, PURPLE_CONCRETE, PURPLE_CONCRETE, WHITE_CONCRETE },
+        { NETHER_BRICKS, RED_NETHER_BRICKS, BLACKSTONE, POLISHED_BLACKSTONE, NETHER_BRICKS, SHROOMLIGHT }
+    };
+
     static void build(StructureType t, int v, Builder b) {
+        switch (t) {
+            case HALL -> { hall(b, v); return; }
+            case ARMORY -> { armory(b, v); return; }
+            case RAIDED -> { raided(b, v); return; }
+            case MEGA_CANE -> { megaCane(b, v); return; }
+            case MEGA_CROP -> { megaCrop(b, v); return; }
+            default -> { }
+        }
         Pal p = PALS[b.r.nextInt(PALS.length)];
         b.shell(p.wall(), p.floor(), p.ceil());
         b.weather(p.wall(), p.moss(), 0.12);
@@ -33,6 +50,8 @@ final class Structures {
             case FARM_MEGA -> mega(b, v, p);
             case STASH -> stash(b, v);
             case BASE -> base(b, v, p);
+            case LIBRARY -> library(b, v);
+            default -> { }
         }
     }
 
@@ -252,5 +271,230 @@ final class Structures {
                 b.set(8, 1, 9, RAW_IRON_BLOCK); b.set(7, 1, 9, RAW_IRON_BLOCK); b.set(7, 1, 8, RAW_COPPER_BLOCK);
             }
         }
+    }
+
+    // ---------- kerangka kotak-kotak untuk hall / armory ----------
+    private static void checker(Builder b, Material[] m) {
+        Material wallA = m[0], wallB = m[1], floorA = m[2], floorB = m[3], ceilA = m[4], ceilB = m[5];
+        int L = b.sx, W = b.sz, H = b.sy;
+        b.fill(1, 1, 1, L - 2, H - 2, W - 2, AIR);
+        for (int x = 0; x < L; x++)
+            for (int z = 0; z < W; z++) {
+                b.set(x, 0, z, (x + z) % 2 == 0 ? floorA : floorB);
+                b.set(x, H - 1, z, (x + z) % 2 == 0 ? ceilA : ceilB);
+            }
+        for (int y = 1; y < H - 1; y++) {
+            for (int z = 0; z < W; z++) {
+                Material mm = (y + z) % 2 == 0 ? wallA : wallB;
+                b.set(0, y, z, mm); b.set(L - 1, y, z, mm);
+            }
+            for (int x = 1; x < L - 1; x++) {
+                Material mm = (x + y) % 2 == 0 ? wallA : wallB;
+                b.set(x, y, 0, mm); b.set(x, y, W - 1, mm);
+            }
+        }
+    }
+
+    /** Baris chest berlapis di kiri-kanan + item frame di depannya; loot dikelompokkan per segmen. */
+    private static void chestRows(Builder b, String[] tables, int tiers) {
+        int L = b.sx, W = b.sz;
+        for (int x = 1; x <= L - 2; x++)
+            for (int y = 1; y <= tiers; y++)
+                for (int side = 0; side < 2; side++) {
+                    int cz = side == 0 ? 1 : W - 2;
+                    int fz = side == 0 ? 2 : W - 3;
+                    BlockFace face = side == 0 ? BlockFace.SOUTH : BlockFace.NORTH;
+                    String tbl = tables[Math.floorMod(x / 5 + side * 3 + (y > 2 ? 1 : 0), tables.length)];
+                    Inventory inv = b.container(x, y, cz, CHEST, face, tbl, 3, 7);
+                    Material shown = null;
+                    if (inv != null)
+                        for (ItemStack it : inv.getContents())
+                            if (it != null) { shown = it.getType(); break; }
+                    if (shown != null) b.frame(x, y, fz, face, shown);
+                }
+    }
+
+    // ---------- HALL: stash besar (lintas chunk) ----------
+    private static final String[] HALL_TABLES = {
+        "stash_ore", "stash_gear", "base_vault", "stash_supply", "base_military",
+        "base_living", "farm_mega", "stash_rare", "base_miner"
+    };
+
+    private static void hall(Builder b, int v) {
+        checker(b, THEMES[v % THEMES.length]);
+        int zl = b.sz / 2 - 1, zr = b.sz / 2 + 1;
+        for (int x = 1; x <= b.sx - 2; x++)
+            for (int z = zl; z <= zr; z++) { b.set(x, 0, z, LAVA); b.set(x, 1, z, GLASS); }
+        chestRows(b, HALL_TABLES, 3);
+    }
+
+    // ---------- ARMORY: armor stand + gear bekas pakai ----------
+    private static final String[] ARMORY_TABLES = { "armory", "stash_gear", "base_military", "stash_rare", "base_vault" };
+
+    private static void armory(Builder b, int v) {
+        checker(b, THEMES[v % THEMES.length]);
+        chestRows(b, ARMORY_TABLES, 2);
+        String[] tiers = { "NETHERITE", "DIAMOND", "DIAMOND", "IRON" };
+        String[] tools = { "_SWORD", "_PICKAXE", "_AXE" };
+        for (int x = 2; x <= b.sx - 3; x += 3)
+            for (int side = 0; side < 2; side++) {
+                String t = tiers[b.r.nextInt(tiers.length)];
+                Material[] g = {
+                    Material.valueOf(t + "_HELMET"), Material.valueOf(t + "_CHESTPLATE"),
+                    Material.valueOf(t + "_LEGGINGS"), Material.valueOf(t + "_BOOTS"),
+                    Material.valueOf(t + tools[b.r.nextInt(tools.length)])
+                };
+                b.armorStand(x, 1, side == 0 ? 3 : b.sz - 4, side == 0 ? 0f : 180f, g);
+            }
+        b.glow(14);
+    }
+
+    // ---------- LIBRARY: buku enchant ----------
+    private static void library(Builder b, int v) {
+        Random r = b.r;
+        for (int x = 1; x <= 19; x++)
+            for (int y = 1; y <= 4; y++) { b.set(x, y, 1, BOOKSHELF); b.set(x, y, 13, BOOKSHELF); }
+        for (int x = 2; x <= 18; x++) {
+            if (x % 6 == 0) continue;
+            for (int y = 1; y <= 3; y++) { b.set(x, y, 4, BOOKSHELF); b.set(x, y, 10, BOOKSHELF); }
+        }
+        for (int x : new int[] { 3, 6, 9, 12, 15, 18 }) {
+            b.container(x, 1, 2, CHEST, BlockFace.SOUTH, "library", 5, 9);
+            b.container(x, 1, 12, BARREL, BlockFace.UP, "library", 4, 8);
+        }
+        for (int x : new int[] { 4, 10, 16 }) b.set(x, 1, 7, LECTERN);
+        b.set(7, 1, 7, ENCHANTING_TABLE);
+        b.set(13, 1, 7, ENCHANTING_TABLE);
+        for (int i = 0; i < 8; i++) {
+            int x = 1 + r.nextInt(19), y = 1 + r.nextInt(3), z = 5 + r.nextInt(5);
+            if (b.at(x, y, z).getType().isAir()) b.set(x, y, z, COBWEB);
+        }
+    }
+
+    // ---------- RAIDED: base bekas di-raid + terowongan raider ----------
+    private static void raided(Builder b, int v) {
+        Random r = b.r;
+        Pal p = PALS[r.nextInt(PALS.length)];
+        Builder rm = b.sub(10, 0, 0, 13, 6, 13);
+        rm.shell(p.wall(), p.floor(), p.ceil());
+        rm.weather(p.wall(), p.crack(), 0.35);
+        rm.weather(p.wall(), p.moss(), 0.15);
+
+        switch (v) {
+            case 0 -> {
+                for (int x = 1; x <= 11; x++)
+                    for (int side = 0; side < 2; side++) {
+                        int z = side == 0 ? 1 : 11;
+                        double d = r.nextDouble();
+                        if (d < 0.45) rm.container(x, 1, z, CHEST, side == 0 ? BlockFace.SOUTH : BlockFace.NORTH, "raided", 0, 3);
+                        else if (d < 0.55) rm.set(x, 1, z, COBWEB);
+                    }
+                for (int i = 0; i < 4; i++) rm.container(2 + r.nextInt(9), 1, 5 + r.nextInt(3), BARREL, BlockFace.UP, "raided", 0, 2);
+            }
+            case 1 -> {
+                for (int x = 1; x <= 11; x++) {
+                    double d = r.nextDouble();
+                    if (d < 0.25) rm.set(x, 1, 1, CRAFTING_TABLE);
+                    else if (d < 0.45) rm.set(x, 1, 1, FURNACE);
+                    else if (d < 0.60) rm.set(x, 1, 1, BOOKSHELF);
+                }
+                for (int i = 0; i < 10; i++) rm.set(1 + r.nextInt(11), 1, 3 + r.nextInt(7), RED_CARPET);
+                rm.set(10, 1, 10, TNT);
+                rm.set(11, 1, 10, TNT);
+                for (int z : new int[] { 3, 6, 9 })
+                    if (r.nextDouble() < 0.6) rm.container(11, 1, z, CHEST, BlockFace.WEST, "raided", 0, 3);
+            }
+            default -> {
+                rm.fill(4, 1, 4, 8, 3, 8, DEEPSLATE_TILES);
+                rm.fill(5, 1, 5, 7, 3, 7, AIR);
+                rm.container(5, 1, 6, CHEST, BlockFace.EAST, "raided", 0, 2);
+                rm.container(7, 1, 6, CHEST, BlockFace.WEST, "raided", 0, 2);
+                if (r.nextDouble() < 0.5) rm.container(6, 1, 7, CHEST, BlockFace.NORTH, "base_vault", 3, 5); // sisa yang lolos dari raid
+                if (r.nextDouble() < 0.3) rm.set(6, 1, 5, GOLD_BLOCK);
+                rm.fill(4, 1, 6, 4, 2, 6, AIR); // dinding vault dijebol
+            }
+        }
+
+        // dinding bolong-bolong
+        for (int y = 1; y <= 4; y++) {
+            for (int i = 0; i < 13; i++) {
+                if (r.nextDouble() < 0.05) rm.set(i, y, 0, AIR);
+                if (r.nextDouble() < 0.05) rm.set(i, y, 12, AIR);
+                if (i > 0 && i < 12 && r.nextDouble() < 0.05) rm.set(12, y, i, AIR);
+            }
+        }
+        // terowongan raider menuju dinding + ledakan
+        for (int x = 0; x <= 10; x++)
+            for (int y = 1; y <= 2; y++)
+                for (int z = 5; z <= 6; z++) b.set(x, y, z, AIR);
+        b.carve(10, 2, 6, 3);
+        // kawah di lantai
+        rm.carve(3 + r.nextInt(7), 1, 3 + r.nextInt(7), 2);
+        // puing dan sarang laba-laba
+        for (int i = 0; i < 12; i++) {
+            int x = 1 + r.nextInt(11), z = 1 + r.nextInt(11);
+            if (rm.at(x, 1, z).getType().isAir()) rm.set(x, 1, z, r.nextBoolean() ? COBBLESTONE : GRAVEL);
+        }
+        for (int i = 0; i < 12; i++) {
+            int x = 1 + r.nextInt(11), y = 1 + r.nextInt(3), z = 1 + r.nextInt(11);
+            if (rm.at(x, y, z).getType().isAir()) rm.set(x, y, z, COBWEB);
+        }
+    }
+
+    // ---------- MEGA_CANE: kebun tebu raksasa berdinding kaca ----------
+    private static void megaCane(Builder b, int v) {
+        Random r = b.r;
+        Pal p = PALS[r.nextInt(PALS.length)];
+        b.shell(GLASS, p.floor(), p.ceil());
+        int hmax = b.sy - 2;
+        for (int z = 1; z <= b.sz - 2; z++) {
+            int i = (z - 1) % 3;
+            for (int x = 2; x <= b.sx - 3; x++) {
+                if (v == 0) {
+                    if (i == 2) { b.set(x, 0, z, WATER); continue; }
+                    b.set(x, 0, z, SAND);
+                    if (r.nextDouble() < 0.95) {
+                        int h = Math.max(3, hmax - r.nextInt(3));
+                        for (int y = 1; y <= h; y++) b.set(x, y, z, SUGAR_CANE);
+                    }
+                } else {
+                    if (i == 2) { b.set(x, 0, z, STONE_BRICKS); continue; }
+                    b.set(x, 0, z, GRASS_BLOCK);
+                    if (r.nextDouble() < 0.80) {
+                        int h = 2 + r.nextInt(hmax - 1);
+                        for (int y = 1; y <= h; y++) b.set(x, y, z, BAMBOO);
+                    }
+                }
+            }
+        }
+        for (int z = 3; z <= b.sz - 4; z += 5) {
+            b.container(1, 1, z, CHEST, BlockFace.EAST, "farm_mega", 6, 10);
+            b.container(b.sx - 2, 1, z, BARREL, BlockFace.UP, "farm_mega", 5, 9);
+        }
+        for (int x = 4; x <= b.sx - 5; x += 8)
+            for (int z = 4; z <= b.sz - 5; z += 8) b.set(x, b.sy - 1, z, GLOWSTONE);
+    }
+
+    // ---------- MEGA_CROP: ladang raksasa berbaris (jalan batu, tanaman, air) ----------
+    private static void megaCrop(Builder b, int v) {
+        Random r = b.r;
+        Pal p = PALS[r.nextInt(PALS.length)];
+        b.shell(p.wall(), p.floor(), p.ceil());
+        Material[] crops = v == 0 ? new Material[] { WHEAT, CARROTS, POTATOES, BEETROOTS } : new Material[] { POTATOES, CARROTS };
+        for (int z = 1; z <= b.sz - 2; z++) {
+            int k = (z - 1) % 6;
+            Material crop = crops[r.nextInt(crops.length)];
+            for (int x = 2; x <= b.sx - 3; x++) {
+                if (k == 0) b.set(x, 0, z, STONE_BRICKS);
+                else if (k == 3) b.set(x, 0, z, WATER);
+                else { b.farmland(x, 0, z); b.crop(x, 1, z, crop); }
+            }
+            if (k == 0) {
+                b.container(1, 1, z, CHEST, BlockFace.EAST, "farm_mega", 6, 10);
+                b.container(b.sx - 2, 1, z, BARREL, BlockFace.UP, "farm_mega", 5, 9);
+            }
+        }
+        for (int x = 3; x <= b.sx - 4; x += 6)
+            for (int z = 3; z <= b.sz - 4; z += 6) b.set(x, b.sy - 1, z, GLOWSTONE);
     }
 }

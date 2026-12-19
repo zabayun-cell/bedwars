@@ -11,10 +11,15 @@ import org.bukkit.block.data.Ageable;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.type.Farmland;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Villager;
+import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.Random;
 
@@ -28,6 +33,11 @@ final class Builder {
         this.w = w; this.ox = ox; this.oy = oy; this.oz = oz; this.sx = sx; this.sy = sy; this.sz = sz; this.r = r;
     }
 
+    /** Builder untuk sub-area di dalam area ini. */
+    Builder sub(int dx, int dy, int dz, int nsx, int nsy, int nsz) {
+        return new Builder(w, ox + dx, oy + dy, oz + dz, nsx, nsy, nsz, r);
+    }
+
     Block at(int x, int y, int z) { return w.getBlockAt(ox + x, oy + y, oz + z); }
 
     void set(int x, int y, int z, Material m) { at(x, y, z).setType(m, false); }
@@ -39,11 +49,15 @@ final class Builder {
                     set(x, y, z, m);
     }
 
+    /** Kotak berongga: tiap blok hanya ditulis sekali (hemat untuk struktur besar). */
     void shell(Material wall, Material floor, Material ceil) {
-        fill(0, 0, 0, sx - 1, sy - 1, sz - 1, wall);
+        for (int x = 0; x < sx; x++)
+            for (int z = 0; z < sz; z++) { set(x, 0, z, floor); set(x, sy - 1, z, ceil); }
+        for (int y = 1; y < sy - 1; y++) {
+            for (int x = 0; x < sx; x++) { set(x, y, 0, wall); set(x, y, sz - 1, wall); }
+            for (int z = 1; z < sz - 1; z++) { set(0, y, z, wall); set(sx - 1, y, z, wall); }
+        }
         fill(1, 1, 1, sx - 2, sy - 2, sz - 2, Material.AIR);
-        fill(0, 0, 0, sx - 1, 0, sz - 1, floor);
-        fill(0, sy - 1, 0, sx - 1, sy - 1, sz - 1, ceil);
     }
 
     /** Ganti sebagian blok 'from' jadi 'to' secara acak (lumut / retak). */
@@ -56,11 +70,24 @@ final class Builder {
                 }
     }
 
+    /** Lubang bulat (bekas ledakan), tidak keluar dari kotak ini. */
+    void carve(int cx, int cy, int cz, double rad) {
+        int r0 = (int) Math.ceil(rad);
+        for (int x = -r0; x <= r0; x++)
+            for (int y = -r0; y <= r0; y++)
+                for (int z = -r0; z <= r0; z++) {
+                    if (x * x + y * y + z * z > rad * rad) continue;
+                    int px = cx + x, py = cy + y, pz = cz + z;
+                    if (px < 0 || py < 0 || pz < 0 || px >= sx || py >= sy || pz >= sz) continue;
+                    set(px, py, pz, Material.AIR);
+                }
+    }
+
     void glow(int n) {
         for (int i = 0; i < n; i++) set(1 + r.nextInt(sx - 2), sy - 1, 1 + r.nextInt(sz - 2), Material.GLOWSTONE);
     }
 
-    void container(int x, int y, int z, Material m, BlockFace face, String table, int minRolls, int maxRolls) {
+    Inventory container(int x, int y, int z, Material m, BlockFace face, String table, int minRolls, int maxRolls) {
         Block b = at(x, y, z);
         b.setType(m, false);
         BlockData d = b.getBlockData();
@@ -68,7 +95,38 @@ final class Builder {
             dir.setFacing(face);
             b.setBlockData(dir, false);
         }
-        if (b.getState() instanceof Container c) Loot.fill(c.getInventory(), table, minRolls, maxRolls, r);
+        if (b.getState() instanceof Container c) {
+            Loot.fill(c.getInventory(), table, minRolls, maxRolls, r);
+            return c.getInventory();
+        }
+        return null;
+    }
+
+    /** Item frame di blok (x,y,z), menempel ke blok di belakang arah 'face'. */
+    void frame(int x, int y, int z, BlockFace face, Material item) {
+        Location l = new Location(w, ox + x, oy + y, oz + z);
+        w.spawn(l, ItemFrame.class, f -> {
+            f.setFacingDirection(face, true);
+            f.setItem(new ItemStack(item));
+            f.setPersistent(true);
+        });
+    }
+
+    /** Armor stand memakai gear bekas pakai: gear = {helm, chest, legs, boots, tangan}. */
+    void armorStand(int x, int y, int z, float yaw, Material[] gear) {
+        Location l = new Location(w, ox + x + 0.5, oy + y, oz + z + 0.5, yaw, 0f);
+        w.spawn(l, ArmorStand.class, a -> {
+            a.setArms(true);
+            a.setBasePlate(false);
+            a.setPersistent(true);
+            EntityEquipment eq = a.getEquipment();
+            if (eq == null) return;
+            if (gear[0] != null) eq.setHelmet(Loot.makeItem(gear[0], 1, r, false));
+            if (gear[1] != null) eq.setChestplate(Loot.makeItem(gear[1], 1, r, false));
+            if (gear[2] != null) eq.setLeggings(Loot.makeItem(gear[2], 1, r, false));
+            if (gear[3] != null) eq.setBoots(Loot.makeItem(gear[3], 1, r, false));
+            if (gear[4] != null) eq.setItemInMainHand(Loot.makeItem(gear[4], 1, r, false));
+        });
     }
 
     void spawner(int x, int y, int z, EntityType t) {

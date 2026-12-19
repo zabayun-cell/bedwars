@@ -1,19 +1,24 @@
 package dev.ugen;
 
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.Damageable;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 
 import java.util.*;
 
 import static org.bukkit.Material.*;
 
-/** Loot berbobot: tiap tabel = campuran beberapa pool, jadi isi chest selalu beda-beda. */
+/** Loot berbobot. Gear yang keluar sudah terpakai (durability berkurang) dan ber-enchant seperti punya pemain. */
 final class Loot {
     private record E(Material m, int min, int max, int w) {}
 
     private static final Map<String, List<E>> POOLS = new HashMap<>();
     private static final Map<String, Map<String, Integer>> TABLES = new HashMap<>();
+    private static final Map<String, Enchantment> ENC = new HashMap<>();
 
     private static E e(Material m, int min, int max, int w) { return new E(m, min, max, w); }
     private static void pool(String n, E... es) { POOLS.put(n, List.of(es)); }
@@ -47,9 +52,17 @@ final class Loot {
         pool("GEAR_DIA", e(DIAMOND_SWORD, 1, 1, 4), e(DIAMOND_PICKAXE, 1, 1, 4), e(DIAMOND_AXE, 1, 1, 3),
             e(DIAMOND_SHOVEL, 1, 1, 3), e(DIAMOND_HELMET, 1, 1, 3), e(DIAMOND_CHESTPLATE, 1, 1, 3),
             e(DIAMOND_LEGGINGS, 1, 1, 3), e(DIAMOND_BOOTS, 1, 1, 3));
-        pool("GEAR_NETH", e(NETHERITE_INGOT, 1, 2, 4), e(NETHERITE_SWORD, 1, 1, 1), e(NETHERITE_PICKAXE, 1, 1, 1),
-            e(NETHERITE_HELMET, 1, 1, 1), e(NETHERITE_CHESTPLATE, 1, 1, 1), e(ELYTRA, 1, 1, 1),
+        pool("GEAR_NETH", e(NETHERITE_INGOT, 1, 2, 4), e(NETHERITE_SWORD, 1, 1, 2), e(NETHERITE_PICKAXE, 1, 1, 2),
+            e(NETHERITE_AXE, 1, 1, 1), e(NETHERITE_HELMET, 1, 1, 2), e(NETHERITE_CHESTPLATE, 1, 1, 2),
+            e(NETHERITE_LEGGINGS, 1, 1, 2), e(NETHERITE_BOOTS, 1, 1, 2), e(ELYTRA, 1, 1, 1),
             e(TOTEM_OF_UNDYING, 1, 1, 3), e(ENCHANTED_GOLDEN_APPLE, 1, 1, 1));
+        pool("BOOKS", e(ENCHANTED_BOOK, 1, 1, 1));
+        pool("LIB", e(PAPER, 8, 24, 8), e(BOOK, 4, 16, 8), e(LAPIS_LAZULI, 8, 32, 8), e(EXPERIENCE_BOTTLE, 8, 32, 7),
+            e(BOOKSHELF, 2, 8, 5), e(GLASS_BOTTLE, 4, 12, 4), e(INK_SAC, 4, 12, 4), e(FEATHER, 4, 12, 3),
+            e(NAME_TAG, 1, 1, 2), e(WRITABLE_BOOK, 1, 1, 2));
+        pool("JUNK", e(ROTTEN_FLESH, 2, 8, 8), e(BONE, 2, 6, 6), e(STRING, 2, 6, 6), e(COBBLESTONE, 4, 16, 8),
+            e(TORCH, 2, 8, 6), e(STICK, 4, 12, 6), e(BREAD, 1, 3, 4), e(COAL, 2, 6, 5), e(IRON_NUGGET, 3, 9, 5),
+            e(ARROW, 2, 8, 4), e(STONE_PICKAXE, 1, 1, 3), e(LEATHER_BOOTS, 1, 1, 2), e(LEATHER_HELMET, 1, 1, 2));
         pool("UTIL", e(ENDER_PEARL, 2, 8, 6), e(EXPERIENCE_BOTTLE, 8, 32, 8), e(TNT, 4, 16, 5), e(OBSIDIAN, 4, 16, 5),
             e(FLINT_AND_STEEL, 1, 1, 3), e(COMPASS, 1, 1, 3), e(CLOCK, 1, 1, 3), e(ENDER_EYE, 1, 4, 3),
             e(FIREWORK_ROCKET, 8, 32, 4), e(LAVA_BUCKET, 1, 1, 2), e(WATER_BUCKET, 1, 1, 3), e(COBWEB, 4, 12, 3),
@@ -65,14 +78,130 @@ final class Loot {
         table("farm_big", "CROP", 45, "FOOD", 20, "FARMTOOL", 12, "MOB", 15, "UTIL", 5, "ORE", 3);
         table("farm_mega", "CROP", 30, "FOOD", 15, "MOB", 20, "FARMTOOL", 8, "UTIL", 10, "ORE", 10, "REDSTONE", 5,
             "GEAR_IRON", 3, "GEAR_DIA", 2);
-        table("stash_gear", "GEAR_IRON", 40, "GEAR_DIA", 25, "GEAR_NETH", 5, "FOOD", 10, "UTIL", 15, "ORE", 5);
+        table("stash_gear", "GEAR_IRON", 35, "GEAR_DIA", 25, "GEAR_NETH", 5, "BOOKS", 8, "FOOD", 8, "UTIL", 14, "ORE", 5);
         table("stash_ore", "ORE", 80, "BUILD", 5, "UTIL", 10, "REDSTONE", 5);
         table("stash_supply", "FOOD", 30, "BUILD", 25, "UTIL", 20, "REDSTONE", 15, "FARMTOOL", 10);
-        table("stash_rare", "GEAR_NETH", 40, "GEAR_DIA", 25, "ORE", 25, "UTIL", 10);
+        table("stash_rare", "GEAR_NETH", 35, "GEAR_DIA", 25, "BOOKS", 10, "ORE", 20, "UTIL", 10);
         table("base_living", "FOOD", 25, "BUILD", 25, "CROP", 15, "UTIL", 15, "ORE", 10, "GEAR_IRON", 10);
-        table("base_military", "GEAR_IRON", 35, "GEAR_DIA", 20, "MOB", 15, "UTIL", 20, "FOOD", 10);
-        table("base_vault", "ORE", 45, "GEAR_DIA", 20, "GEAR_NETH", 12, "UTIL", 18, "REDSTONE", 5);
+        table("base_military", "GEAR_IRON", 33, "GEAR_DIA", 20, "BOOKS", 7, "MOB", 12, "UTIL", 18, "FOOD", 10);
+        table("base_vault", "ORE", 40, "GEAR_DIA", 20, "GEAR_NETH", 12, "BOOKS", 8, "UTIL", 15, "REDSTONE", 5);
         table("base_miner", "ORE", 55, "BUILD", 15, "GEAR_IRON", 15, "UTIL", 10, "REDSTONE", 5);
+        table("raided", "JUNK", 75, "FOOD", 10, "GEAR_IRON", 10, "UTIL", 5);
+        table("library", "BOOKS", 50, "LIB", 40, "UTIL", 10);
+        table("armory", "GEAR_IRON", 20, "GEAR_DIA", 35, "GEAR_NETH", 10, "BOOKS", 10, "UTIL", 15, "ORE", 10);
+    }
+
+    // ---------- enchant & durability ----------
+    private static Enchantment enc(String key) {
+        return ENC.computeIfAbsent(key, k -> org.bukkit.Registry.ENCHANTMENT.get(NamespacedKey.minecraft(k)));
+    }
+
+    private static void add(ItemStack it, String key, int lvl) {
+        Enchantment en = enc(key);
+        if (en != null) it.addUnsafeEnchantment(en, lvl);
+    }
+
+    private static int lv(Random r, int max, boolean hi) {
+        int a = 1 + r.nextInt(max);
+        if (hi) a = Math.max(a, 1 + r.nextInt(max));
+        return a;
+    }
+
+    private static boolean isGear(Material m) {
+        String n = m.name();
+        return n.endsWith("_SWORD") || n.endsWith("_PICKAXE") || n.endsWith("_AXE") || n.endsWith("_SHOVEL")
+            || n.endsWith("_HOE") || n.endsWith("_HELMET") || n.endsWith("_CHESTPLATE") || n.endsWith("_LEGGINGS")
+            || n.endsWith("_BOOTS") || m == BOW || m == CROSSBOW || m == SHIELD || m == ELYTRA || m == SHEARS;
+    }
+
+    private static void enchant(ItemStack it, Material m, Random r) {
+        String n = m.name();
+        boolean hi = n.startsWith("NETHERITE") || n.startsWith("DIAMOND");
+        if (n.endsWith("_HELMET") || n.endsWith("_CHESTPLATE") || n.endsWith("_LEGGINGS") || n.endsWith("_BOOTS")) {
+            double d = r.nextDouble();
+            add(it, d < 0.70 ? "protection" : d < 0.80 ? "blast_protection" : d < 0.90 ? "projectile_protection" : "fire_protection", lv(r, 4, hi));
+            add(it, "unbreaking", lv(r, 3, hi));
+            if (r.nextDouble() < 0.60) add(it, "mending", 1);
+            if (n.endsWith("_HELMET")) {
+                if (r.nextDouble() < 0.5) add(it, "respiration", lv(r, 3, hi));
+                if (r.nextDouble() < 0.4) add(it, "aqua_affinity", 1);
+            }
+            if (n.endsWith("_BOOTS")) {
+                if (r.nextDouble() < 0.6) add(it, "feather_falling", lv(r, 4, hi));
+                if (r.nextDouble() < 0.35) add(it, "depth_strider", lv(r, 3, hi));
+            }
+            if (r.nextDouble() < 0.08) add(it, "thorns", lv(r, 3, false));
+        } else if (n.endsWith("_SWORD")) {
+            add(it, r.nextDouble() < 0.85 ? "sharpness" : (r.nextBoolean() ? "smite" : "bane_of_arthropods"), lv(r, 5, hi));
+            add(it, "unbreaking", lv(r, 3, hi));
+            if (r.nextDouble() < 0.55) add(it, "mending", 1);
+            if (r.nextDouble() < 0.55) add(it, "looting", lv(r, 3, hi));
+            if (r.nextDouble() < 0.35) add(it, "fire_aspect", lv(r, 2, hi));
+            if (r.nextDouble() < 0.50) add(it, "sweeping_edge", lv(r, 3, hi));
+            if (r.nextDouble() < 0.10) add(it, "knockback", lv(r, 2, false));
+        } else if (n.endsWith("_PICKAXE") || n.endsWith("_SHOVEL") || n.endsWith("_AXE") || n.endsWith("_HOE")) {
+            add(it, "efficiency", lv(r, 5, hi));
+            add(it, "unbreaking", lv(r, 3, hi));
+            if (r.nextDouble() < 0.55) add(it, "mending", 1);
+            double d = r.nextDouble();
+            if (d < 0.45) add(it, "fortune", lv(r, 3, hi)); else if (d < 0.60) add(it, "silk_touch", 1);
+        } else if (m == BOW) {
+            add(it, "power", lv(r, 5, hi));
+            add(it, "unbreaking", lv(r, 3, hi));
+            if (r.nextDouble() < 0.30) add(it, "infinity", 1); else if (r.nextDouble() < 0.6) add(it, "mending", 1);
+            if (r.nextDouble() < 0.25) add(it, "flame", 1);
+            if (r.nextDouble() < 0.25) add(it, "punch", 1 + r.nextInt(2));
+        } else if (m == CROSSBOW) {
+            add(it, "quick_charge", lv(r, 3, hi));
+            if (r.nextDouble() < 0.30) add(it, "multishot", 1); else if (r.nextDouble() < 0.4) add(it, "piercing", lv(r, 4, hi));
+            add(it, "unbreaking", lv(r, 3, hi));
+            if (r.nextDouble() < 0.5) add(it, "mending", 1);
+        } else {
+            add(it, "unbreaking", lv(r, 3, true));
+            if (r.nextDouble() < 0.55) add(it, "mending", 1);
+        }
+    }
+
+    private static final String[][] BOOK_ENCH = {
+        {"mending", "1"}, {"unbreaking", "3"}, {"protection", "4"}, {"sharpness", "5"}, {"efficiency", "5"},
+        {"fortune", "3"}, {"looting", "3"}, {"feather_falling", "4"}, {"power", "5"}, {"depth_strider", "3"},
+        {"respiration", "3"}, {"sweeping_edge", "3"}, {"fire_aspect", "2"}, {"silk_touch", "1"},
+        {"infinity", "1"}, {"blast_protection", "4"}, {"thorns", "3"}
+    };
+
+    private static ItemStack book(Random r) {
+        ItemStack b = new ItemStack(Material.ENCHANTED_BOOK);
+        if (b.getItemMeta() instanceof EnchantmentStorageMeta meta) {
+            int n = 1 + (r.nextDouble() < 0.25 ? 1 : 0);
+            for (int i = 0; i < n; i++) {
+                String[] be = BOOK_ENCH[r.nextInt(BOOK_ENCH.length)];
+                Enchantment en = enc(be[0]);
+                if (en == null) continue;
+                int max = Integer.parseInt(be[1]);
+                meta.addStoredEnchant(en, Math.max(1 + r.nextInt(max), 1 + r.nextInt(max)), true);
+            }
+            b.setItemMeta(meta);
+        }
+        return b;
+    }
+
+    /** Bikin item; gear dibuat "bekas pakai": durability berkurang + enchant realistis. */
+    static ItemStack makeItem(Material m, int amt, Random r, boolean worn) {
+        if (m == Material.ENCHANTED_BOOK) return book(r);
+        ItemStack it = new ItemStack(m, amt);
+        if (!isGear(m)) return it;
+        int max = m.getMaxDurability();
+        if (max > 0 && it.getItemMeta() instanceof Damageable d) {
+            double frac = worn ? 0.55 + 0.42 * r.nextDouble() : 0.05 + 0.80 * r.nextDouble();
+            d.setDamage(Math.min(max - 1, (int) (max * frac)));
+            it.setItemMeta(d);
+        }
+        String n = m.name();
+        double chance = n.startsWith("NETHERITE") ? 0.95 : n.startsWith("DIAMOND") ? 0.85
+            : (n.startsWith("IRON") || n.startsWith("CHAINMAIL")) ? 0.50 : (m == ELYTRA || m == BOW || m == CROSSBOW) ? 0.65 : 0.25;
+        if (worn) chance *= 0.15;
+        if (r.nextDouble() < chance) enchant(it, m, r);
+        return it;
     }
 
     private static String pickPool(Map<String, Integer> m, Random r) {
@@ -94,6 +223,7 @@ final class Loot {
     static void fill(Inventory inv, String table, int minRolls, int maxRolls, Random r) {
         Map<String, Integer> t = TABLES.get(table);
         if (t == null) return;
+        boolean worn = table.equals("raided");
         int rolls = minRolls + r.nextInt(maxRolls - minRolls + 1);
         int size = inv.getSize();
         for (int i = 0; i < rolls; i++) {
@@ -101,7 +231,7 @@ final class Loot {
             int amt = Math.min(ent.min() + r.nextInt(ent.max() - ent.min() + 1), ent.m().getMaxStackSize());
             int slot = r.nextInt(size);
             for (int k = 0; k < size && inv.getItem(slot) != null; k++) slot = (slot + 1) % size;
-            if (inv.getItem(slot) == null) inv.setItem(slot, new ItemStack(ent.m(), amt));
+            if (inv.getItem(slot) == null) inv.setItem(slot, makeItem(ent.m(), amt, r, worn));
         }
     }
 }

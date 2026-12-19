@@ -11,10 +11,13 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 public final class UndergroundGen extends JavaPlugin implements Listener, TabExecutor {
     private static final StructureType[] ORDER = {
-        StructureType.FARM_MEGA, StructureType.FARM_BIG, StructureType.BASE, StructureType.STASH, StructureType.FARM_BASIC
+        StructureType.MEGA_CANE, StructureType.MEGA_CROP, StructureType.HALL, StructureType.ARMORY,
+        StructureType.FARM_MEGA, StructureType.LIBRARY, StructureType.FARM_BIG, StructureType.RAIDED,
+        StructureType.BASE, StructureType.STASH, StructureType.FARM_BASIC
     };
 
     private Registry reg;
@@ -67,11 +70,9 @@ public final class UndergroundGen extends JavaPlugin implements Listener, TabExe
 
     private void tryGenerate(World w, int cx, int cz) {
         Random rnd = new Random(w.getSeed() * 31L + cx * 341873128712L + cz * 132897987541L);
-        Chunk chunk = null;
         for (StructureType t : ORDER) {
             if (rnd.nextDouble() * 100.0 >= chance.get(t)) continue;
-            if (chunk == null) chunk = w.getChunkAt(cx, cz);
-            place(w, chunk, t, rnd);
+            place(w, cx, cz, t, rnd);
         }
     }
 
@@ -85,37 +86,65 @@ public final class UndergroundGen extends JavaPlugin implements Listener, TabExe
         return Math.max(lo, Math.min(hi, y));
     }
 
-    /** Semua blok di area struktur (+1 blok margin) harus padat: tidak ada gua, air, atau lava. */
-    private boolean solidBox(World w, ChunkSnapshot s, int x1, int y1, int z1, int x2, int y2, int z2) {
+    /** Semua blok di area (+1 blok margin) harus padat: tidak ada gua, air, atau lava. */
+    private boolean solidBox(World w, int x1, int y1, int z1, int x2, int y2, int z2) {
         if (y1 < w.getMinHeight() || y2 >= w.getMaxHeight()) return false;
         for (int x = x1; x <= x2; x++)
             for (int z = z1; z <= z2; z++)
                 for (int y = y1; y <= y2; y++)
-                    if (!s.getBlockType(x, y, z).isSolid()) return false;
+                    if (!w.getBlockAt(x, y, z).getType().isSolid()) return false;
         return true;
     }
 
-    private boolean place(World w, Chunk chunk, StructureType t, Random rnd) {
-        int cx = chunk.getX(), cz = chunk.getZ();
-        int ox = 1 + rnd.nextInt(15 - t.sx), oz = 1 + rnd.nextInt(15 - t.sz);
+    /** Struktur boleh melebar ke chunk lain: chunk yang dibutuhkan di-load dulu secara async. */
+    private void place(World w, int cx, int cz, StructureType t, Random rnd) {
+        int ox = t.sx <= 14 ? 1 + rnd.nextInt(15 - t.sx) : rnd.nextInt(16);
+        int oz = t.sz <= 14 ? 1 + rnd.nextInt(15 - t.sz) : rnd.nextInt(16);
         int wx = cx * 16 + ox, wz = cz * 16 + oz;
         double mx = wx + t.sx / 2.0, mz = wz + t.sz / 2.0;
-        if (reg.tooClose(w.getName(), t.key, mx, mz, globalMin, minDist.get(t))) return false;
+        if (reg.tooClose(w.getName(), t.key, mx, mz, globalMin, minDist.get(t), Math.max(t.sx, t.sz) / 2)) return;
 
-        ChunkSnapshot snap = chunk.getChunkSnapshot(false, false, false);
-        for (int attempt = 0; attempt < 8; attempt++) {
-            int y = pickY(w, rnd, t.sy);
-            if (!solidBox(w, snap, ox - 1, y - 1, oz - 1, ox + t.sx, y + t.sy, oz + t.sz)) continue;
-            int variant = rnd.nextInt(t.variants);
-            Builder b = new Builder(w, wx, y, wz, t.sx, t.sy, t.sz, new Random(rnd.nextLong()));
+        // booking lokasi dulu supaya struktur lain tidak numpuk saat chunk masih di-load
+        final Registry.P res = new Registry.P(w.getName(), t.key, (int) mx, 0, (int) mz);
+        reg.add(res);
+
+        final int minCx = Math.floorDiv(wx - 1, 16), maxCx = Math.floorDiv(wx + t.sx, 16);
+        final int minCz = Math.floorDiv(wz - 1, 16), maxCz = Math.floorDiv(wz + t.sz, 16);
+        List<CompletableFuture<Chunk>> fs = new ArrayList<>();
+        for (int i = minCx; i <= maxCx; i++)
+            for (int j = minCz; j <= maxCz; j++) {
+                w.addPluginChunkTicket(i, j, this);
+                fs.add(w.getChunkAtAsync(i, j, true));
+            }
+        final long seed = rnd.nextLong();
+        CompletableFuture.allOf(fs.toArray(new CompletableFuture[0])).whenComplete((ignored, ex) ->
+            Bukkit.getScheduler().runTask(this, () -> {
+                try {
+                    reg.remove(res);
+                    if (ex == null) buildAt(w, t, res, wx, wz, seed);
+                } finally {
+                    for (int i = minCx; i <= maxCx; i++)
+                        for (int j = minCz; j <= maxCz; j++) w.removePluginChunkTicket(i, j, this);
+                }
+            }));
+    }
+
+    private void buildAt(World w, StructureType t, Registry.P res, int wx, int wz, long seed) {
+        Random r = new Random(seed);
+        for (int attempt = 0; attempt < (t.sx * t.sz > 1200 ? 25 : 12); attempt++) {
+            int y = pickY(w, r, t.sy);
+            if (!solidBox(w, wx - 1, y - 1, wz - 1, wx + t.sx, y + t.sy, wz + t.sz)) continue;
+            int variant = r.nextInt(t.variants);
+            Builder b = new Builder(w, wx, y, wz, t.sx, t.sy, t.sz, new Random(r.nextLong()));
             Structures.build(t, variant, b);
-            reg.add(new Registry.P(w.getName(), t.key, (int) mx, y, (int) mz));
-            return true;
+            reg.add(new Registry.P(w.getName(), t.key, res.x(), y, res.z()));
+            return;
         }
-        return false;
     }
 
     // ---------- command ----------
+    private static final String TYPES = String.join(", ", Arrays.stream(StructureType.values()).map(t -> t.key).toList());
+
     @Override
     public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
         if (!s.hasPermission("ugen.admin")) { s.sendMessage("No permission."); return true; }
@@ -123,7 +152,7 @@ public final class UndergroundGen extends JavaPlugin implements Listener, TabExe
         switch (a[0].toLowerCase()) {
             case "reload" -> { loadCfg(); s.sendMessage("Config reloaded."); }
             case "list" -> {
-                s.sendMessage("Tipe: farm_basic, farm_big, farm_mega, stash, base");
+                s.sendMessage("Tipe: " + TYPES);
                 s.sendMessage("Total struktur: " + reg.counts());
             }
             case "near" -> {
@@ -134,7 +163,7 @@ public final class UndergroundGen extends JavaPlugin implements Listener, TabExe
             case "spawn" -> {
                 if (!(s instanceof Player p)) { s.sendMessage("Player only."); return true; }
                 StructureType t = a.length > 1 ? StructureType.byKey(a[1]) : null;
-                if (t == null) { s.sendMessage("Tipe: farm_basic, farm_big, farm_mega, stash, base"); return true; }
+                if (t == null) { s.sendMessage("Tipe: " + TYPES); return true; }
                 int v = new Random().nextInt(t.variants);
                 if (a.length > 2) {
                     try { v = Math.max(1, Math.min(t.variants, Integer.parseInt(a[2]))) - 1; }
