@@ -39,3 +39,8 @@ jobs:
         with:
           name: ScoreboardPindo
           path: scoreboard/target/ScoreboardPindo-1.0.jar
+      - run: mvn -B -f market/pom.xml package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LapindoMarket
+          path: market/target/LapindoMarket-1.0.0.jar

@@ -1,0 +1,44 @@
+# Format warna pakai MiniMessage: <gold>, <green>, <red>, dst.
+prefix: "<gold>[Market]</gold> "
+
+sell:
+  # Harga jual per 1 item untuk SEMUA item yang tidak ada di daftar "prices"
+  default-price: 0.5
+  # Item yang rusak (durability berkurang) dihargai lebih murah
+  scale-by-durability: true
+  # /sell all ikut menjual hotbar?
+  all-includes-hotbar: false
+  # /sell all melewati item yang di-enchant / dikasih nama (pakai /sell hand buat jual itu)
+  protect-enchanted-in-sellall: true
+  # Item yang TIDAK boleh dijual lewat /sell (isi nama Material), contoh: [BEDROCK]
+  blacklist: []
+  # Harga khusus per 1 item
+  prices:
+    COBBLESTONE: 0.1
+    DIRT: 0.05
+    OAK_LOG: 0.5
+    COAL: 1
+    IRON_INGOT: 3
+    GOLD_INGOT: 5
+    COPPER_INGOT: 1
+    REDSTONE: 0.5
+    LAPIS_LAZULI: 0.7
+    DIAMOND: 25
+    EMERALD: 15
+    NETHERITE_SCRAP: 60
+    NETHERITE_INGOT: 300
+    ENCHANTED_GOLDEN_APPLE: 500
+    TOTEM_OF_UNDYING: 200
+    ELYTRA: 1000
+    NETHER_STAR: 400
+    BEACON: 800
+
+auction:
+  duration-hours: 48
+  max-listings-per-player: 10   # maksimal 45
+  min-price: 1
+  max-price: 1000000000
+  # Dipotong dari uang penjual saat barang terjual
+  sales-tax-percent: 5
+  # Dibayar di muka saat pasang listing (0 = gratis)
+  listing-fee-percent: 0

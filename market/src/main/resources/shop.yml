@@ -1,0 +1,31 @@
+# Hanya item yang ada di sini yang dijual di /shop.
+# price = harga BELI per 1 item.
+# PENTING: harga beli harus LEBIH MAHAL dari harga jual (/sell), kalau tidak
+# pemain bisa beli lalu jual lagi buat nyetak duit. Plugin akan kasih warning di console.
+items:
+  BREAD:
+    price: 4
+  COOKED_BEEF:
+    price: 6
+  TORCH:
+    price: 1
+  OAK_LOG:
+    price: 2
+  COBBLESTONE:
+    price: 0.5
+  IRON_PICKAXE:
+    price: 40
+  IRON_SWORD:
+    price: 35
+  ARROW:
+    price: 1
+  WHITE_WOOL:
+    price: 3
+  GLASS:
+    price: 2
+  OAK_BOAT:
+    price: 8
+  ENDER_PEARL:
+    price: 60
+  EXPERIENCE_BOTTLE:
+    price: 20

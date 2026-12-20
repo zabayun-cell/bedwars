@@ -1,0 +1,36 @@
+name: LapindoMarket
+version: 1.0.0
+main: id.lapindo.market.LapindoMarket
+api-version: '26.3'
+description: Sell, Shop, dan Auction House untuk Lapindo SMP
+depend: [Vault]
+
+commands:
+  sell:
+    description: Jual item ke server
+    usage: /sell [hand|all]
+    permission: lapindomarket.sell
+  worth:
+    description: Cek harga jual item di tangan
+    usage: /worth
+    permission: lapindomarket.sell
+  shop:
+    description: Buka shop server
+    usage: /shop
+    permission: lapindomarket.shop
+  ah:
+    description: Auction House antar pemain
+    usage: /ah [sell <harga>|mine|claim]
+    aliases: [auction, ahouse]
+    permission: lapindomarket.ah
+
+permissions:
+  lapindomarket.sell:
+    default: true
+  lapindomarket.shop:
+    default: true
+  lapindomarket.ah:
+    default: true
+  lapindomarket.admin:
+    description: Reload config
+    default: op
