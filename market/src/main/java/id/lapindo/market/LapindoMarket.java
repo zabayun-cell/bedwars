@@ -7,7 +7,12 @@ import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import org.bukkit.configuration.file.YamlConfiguration;
+
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 
 public final class LapindoMarket extends JavaPlugin {
@@ -19,12 +24,14 @@ public final class LapindoMarket extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        saveDefaultConfig();
-        if (!new File(getDataFolder(), "shop.yml").exists()) {
-            saveResource("shop.yml", false);
-        }
+        getDataFolder().mkdirs();
+        ensureFile("config.yml", "config-version", 2);
+        reloadConfig();
+        ensureFile("shop.yml", "version", 2);
 
+        ensurePrices();
         sell = new SellManager(this);
+        sell.load();
         shop = new ShopManager(this);
         shop.load();
         auction = new AuctionManager(this);
@@ -37,6 +44,7 @@ public final class LapindoMarket extends JavaPlugin {
         SellCommand sellCmd = new SellCommand(this);
         register("sell", sellCmd);
         register("worth", sellCmd);
+        register("setprice", new SetPriceCommand(this));
         register("shop", new ShopCommand(this));
         register("ah", new AhCommand(this));
 
@@ -46,6 +54,50 @@ public final class LapindoMarket extends JavaPlugin {
     @Override
     public void onDisable() {
         if (auction != null) auction.save();
+    }
+
+    /**
+     * Pastikan file config ada dan versinya terbaru. Kalau masih versi lama,
+     * file lama dipindah ke <nama>.old lalu diganti file bawaan yang baru.
+     */
+    private void ensureFile(String name, String versionKey, int version) {
+        File f = new File(getDataFolder(), name);
+        if (f.exists()) {
+            int have = YamlConfiguration.loadConfiguration(f).getInt(versionKey, 1);
+            if (have >= version) return;
+            try {
+                Files.move(f.toPath(), new File(getDataFolder(), name + ".old").toPath(),
+                        StandardCopyOption.REPLACE_EXISTING);
+                getLogger().warning(name + " versi lama dipindah ke " + name + ".old, memakai versi baru.");
+            } catch (IOException e) {
+                getLogger().warning("Gagal memperbarui " + name + ": " + e.getMessage());
+                return;
+            }
+        }
+        saveResource(name, false);
+    }
+
+    /** Buat prices.yml (harga semua item) kalau belum ada atau versinya lama. */
+    private void ensurePrices() {
+        File f = new File(getDataFolder(), "prices.yml");
+        if (f.exists()) {
+            if (YamlConfiguration.loadConfiguration(f).getInt("version", 1) >= PriceGenerator.VERSION) return;
+            try {
+                Files.move(f.toPath(), new File(getDataFolder(), "prices.yml.old").toPath(),
+                        StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException e) {
+                getLogger().warning("Gagal memindah prices.yml lama: " + e.getMessage());
+                return;
+            }
+        }
+        try {
+            java.util.List<String> guessed = PriceGenerator.write(f);
+            Files.write(new File(getDataFolder(), "prices-estimated.txt").toPath(), guessed);
+            getLogger().info("prices.yml dibuat (harga semua item). " + guessed.size()
+                    + " item memakai harga perkiraan, daftarnya di prices-estimated.txt.");
+        } catch (IOException e) {
+            getLogger().severe("Gagal membuat prices.yml: " + e.getMessage());
+        }
     }
 
     private void register(String name, CommandExecutor executor) {
@@ -75,6 +127,7 @@ public final class LapindoMarket extends JavaPlugin {
 
     public void reloadAll() {
         reloadConfig();
+        sell.load();
         shop.load();
     }
 

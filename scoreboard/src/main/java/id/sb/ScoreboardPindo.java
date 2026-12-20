@@ -272,7 +272,10 @@ public class ScoreboardPindo extends JavaPlugin implements Listener {
                 return "-";
             }
             double v = (double) balance.invoke(economy, p);
-            return NumberFormat.getIntegerInstance(Locale.forLanguageTag("id-ID")).format((long) v);
+            NumberFormat nf = NumberFormat.getNumberInstance(Locale.forLanguageTag("id-ID"));
+            nf.setMaximumFractionDigits(2);
+            nf.setMinimumFractionDigits(0);
+            return nf.format(v);
         } catch (Throwable t) {
             return "-";
         }

@@ -14,6 +14,10 @@ commands:
     description: Cek harga jual item di tangan
     usage: /worth
     permission: lapindomarket.sell
+  setprice:
+    description: Atur harga jual item (admin)
+    usage: /setprice [ITEM] <harga>
+    permission: lapindomarket.admin
   shop:
     description: Buka shop server
     usage: /shop

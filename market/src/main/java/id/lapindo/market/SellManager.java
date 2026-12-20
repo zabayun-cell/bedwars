@@ -2,18 +2,53 @@ package id.lapindo.market;
 
 import org.bukkit.Material;
 import org.bukkit.block.Container;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.inventory.meta.BundleMeta;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.io.File;
+import java.util.EnumMap;
+import java.util.Map;
+
 public final class SellManager {
     private final LapindoMarket plugin;
+    private final Map<Material, Double> prices = new EnumMap<>(Material.class);
 
     SellManager(LapindoMarket plugin) {
         this.plugin = plugin;
+    }
+
+    /** Muat harga tiap item dari prices.yml. */
+    public void load() {
+        prices.clear();
+        File f = new File(plugin.getDataFolder(), "prices.yml");
+        ConfigurationSection s = YamlConfiguration.loadConfiguration(f).getConfigurationSection("prices");
+        if (s == null) return;
+        for (String key : s.getKeys(false)) {
+            Material m = Material.matchMaterial(key);
+            if (m != null) prices.put(m, s.getDouble(key));
+        }
+        plugin.getLogger().info("Sell: " + prices.size() + " harga item dimuat dari prices.yml.");
+    }
+
+    /** Ubah harga satu item dan simpan ke prices.yml. */
+    public boolean setPrice(Material m, double price) {
+        File f = new File(plugin.getDataFolder(), "prices.yml");
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+        y.set("prices." + m.name(), price);
+        try {
+            y.save(f);
+        } catch (java.io.IOException e) {
+            plugin.getLogger().warning("Gagal menyimpan prices.yml: " + e.getMessage());
+            return false;
+        }
+        prices.put(m, price);
+        return true;
     }
 
     /** Harga jual 1 item (0 = tidak bisa dijual). Semua item punya harga default. */
@@ -25,7 +60,7 @@ public final class SellManager {
         FileConfiguration c = plugin.getConfig();
         if (c.getStringList("sell.blacklist").contains(m.name())) return 0;
 
-        double price = c.getDouble("sell.prices." + m.name(), c.getDouble("sell.default-price", 0.5));
+        double price = prices.getOrDefault(m, c.getDouble("sell.default-price", 2.0));
         if (price <= 0) return 0;
 
         if (c.getBoolean("sell.scale-by-durability", true)) {
