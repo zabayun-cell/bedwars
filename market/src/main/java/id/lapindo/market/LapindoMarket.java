@@ -27,7 +27,7 @@ public final class LapindoMarket extends JavaPlugin {
         getDataFolder().mkdirs();
         ensureFile("config.yml", "config-version", 2);
         reloadConfig();
-        ensureFile("shop.yml", "version", 2);
+        ensureFile("shop.yml", "version", 3);
 
         ensurePrices();
         sell = new SellManager(this);
@@ -53,6 +53,13 @@ public final class LapindoMarket extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        // tutup menu jual supaya item pemain dikembalikan
+        for (org.bukkit.entity.Player pl : getServer().getOnlinePlayers()) {
+            if (pl.getOpenInventory().getTopInventory().getHolder(false) instanceof MenuHolder h
+                    && h.type == MenuHolder.Type.SELL) {
+                pl.closeInventory();
+            }
+        }
         if (auction != null) auction.save();
     }
 

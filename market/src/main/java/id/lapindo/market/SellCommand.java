@@ -49,11 +49,14 @@ public final class SellCommand implements TabExecutor {
             return true;
         }
 
-        String mode = args.length > 0 ? args[0].toLowerCase() : "hand";
-        switch (mode) {
+        if (args.length == 0) {
+            plugin.menus().openSell(p);
+            return true;
+        }
+        switch (args[0].toLowerCase()) {
             case "hand" -> sellHand(p, eco, sm);
             case "all" -> sellAll(p, eco, sm);
-            default -> plugin.msg(p, "<gray>Pakai: <white>/sell hand<gray> atau <white>/sell all");
+            default -> plugin.msg(p, "<gray>Pakai: <white>/sell<gray> (menu), <white>/sell hand<gray>, <white>/sell all");
         }
         return true;
     }

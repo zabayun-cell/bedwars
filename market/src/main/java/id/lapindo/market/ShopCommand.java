@@ -33,11 +33,11 @@ public final class ShopCommand implements TabExecutor {
             plugin.msg(p, "<red>Plugin ekonomi belum aktif.");
             return true;
         }
-        if (plugin.shop().entries().isEmpty()) {
+        if (plugin.shop().categories().isEmpty()) {
             plugin.msg(p, "<red>Shop masih kosong.");
             return true;
         }
-        plugin.menus().openShop(p, 0);
+        plugin.menus().openShopMenu(p);
         return true;
     }
 

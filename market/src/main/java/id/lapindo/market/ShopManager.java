@@ -16,43 +16,69 @@ import java.util.Map;
 public final class ShopManager {
     public record Entry(Material material, double price) {}
 
+    public record Category(String id, String name, Material icon, List<Entry> entries) {}
+
     private final LapindoMarket plugin;
-    private final List<Entry> entries = new ArrayList<>();
+    private final List<Category> categories = new ArrayList<>();
 
     ShopManager(LapindoMarket plugin) {
         this.plugin = plugin;
     }
 
-    public List<Entry> entries() {
-        return entries;
+    public List<Category> categories() {
+        return categories;
     }
 
     public void load() {
-        entries.clear();
+        categories.clear();
         File f = new File(plugin.getDataFolder(), "shop.yml");
         YamlConfiguration cfg = YamlConfiguration.loadConfiguration(f);
-        ConfigurationSection items = cfg.getConfigurationSection("items");
-        if (items == null) return;
+        ConfigurationSection cats = cfg.getConfigurationSection("categories");
+        if (cats == null) return;
 
-        for (String key : items.getKeys(false)) {
-            Material m = Material.matchMaterial(key);
-            if (m == null || m.isAir() || !m.isItem()) {
-                plugin.getLogger().warning("shop.yml: item tidak dikenal '" + key + "', dilewati.");
-                continue;
+        double markup = plugin.getConfig().getDouble("shop.min-markup", 2.0);
+        int total = 0;
+        List<String> raised = new ArrayList<>();
+
+        for (String id : cats.getKeys(false)) {
+            ConfigurationSection c = cats.getConfigurationSection(id);
+            if (c == null) continue;
+            Material icon = Material.matchMaterial(c.getString("icon", "CHEST"));
+            if (icon == null || icon.isAir() || !icon.isItem()) icon = Material.CHEST;
+            ConfigurationSection items = c.getConfigurationSection("items");
+            if (items == null) continue;
+
+            List<Entry> list = new ArrayList<>();
+            for (String key : items.getKeys(false)) {
+                Material m = Material.matchMaterial(key);
+                if (m == null || m.isAir() || !m.isItem()) {
+                    plugin.getLogger().warning("shop.yml: item tidak dikenal '" + key + "' di kategori " + id + ", dilewati.");
+                    continue;
+                }
+                double price = items.getDouble(key, -1);
+                if (price <= 0) {
+                    plugin.getLogger().warning("shop.yml: harga " + key + " tidak valid, dilewati.");
+                    continue;
+                }
+                // Harga beli harus lebih mahal dari harga jual, kalau tidak pemain bisa nyetak duit.
+                double min = Util.round2(plugin.sell().unitPrice(new ItemStack(m)) * markup);
+                if (price < min) {
+                    raised.add(key);
+                    price = min;
+                }
+                list.add(new Entry(m, price));
             }
-            double price = items.getDouble(key + ".price", -1);
-            if (price <= 0) {
-                plugin.getLogger().warning("shop.yml: harga " + key + " tidak valid, dilewati.");
-                continue;
+            if (!list.isEmpty()) {
+                categories.add(new Category(id, c.getString("name", id), icon, list));
+                total += list.size();
             }
-            double sellPrice = plugin.sell().unitPrice(new ItemStack(m));
-            if (sellPrice >= price) {
-                plugin.getLogger().warning("shop.yml: " + key + " harga beli (" + price
-                        + ") <= harga jual (" + sellPrice + "). Pemain bisa nyetak duit! Naikkan harga beli.");
-            }
-            entries.add(new Entry(m, price));
         }
-        plugin.getLogger().info("Shop: " + entries.size() + " item dimuat.");
+        plugin.getLogger().info("Shop: " + total + " item di " + categories.size() + " kategori dimuat.");
+        if (!raised.isEmpty()) {
+            plugin.getLogger().warning("Shop: harga " + raised.size() + " item dinaikkan otomatis karena kurang dari "
+                    + markup + "x harga jual: " + String.join(", ", raised.subList(0, Math.min(raised.size(), 15)))
+                    + (raised.size() > 15 ? ", ..." : ""));
+        }
     }
 
     public void buy(Player p, Entry e, int qty) {

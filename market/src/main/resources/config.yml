@@ -16,6 +16,10 @@ sell:
   blacklist: []
   # Harga tiap item ada di prices.yml (edit di sana, lalu /shop reload)
 
+shop:
+  # Harga beli minimal = harga jual x angka ini (anti mesin duit). Harga yang lebih murah dinaikkan otomatis.
+  min-markup: 2.0
+
 auction:
   duration-hours: 48
   max-listings-per-player: 10   # maksimal 45

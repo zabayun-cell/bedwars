@@ -4,9 +4,12 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.Inventory;
 
 import java.util.UUID;
 
@@ -19,21 +22,59 @@ public final class MenuListener implements Listener {
 
     @EventHandler
     public void onDrag(InventoryDragEvent e) {
-        if (e.getView().getTopInventory().getHolder(false) instanceof MenuHolder) {
-            e.setCancelled(true);
+        Inventory top = e.getView().getTopInventory();
+        if (!(top.getHolder(false) instanceof MenuHolder h)) return;
+
+        if (h.type == MenuHolder.Type.SELL) {
+            // boleh drag item ke slot atas 0..44, tapi tidak ke baris tombol (45..53)
+            for (int raw : e.getRawSlots()) {
+                if (raw >= Menus.PAGE_SIZE && raw < top.getSize()) {
+                    e.setCancelled(true);
+                    return;
+                }
+            }
+            later(() -> plugin.menus().refreshSell(top));
+            return;
+        }
+        e.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onClose(InventoryCloseEvent e) {
+        Inventory top = e.getView().getTopInventory();
+        if (top.getHolder(false) instanceof MenuHolder h && h.type == MenuHolder.Type.SELL
+                && e.getPlayer() instanceof Player p) {
+            plugin.menus().returnSellItems(p, top);
         }
     }
 
     @EventHandler
     public void onClick(InventoryClickEvent e) {
-        if (!(e.getView().getTopInventory().getHolder(false) instanceof MenuHolder h)) return;
-        e.setCancelled(true); // semua klik di menu dibatalkan, termasuk shift-click dari inventory bawah
-        if (!(e.getWhoClicked() instanceof Player p)) return;
-        if (e.getClickedInventory() == null || e.getClickedInventory() != e.getView().getTopInventory()) return;
+        Inventory top = e.getView().getTopInventory();
+        if (!(top.getHolder(false) instanceof MenuHolder h)) return;
+        if (!(e.getWhoClicked() instanceof Player p)) {
+            e.setCancelled(true);
+            return;
+        }
+
+        if (h.type == MenuHolder.Type.SELL) {
+            sellClick(e, p, top);
+            return;
+        }
+
+        e.setCancelled(true); // semua klik di menu lain dibatalkan, termasuk shift-click dari inventory bawah
+        if (e.getClickedInventory() == null || e.getClickedInventory() != top) return;
 
         int slot = e.getSlot();
 
-        // navigasi
+        if (h.type == MenuHolder.Type.SHOP_MENU) {
+            if (slot >= 0 && slot < h.refs.length && h.refs[slot] instanceof ShopManager.Category c) {
+                later(() -> plugin.menus().openShop(p, c, 0));
+            }
+            return;
+        }
+
+        // navigasi halaman
         if (slot == Menus.SLOT_PREV && h.type != MenuHolder.Type.MINE) {
             reopen(p, h, h.page - 1);
             return;
@@ -42,19 +83,21 @@ public final class MenuListener implements Listener {
             reopen(p, h, h.page + 1);
             return;
         }
-        if (h.type != MenuHolder.Type.SHOP) {
-            if (slot == Menus.SLOT_MINE) {
-                later(() -> {
-                    if (h.type == MenuHolder.Type.AH) plugin.menus().openMine(p);
-                    else plugin.menus().openAuction(p, 0);
-                });
-                return;
-            }
-            if (slot == Menus.SLOT_CLAIM) {
-                claim(p);
-                later(() -> reopen(p, h, h.page));
-                return;
-            }
+        if (slot == Menus.SLOT_MINE) {
+            later(() -> {
+                switch (h.type) {
+                    case SHOP -> plugin.menus().openShopMenu(p);
+                    case AH -> plugin.menus().openMine(p);
+                    case MINE -> plugin.menus().openAuction(p, 0);
+                    default -> { }
+                }
+            });
+            return;
+        }
+        if (slot == Menus.SLOT_CLAIM && h.type != MenuHolder.Type.SHOP) {
+            claim(p);
+            later(() -> reopen(p, h, h.page));
+            return;
         }
 
         if (slot < 0 || slot >= Menus.PAGE_SIZE) return;
@@ -94,7 +137,27 @@ public final class MenuListener implements Listener {
                 if (err != null) plugin.msg(p, "<red>" + err);
                 later(() -> reopen(p, h, h.page));
             }
+            default -> { }
         }
+    }
+
+    /** Menu jual: slot atas 0..44 bebas dipakai, baris bawah (45..53) berisi tombol. */
+    private void sellClick(InventoryClickEvent e, Player p, Inventory top) {
+        if (e.getAction() == InventoryAction.COLLECT_TO_CURSOR) {
+            e.setCancelled(true);
+            return;
+        }
+        boolean inTop = e.getClickedInventory() == top;
+        if (inTop && e.getSlot() >= Menus.PAGE_SIZE) {
+            e.setCancelled(true);
+            if (e.getSlot() == Menus.SLOT_SELL) {
+                later(() -> plugin.menus().sellContents(p, top));
+            } else if (e.getSlot() == Menus.SLOT_PREV) {
+                later(p::closeInventory);
+            }
+            return;
+        }
+        later(() -> plugin.menus().refreshSell(top));
     }
 
     private void claim(Player p) {
@@ -111,9 +174,11 @@ public final class MenuListener implements Listener {
 
     private void reopen(Player p, MenuHolder h, int page) {
         switch (h.type) {
-            case SHOP -> plugin.menus().openShop(p, page);
+            case SHOP_MENU -> plugin.menus().openShopMenu(p);
+            case SHOP -> plugin.menus().openShop(p, (ShopManager.Category) h.data, page);
             case AH -> plugin.menus().openAuction(p, page);
             case MINE -> plugin.menus().openMine(p);
+            case SELL -> plugin.menus().openSell(p);
         }
     }
 
