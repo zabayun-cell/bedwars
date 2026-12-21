@@ -4,6 +4,7 @@ import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.MultipleFacing;
 import org.bukkit.block.data.type.Bed;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -78,7 +79,7 @@ public class BedWars extends JavaPlugin implements Listener {
         }
     }
 
-    private static final int ARENA_VERSION = 4;
+    private static final int ARENA_VERSION = 5;
     private final Map<UUID, Inventory> stashes = new HashMap<>();
     static class GamesHolder implements InventoryHolder {
         Inventory inventory;
@@ -486,7 +487,7 @@ public class BedWars extends JavaPlugin implements Listener {
 
     // ---------- Arena otomatis ----------
 
-    private static final int RADIUS = 62, LOW = -10, HIGH = 26;
+    private static final int RADIUS = 62, LOW = -26, HIGH = 26;
 
     private void buildArena(Player p) {
         World w = p.getWorld();
@@ -503,6 +504,7 @@ public class BedWars extends JavaPlugin implements Listener {
         Location old = getConfig().getLocation("arena");
         int version = getConfig().getInt("arena-version");
         int[] oldBox = version == ARENA_VERSION ? new int[]{RADIUS, LOW, HIGH, RADIUS}
+                : version == 4 ? new int[]{62, -10, 26, 62}
                 : version == 3 ? new int[]{48, -10, 26, 48} : new int[]{40, -7, 22, 9};
         if (old != null && (old.getWorld() != w
                 || Math.abs(p.getLocation().getX() - old.getX()) > 80
@@ -581,27 +583,103 @@ public class BedWars extends JavaPlugin implements Listener {
         }
     }
 
-    // pulau tengah: cincin dengan lubang
-    private void center(World w, int x, int y, int z) {
-        Random random = new Random(x * 31L + z);
-        for (int depth = 0; depth <= 8; depth++) {
-            double outer = 14.3 - depth * 1.3;
-            for (int dx = -14; dx <= 14; dx++) {
-                for (int dz = -14; dz <= 14; dz++) {
-                    double d = Math.sqrt(dx * dx + dz * dz);
-                    if (d < 4.5 || d > outer) continue;
-                    Material m;
-                    if (d < 5.8) m = Math.floorMod(dx * 3 + dz, 4) == 0 ? Material.YELLOW_TERRACOTTA : Material.QUARTZ_PILLAR;
-                    else if (depth == 0) m = Math.abs(dx) <= 1 || Math.abs(dz) <= 1 ? Material.CUT_RED_SANDSTONE : Material.SMOOTH_SANDSTONE;
-                    else m = CLIFF[random.nextInt(CLIFF.length)];
-                    set(w, x + dx, y - depth, z + dz, m);
+    // ---------- Pulau melayang: atas rumput, bawah kerucut batu, sulur menjuntai, pohon cemara ----------
+
+    private static final double TAU = Math.PI * 2;
+    private static final BlockFace[] SIDES = {BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST};
+    private static final Material[] FLOWERS = {Material.DANDELION, Material.POPPY, Material.CORNFLOWER,
+            Material.AZURE_BLUET, Material.PINK_TULIP, Material.OXEYE_DAISY};
+
+    private void floatIsland(World w, int cx, int y, int cz, double radius, int depthMax, double hole, long seed, Material rim) {
+        Random rnd = new Random(seed);
+        double p1 = rnd.nextDouble() * TAU, p2 = rnd.nextDouble() * TAU;
+        int span = (int) Math.ceil(radius * 1.2);
+        for (int dx = -span; dx <= span; dx++) {
+            for (int dz = -span; dz <= span; dz++) {
+                double d = Math.sqrt(dx * dx + dz * dz);
+                if (d < hole) continue;
+                double theta = Math.atan2(dz, dx);
+                double reff = radius * (1 + 0.07 * Math.sin(3 * theta + p1) + 0.05 * Math.sin(5 * theta + p2));
+                if (d > reff) continue;
+                double n = d / reff;
+                double h;
+                if (hole > 0) {
+                    double t = Math.min(1, Math.max(0, (d - hole) / Math.max(1, reff - hole)));
+                    h = 3 + (depthMax - 3) * Math.pow(Math.sin(Math.PI * t), 1.1);
+                } else {
+                    h = 3 + (depthMax - 3) * Math.pow(1 - n, 1.35);
                 }
+                Random cr = new Random(seed * 31 + dx * 7919L + dz * 104729L);
+                if (n > 0.2 && n < 0.8 && cr.nextInt(16) == 0) h += 2 + cr.nextInt(4);
+                int height = (int) h;
+                boolean edge = d > reff - 1.1;
+                for (int k = 0; k <= height; k++) {
+                    Material m;
+                    if (k == 0) m = edge && rim != null ? rim : Material.GRASS_BLOCK;
+                    else if (k <= 2) m = edge && cr.nextInt(3) == 0 ? Material.TERRACOTTA
+                            : cr.nextInt(5) == 0 ? Material.COARSE_DIRT : Material.DIRT;
+                    else if (k <= 3 && edge) m = Material.TERRACOTTA;
+                    else {
+                        double frac = (double) k / Math.max(1, height);
+                        int r = cr.nextInt(100);
+                        if (frac < 0.55) m = r < 50 ? Material.STONE : r < 75 ? Material.ANDESITE
+                                : r < 90 ? Material.COBBLESTONE : Material.MOSSY_COBBLESTONE;
+                        else m = r < 45 ? Material.DEEPSLATE : r < 75 ? Material.COBBLED_DEEPSLATE
+                                : r < 90 ? Material.TUFF : Material.BLACKSTONE;
+                    }
+                    set(w, cx + dx, y - k, cz + dz, m);
+                }
+                if (edge) vines(w, cx + dx, y, cz + dz, cr);
             }
         }
-        for (int i = 0; i < 8; i++) {
-            double angle = Math.PI / 8 + i * Math.PI / 4;
-            rock(w, x + (int) Math.round(Math.cos(angle) * 12), y, z + (int) Math.round(Math.sin(angle) * 12), 6);
+    }
+
+    // sulur menjuntai dari pinggir pulau
+    private void vines(World w, int x, int y, int z, Random cr) {
+        for (BlockFace f : SIDES) {
+            if (cr.nextInt(5) != 0) continue;
+            int nx = x + f.getModX(), nz = z + f.getModZ();
+            if (!w.getBlockAt(nx, y - 1, nz).isEmpty()) continue;
+            int len = 3 + cr.nextInt(8);
+            MultipleFacing v = (MultipleFacing) Material.VINE.createBlockData();
+            v.setFace(f.getOppositeFace(), true);
+            for (int i = 1; i <= len; i++) {
+                Block b = w.getBlockAt(nx, y - i, nz);
+                if (!b.isEmpty()) break;
+                b.setBlockData(v, false);
+            }
         }
+    }
+
+    private void tree(World w, int x, int y, int z) {
+        if (w.getBlockAt(x, y, z).getType() != Material.GRASS_BLOCK) return;
+        w.generateTree(new Location(w, x, y + 1, z), new Random(x * 31L + z), TreeType.REDWOOD);
+    }
+
+    // rumput, pakis, dan bunga di atas pulau
+    private void decorate(World w, int cx, int y, int cz, int span, long seed, java.util.function.BiPredicate<Integer, Integer> skip) {
+        for (int dx = -span; dx <= span; dx++) {
+            for (int dz = -span; dz <= span; dz++) {
+                if (skip.test(dx, dz)) continue;
+                Block top = w.getBlockAt(cx + dx, y, cz + dz);
+                if (top.getType() != Material.GRASS_BLOCK || !w.getBlockAt(cx + dx, y + 1, cz + dz).isEmpty()) continue;
+                Random cr = new Random(seed + dx * 6151L + dz * 3571L);
+                int r = cr.nextInt(100);
+                Material m = r < 12 ? Material.SHORT_GRASS : r < 16 ? Material.FERN
+                        : r < 19 ? FLOWERS[cr.nextInt(FLOWERS.length)] : null;
+                if (m != null) set(w, cx + dx, y + 1, cz + dz, m);
+            }
+        }
+    }
+
+    // pulau tengah: cincin dengan lubang di tengah
+    private void center(World w, int x, int y, int z) {
+        floatIsland(w, x, y, z, 14.3, 20, 4.5, x * 31L + z, null);
+        for (int i = 0; i < 4; i++) {
+            double angle = Math.PI / 4 + i * Math.PI / 2;
+            tree(w, x + (int) Math.round(Math.cos(angle) * 11), y, z + (int) Math.round(Math.sin(angle) * 11));
+        }
+        decorate(w, x, y, z, 18, x * 17L + z, (dx, dz) -> false);
         smallIslands(w, x, y, z);
     }
 
@@ -610,30 +688,17 @@ public class BedWars extends JavaPlugin implements Listener {
         // 4 pulau diamond di antara tim
         for (int dx = -30; dx <= 30; dx += 60) {
             for (int dz = -30; dz <= 30; dz += 60) {
-                islet(w, x + dx, y, z + dz, 5);
+                floatIsland(w, x + dx, y, z + dz, 5.5, 9, 0, (x + dx) * 31L + z + dz, null);
                 set(w, x + dx, y, z + dz, Material.DIAMOND_BLOCK);
                 getConfig().set("generators.diamond.d" + n++, new Location(w, x + dx + 0.5, y + 1, z + dz + 0.5));
-                rock(w, x + dx + (dx > 0 ? 2 : -2), y, z + dz + (dz > 0 ? 2 : -2), 4);
+                tree(w, x + dx + (dx > 0 ? 3 : -3), y, z + dz + (dz > 0 ? 3 : -3));
+                decorate(w, x + dx, y, z + dz, 7, (x + dx) * 13L + z + dz, (ex, ez) -> Math.abs(ex) <= 1 && Math.abs(ez) <= 1);
             }
         }
         // pulau mungil buat batu loncatan
         for (int[] pos : new int[][]{{24, 52}, {-24, 52}, {24, -52}, {-24, -52}, {52, 24}, {52, -24}, {-52, 24}, {-52, -24}}) {
-            islet(w, x + pos[0], y, z + pos[1], 3);
-            set(w, x + pos[0], y + 1, z + pos[1], Material.DEAD_BUSH);
-        }
-    }
-
-    private void islet(World w, int x, int y, int z, int radius) {
-        Random random = new Random(x * 31L + z);
-        for (int depth = 0; depth < radius; depth++) {
-            double r = radius - depth + 0.3;
-            for (int dx = -radius; dx <= radius; dx++) {
-                for (int dz = -radius; dz <= radius; dz++) {
-                    if (Math.sqrt(dx * dx + dz * dz) > r) continue;
-                    set(w, x + dx, y - depth, z + dz,
-                            depth == 0 ? Material.SMOOTH_SANDSTONE : CLIFF[random.nextInt(CLIFF.length)]);
-                }
-            }
+            floatIsland(w, x + pos[0], y, z + pos[1], 3.4, 5, 0, (x + pos[0]) * 31L + z + pos[1], null);
+            set(w, x + pos[0], y + 1, z + pos[1], FLOWERS[Math.floorMod(pos[0] + pos[1], FLOWERS.length)]);
         }
     }
 
@@ -644,21 +709,12 @@ public class BedWars extends JavaPlugin implements Listener {
         int cx = x + side.getModX() * 46, cz = z + side.getModZ() * 46;
         java.util.function.BiFunction<Integer, Integer, int[]> at =
                 (u, v) -> new int[]{cx + u * fx - v * fz, cz + u * fz + v * fx};
-        Random random = new Random(cx * 31L + cz);
-        for (int depth = 0; depth <= 8; depth++) {
-            double r = 13.3 - depth * 1.45;
-            for (int u = -13; u <= 13; u++) {
-                for (int v = -13; v <= 13; v++) {
-                    double d = Math.sqrt(u * u + v * v);
-                    if (d > r) continue;
-                    Material m;
-                    if (depth > 0) m = CLIFF[random.nextInt(CLIFF.length)];
-                    else if (d > 12) m = Material.valueOf(team.name() + "_TERRACOTTA");
-                    else if (Math.abs(v) <= 1) m = Material.CUT_RED_SANDSTONE;
-                    else m = Material.SMOOTH_SANDSTONE;
-                    int[] c = at.apply(u, v);
-                    set(w, c[0], y - depth, c[1], m);
-                }
+        floatIsland(w, cx, y, cz, 13.3, 22, 0, cx * 31L + cz, Material.valueOf(team.name() + "_TERRACOTTA"));
+        // jalan setapak dari rumah ke arah tengah
+        for (int u = 0; u <= 13; u++) {
+            for (int v = -1; v <= 1; v++) {
+                int[] c = at.apply(u, v);
+                if (w.getBlockAt(c[0], y, c[1]).getType() == Material.GRASS_BLOCK) set(w, c[0], y, c[1], Material.DIRT_PATH);
             }
         }
 
@@ -690,9 +746,9 @@ public class BedWars extends JavaPlugin implements Listener {
                     boolean window = sideWall && !corner && (dy == 2 || dy == 3) && u >= -8 && u <= -6;
                     boolean door = front && Math.abs(v) <= 2 && dy <= 3;
                     if (!(sideWall || back || front) || window || door) continue;
-                    set(w, c[0], y + dy, c[1], corner ? Material.QUARTZ_PILLAR : Material.SMOOTH_SANDSTONE);
+                    set(w, c[0], y + dy, c[1], corner ? Material.STRIPPED_SPRUCE_LOG : Material.STONE_BRICKS);
                 }
-                set(w, c[0], y + 5, c[1], sideWall || back || front ? team.wool() : Material.CUT_SANDSTONE);
+                set(w, c[0], y + 5, c[1], sideWall || back || front ? team.wool() : Material.SPRUCE_PLANKS);
                 if (u >= -10 && u <= -4 && Math.abs(v) <= 3) set(w, c[0], y + 6, c[1], team.wool());
             }
         }
@@ -716,9 +772,9 @@ public class BedWars extends JavaPlugin implements Listener {
         w.getBlockAt(chest[0], y + 1, chest[1]).setBlockData(ender, false);
 
         // tebing hias dan bendera
-        for (int[] pos : new int[][]{{7, 9}, {7, -9}, {0, 11}, {0, -11}}) {
+        for (int[] pos : new int[][]{{3, 9}, {3, -9}, {-6, 9}, {-6, -9}}) {
             int[] c = at.apply(pos[0], pos[1]);
-            rock(w, c[0], y, c[1], 5);
+            tree(w, c[0], y, c[1]);
         }
         int[] flag = at.apply(-12, 0);
         for (int dy = 1; dy <= 10; dy++) set(w, flag[0], y + dy, flag[1], Material.OAK_FENCE);
@@ -727,6 +783,10 @@ public class BedWars extends JavaPlugin implements Listener {
             set(w, c[0], y + 9, c[1], team.wool());
             set(w, c[0], y + 10, c[1], team.wool());
         }
+        decorate(w, cx, y, cz, 15, cx * 17L + cz, (dx, dz) -> {
+            int u = dx * fx + dz * fz, v = dz * fx - dx * fz;
+            return (u >= -12 && u <= -2 && Math.abs(v) <= 6) || Math.abs(v) <= 1 || (u >= 4 && u <= 8 && Math.abs(v) <= 2);
+        });
     }
 
     // ---------- Matchmaking ----------
