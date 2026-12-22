@@ -588,7 +588,7 @@ class Lomba implements Listener {
                 rate(p, slot - 10);
             });
         } else if (slot == 22) {
-            Bukkit.getScheduler().runTask(plugin, p::closeInventory);
+            Bukkit.getScheduler().runTask(plugin, () -> p.closeInventory());
         }
     }
 
