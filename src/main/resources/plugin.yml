@@ -41,6 +41,9 @@ commands:
   sambutan:
     description: Tes sambutan dan tips
     usage: /sambutan tes|tips|reload
+  lomba:
+    description: Lomba Build
+    usage: /lomba
   minigames:
     description: Menu mini games
     usage: /minigames

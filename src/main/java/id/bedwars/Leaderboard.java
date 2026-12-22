@@ -30,6 +30,7 @@ class Leaderboard {
         GAMES.put("huruf", "Stand On The Letter");
         GAMES.put("boss", "Raja Lumpur");
         GAMES.put("fiery", "Fiery Footwork");
+        GAMES.put("build", "Lomba Build");
         GAMES.put("total", "Semua Game");
     }
 
@@ -85,6 +86,7 @@ class Leaderboard {
             case "fiery" -> side = 8;
             case "pof" -> { side = -5; height = 0.8; }
             case "boss" -> { side = 5; height = 0.8; }
+            case "build" -> { side = 10; height = 0.8; }
             default -> height = 0.8;
         }
         Location l = spot.clone().add(forward.multiply(6)).add(right.multiply(side)).add(0, height, 0);
