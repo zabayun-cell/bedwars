@@ -37,6 +37,7 @@ public final class ShopManager {
         if (cats == null) return;
 
         double markup = plugin.getConfig().getDouble("shop.min-markup", 2.0);
+        double mult = plugin.getConfig().getDouble("shop.price-multiplier", 1.0);
         int total = 0;
         List<String> raised = new ArrayList<>();
 
@@ -60,6 +61,7 @@ public final class ShopManager {
                     plugin.getLogger().warning("shop.yml: harga " + key + " tidak valid, dilewati.");
                     continue;
                 }
+                price = Util.round2(price * mult);
                 // Harga beli harus lebih mahal dari harga jual, kalau tidak pemain bisa nyetak duit.
                 double min = Util.round2(plugin.sell().unitPrice(new ItemStack(m)) * markup);
                 if (price < min) {

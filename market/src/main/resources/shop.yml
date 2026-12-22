@@ -2,7 +2,7 @@
 # Format: NAMA_ITEM: harga beli per 1 item.
 # Harga beli yang lebih murah dari (harga jual x shop.min-markup di config.yml) dinaikkan otomatis,
 # supaya pemain tidak bisa beli lalu jual lagi buat nyetak duit.
-version: 3
+version: 4
 
 categories:
   blok:
@@ -626,34 +626,6 @@ categories:
     name: "Alat, Armor & Senjata"
     icon: IRON_PICKAXE
     items:
-      WOODEN_PICKAXE: 11
-      WOODEN_AXE: 11
-      WOODEN_SHOVEL: 6
-      WOODEN_HOE: 8
-      WOODEN_SWORD: 8
-      STONE_PICKAXE: 8
-      STONE_AXE: 8
-      STONE_SHOVEL: 5
-      STONE_HOE: 6
-      STONE_SWORD: 6
-      IRON_PICKAXE: 138
-      IRON_AXE: 138
-      IRON_SHOVEL: 48
-      IRON_HOE: 93
-      IRON_SWORD: 93
-      IRON_HELMET: 225
-      IRON_CHESTPLATE: 360
-      IRON_LEGGINGS: 315
-      IRON_BOOTS: 180
-      GOLDEN_PICKAXE: 228
-      GOLDEN_AXE: 228
-      GOLDEN_SHOVEL: 78
-      GOLDEN_HOE: 153
-      GOLDEN_SWORD: 153
-      GOLDEN_HELMET: 375
-      GOLDEN_CHESTPLATE: 600
-      GOLDEN_LEGGINGS: 525
-      GOLDEN_BOOTS: 300
       DIAMOND_PICKAXE: 1353
       DIAMOND_AXE: 1353
       DIAMOND_SHOVEL: 453
@@ -663,14 +635,6 @@ categories:
       DIAMOND_CHESTPLATE: 3600
       DIAMOND_LEGGINGS: 3150
       DIAMOND_BOOTS: 1800
-      LEATHER_HELMET: 45
-      LEATHER_CHESTPLATE: 72
-      LEATHER_LEGGINGS: 63
-      LEATHER_BOOTS: 36
-      CHAINMAIL_HELMET: 180
-      CHAINMAIL_CHESTPLATE: 288
-      CHAINMAIL_LEGGINGS: 252
-      CHAINMAIL_BOOTS: 144
       BOW: 25
       CROSSBOW: 90
       ARROW: 6
@@ -684,7 +648,6 @@ categories:
       CLOCK: 200
       SPYGLASS: 70
       BRUSH: 20
-      TURTLE_HELMET: 70
       CARROT_ON_A_STICK: 20
       FIREWORK_ROCKET: 12
       TNT: 110
@@ -726,8 +689,6 @@ categories:
       SLIME_BLOCK: 180
       HONEY_BLOCK: 100
       LIGHTNING_ROD: 140
-      SCULK_SENSOR: 160
-      CRAFTER: 190
       IRON_DOOR: 100
       IRON_TRAPDOOR: 190
       TRAPPED_CHEST: 32
@@ -761,9 +722,6 @@ categories:
       QUARTZ: 10
       AMETHYST_SHARD: 18
       GLOWSTONE_DUST: 10
-      NETHERITE_SCRAP: 1000
-      ANCIENT_DEBRIS: 1000
-      NETHERITE_INGOT: 4800
       COAL_ORE: 18
       DEEPSLATE_COAL_ORE: 20
       COPPER_ORE: 12
@@ -808,19 +766,10 @@ categories:
       NAUTILUS_SHELL: 240
       RABBIT_HIDE: 4
       RABBIT_FOOT: 150
-      SHULKER_SHELL: 600
       WIND_CHARGE: 45
       BREEZE_ROD: 120
-      ECHO_SHARD: 450
-      HEART_OF_THE_SEA: 1800
-      TURTLE_EGG: 300
-      SNIFFER_EGG: 900
       FROGSPAWN: 60
       ARMADILLO_SCUTE: 45
-      NETHER_STAR: 6000
-      DRAGON_BREATH: 300
-      WITHER_ROSE: 240
-      GOAT_HORN: 600
   dekor:
     name: "Dekorasi & Fungsi"
     icon: LANTERN
@@ -857,23 +806,3 @@ categories:
       MAP: 30
       WRITABLE_BOOK: 24
       BUNDLE: 45
-      BELL: 450
-  langka:
-    name: "Barang Langka"
-    icon: NETHER_STAR
-    items:
-      EXPERIENCE_BOTTLE: 120
-      NAME_TAG: 300
-      SADDLE: 300
-      ENDER_CHEST: 600
-      SHULKER_BOX: 1300
-      ANVIL: 450
-      ENCHANTING_TABLE: 1950
-      BEACON: 12000
-      CONDUIT: 9000
-      END_CRYSTAL: 750
-      RESPAWN_ANCHOR: 1200
-      TOTEM_OF_UNDYING: 3000
-      TRIDENT: 4500
-      ELYTRA: 15000
-      CRYING_OBSIDIAN: 75

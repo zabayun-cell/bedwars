@@ -220,6 +220,29 @@ final class Loot {
         return l.get(0);
     }
 
+    /** Isi container dengan SATU jenis item saja (stack penuh berjejer / gear sejenis). Mengembalikan jenis item. */
+    static Material fillWith(Inventory inv, Material m, Random r) {
+        int size = inv.getSize();
+        int max = m.getMaxStackSize();
+        int slots = max > 1
+            ? Math.max(3, (int) (size * (0.5 + 0.5 * r.nextDouble())))
+            : Math.max(4, 6 + r.nextInt(Math.max(1, size - 5)));
+        slots = Math.min(slots, size);
+        for (int i = 0; i < slots; i++) {
+            int amt = max > 1 ? (i == slots - 1 ? 1 + r.nextInt(max) : max) : 1;
+            inv.setItem(i, makeItem(m, amt, r, false));
+        }
+        return m;
+    }
+
+    /** Pilih satu item dari tabel, lalu isi seluruh container dengan item itu. */
+    static Material fillUniform(Inventory inv, String table, Random r) {
+        Map<String, Integer> t = TABLES.get(table);
+        if (t == null) return null;
+        E ent = pickEntry(POOLS.get(pickPool(t, r)), r);
+        return fillWith(inv, ent.m(), r);
+    }
+
     static void fill(Inventory inv, String table, int minRolls, int maxRolls, Random r) {
         Map<String, Integer> t = TABLES.get(table);
         if (t == null) return;

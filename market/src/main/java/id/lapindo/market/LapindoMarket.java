@@ -27,7 +27,7 @@ public final class LapindoMarket extends JavaPlugin {
         getDataFolder().mkdirs();
         ensureFile("config.yml", "config-version", 2);
         reloadConfig();
-        ensureFile("shop.yml", "version", 3);
+        ensureFile("shop.yml", "version", 4);
 
         ensurePrices();
         sell = new SellManager(this);

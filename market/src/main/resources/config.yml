@@ -17,6 +17,8 @@ sell:
   # Harga tiap item ada di prices.yml (edit di sana, lalu /shop reload)
 
 shop:
+  # Semua harga di shop.yml dikali angka ini (1.0 = harga apa adanya). Naikkan kalau shop terasa murah.
+  price-multiplier: 1.0
   # Harga beli minimal = harga jual x angka ini (anti mesin duit). Harga yang lebih murah dinaikkan otomatis.
   min-markup: 2.0
 

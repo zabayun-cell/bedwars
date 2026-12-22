@@ -25,3 +25,6 @@ structures:
   library:    { chance: 0.15,  min-distance: 200 }
   mega_cane:  { chance: 0.04,  min-distance: 500 }   # kebun tebu raksasa
   mega_crop:  { chance: 0.04,  min-distance: 500 }   # kebun tanaman raksasa
+  armory_base:  { chance: 0.25, min-distance: 160 }
+  library_base: { chance: 0.25, min-distance: 160 }
+  big_base:     { chance: 0.06, min-distance: 400 }  # base besar: stasis chamber, farm, regear, shulker, elytra

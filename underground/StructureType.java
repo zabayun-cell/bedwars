@@ -11,7 +11,10 @@ enum StructureType {
     ARMORY("armory", 31, 7, 13, 3),      // armor stand + gear bekas pakai
     LIBRARY("library", 21, 6, 15, 2),    // buku enchant
     MEGA_CANE("mega_cane", 44, 7, 44, 2),
-    MEGA_CROP("mega_crop", 48, 6, 48, 2);
+    MEGA_CROP("mega_crop", 48, 6, 48, 2),
+    ARMORY_BASE("armory_base", 21, 6, 15, 2),   // base armory kecil + mesin regear
+    LIBRARY_BASE("library_base", 19, 6, 13, 2), // base library kecil + mesin regear
+    BIG_BASE("big_base", 45, 8, 33, 2);         // megabase: stasis, farm, regear, shulker, elytra
 
     final String key;
     final int sx, sy, sz, variants;

@@ -33,7 +33,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: UndergroundGen
-          path: underground/target/UndergroundGen-1.0.0.jar
+          path: underground/target/UndergroundGen-*.jar
       - run: mvn -B -f scoreboard/pom.xml package
       - uses: actions/upload-artifact@v4
         with:

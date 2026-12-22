@@ -3,8 +3,6 @@ package dev.ugen;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.EntityType;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.Random;
 
@@ -51,6 +49,9 @@ final class Structures {
             case STASH -> stash(b, v);
             case BASE -> base(b, v, p);
             case LIBRARY -> library(b, v);
+            case ARMORY_BASE -> armoryBase(b, v);
+            case LIBRARY_BASE -> libraryBase(b, v);
+            case BIG_BASE -> bigBase(b, v);
             default -> { }
         }
     }
@@ -191,39 +192,44 @@ final class Structures {
         }
     }
 
-    // ---------- STASH (7x4x7) ----------
+    // ---------- STASH (7x4x7): tiap container berisi satu jenis item ----------
+    private static void cf(Builder b, int x, int y, int z, BlockFace f, String table) {
+        Material m = b.stockContainer(x, y, z, CHEST, f, table);
+        if (m != null) b.frame(x + f.getModX(), y, z + f.getModZ(), f, m);
+    }
+
     private static void stash(Builder b, int v) {
         switch (v) {
             case 0 -> {
-                b.container(1, 1, 2, CHEST, BlockFace.EAST, "stash_gear", 4, 8);
-                b.container(1, 1, 4, CHEST, BlockFace.EAST, "stash_gear", 4, 8);
-                b.container(5, 1, 2, CHEST, BlockFace.WEST, "stash_gear", 4, 8);
-                b.container(5, 1, 4, CHEST, BlockFace.WEST, "stash_gear", 4, 8);
+                cf(b, 1, 1, 2, BlockFace.EAST, "stash_gear");
+                cf(b, 1, 1, 4, BlockFace.EAST, "stash_gear");
+                cf(b, 5, 1, 2, BlockFace.WEST, "stash_gear");
+                cf(b, 5, 1, 4, BlockFace.WEST, "stash_gear");
                 b.set(3, 1, 3, ANVIL);
                 b.set(3, 1, 1, ENCHANTING_TABLE);
             }
             case 1 -> {
-                for (int z : new int[] { 1, 3, 5 }) b.container(1, 1, z, BARREL, BlockFace.UP, "stash_ore", 6, 10);
-                b.container(3, 1, 1, CHEST, BlockFace.SOUTH, "stash_ore", 6, 10);
+                for (int z : new int[] { 1, 3, 5 }) b.stockContainer(1, 1, z, BARREL, BlockFace.UP, "stash_ore");
+                cf(b, 3, 1, 1, BlockFace.SOUTH, "stash_ore");
                 b.set(5, 1, 1, IRON_BLOCK); b.set(5, 2, 1, IRON_BLOCK); b.set(5, 1, 2, IRON_BLOCK);
                 b.set(5, 1, 4, GOLD_BLOCK);
                 b.set(5, 1, 5, DIAMOND_BLOCK);
             }
             case 2 -> {
-                b.container(1, 1, 1, PURPLE_SHULKER_BOX, BlockFace.UP, "stash_supply", 6, 10);
-                b.container(1, 1, 3, PURPLE_SHULKER_BOX, BlockFace.UP, "stash_supply", 6, 10);
-                b.container(5, 1, 2, CHEST, BlockFace.WEST, "stash_supply", 6, 10);
-                b.container(5, 1, 4, CHEST, BlockFace.WEST, "stash_supply", 6, 10);
-                b.container(3, 1, 5, BARREL, BlockFace.UP, "stash_supply", 5, 9);
+                b.stockContainer(1, 1, 1, PURPLE_SHULKER_BOX, BlockFace.UP, "stash_supply");
+                b.stockContainer(1, 1, 3, PURPLE_SHULKER_BOX, BlockFace.UP, "stash_supply");
+                cf(b, 5, 1, 2, BlockFace.WEST, "stash_supply");
+                cf(b, 5, 1, 4, BlockFace.WEST, "stash_supply");
+                b.stockContainer(3, 1, 5, BARREL, BlockFace.UP, "stash_supply");
             }
             case 3 -> {
                 b.fill(2, 1, 2, 4, 2, 4, OBSIDIAN);
-                b.container(3, 1, 3, CHEST, BlockFace.NORTH, "stash_rare", 8, 12);
-                b.container(1, 1, 1, BARREL, BlockFace.UP, "stash_supply", 4, 8);
-                b.container(5, 1, 5, BARREL, BlockFace.UP, "stash_supply", 4, 8);
+                b.stockContainer(3, 1, 3, CHEST, BlockFace.NORTH, "stash_rare");
+                b.stockContainer(1, 1, 1, BARREL, BlockFace.UP, "stash_supply");
+                b.stockContainer(5, 1, 5, BARREL, BlockFace.UP, "stash_supply");
             }
             default -> {
-                b.container(3, 1, 5, CHEST, BlockFace.NORTH, "stash_gear", 8, 12);
+                b.stockContainer(3, 1, 5, CHEST, BlockFace.NORTH, "stash_gear");
                 for (int x = 2; x <= 4; x++) {
                     b.set(x, 0, 3, TNT);
                     b.set(x, 0, 4, TNT);
@@ -305,11 +311,7 @@ final class Structures {
                     int fz = side == 0 ? 2 : W - 3;
                     BlockFace face = side == 0 ? BlockFace.SOUTH : BlockFace.NORTH;
                     String tbl = tables[Math.floorMod(x / 5 + side * 3 + (y > 2 ? 1 : 0), tables.length)];
-                    Inventory inv = b.container(x, y, cz, CHEST, face, tbl, 3, 7);
-                    Material shown = null;
-                    if (inv != null)
-                        for (ItemStack it : inv.getContents())
-                            if (it != null) { shown = it.getType(); break; }
+                    Material shown = b.stockContainer(x, y, cz, CHEST, face, tbl);
                     if (shown != null) b.frame(x, y, fz, face, shown);
                 }
     }
@@ -359,8 +361,8 @@ final class Structures {
             for (int y = 1; y <= 3; y++) { b.set(x, y, 4, BOOKSHELF); b.set(x, y, 10, BOOKSHELF); }
         }
         for (int x : new int[] { 3, 6, 9, 12, 15, 18 }) {
-            b.container(x, 1, 2, CHEST, BlockFace.SOUTH, "library", 5, 9);
-            b.container(x, 1, 12, BARREL, BlockFace.UP, "library", 4, 8);
+            cf(b, x, 1, 2, BlockFace.SOUTH, "library");
+            b.stockContainer(x, 1, 12, BARREL, BlockFace.UP, "library");
         }
         for (int x : new int[] { 4, 10, 16 }) b.set(x, 1, 7, LECTERN);
         b.set(7, 1, 7, ENCHANTING_TABLE);
@@ -441,60 +443,145 @@ final class Structures {
         }
     }
 
-    // ---------- MEGA_CANE: kebun tebu raksasa berdinding kaca ----------
+    // ---------- MEGA_CANE: kebun tebu/bambu piston-observer raksasa (seolah buatan pemain) ----------
     private static void megaCane(Builder b, int v) {
         Random r = b.r;
         Pal p = PALS[r.nextInt(PALS.length)];
         b.shell(GLASS, p.floor(), p.ceil());
-        int hmax = b.sy - 2;
         for (int z = 1; z <= b.sz - 2; z++) {
-            int i = (z - 1) % 3;
+            int k = (z - 1) % 5;
             for (int x = 2; x <= b.sx - 3; x++) {
-                if (v == 0) {
-                    if (i == 2) { b.set(x, 0, z, WATER); continue; }
-                    b.set(x, 0, z, SAND);
-                    if (r.nextDouble() < 0.95) {
-                        int h = Math.max(3, hmax - r.nextInt(3));
-                        for (int y = 1; y <= h; y++) b.set(x, y, z, SUGAR_CANE);
+                switch (k) {
+                    case 0, 2 -> {
+                        if (v == 0) {
+                            b.set(x, 0, z, SAND);
+                            if (r.nextDouble() < 0.95) for (int y = 1; y <= 3; y++) b.set(x, y, z, SUGAR_CANE);
+                        } else {
+                            b.set(x, 0, z, GRASS_BLOCK);
+                            if (r.nextDouble() < 0.85) { int h = 2 + r.nextInt(3); for (int y = 1; y <= h; y++) b.set(x, y, z, BAMBOO); }
+                        }
                     }
-                } else {
-                    if (i == 2) { b.set(x, 0, z, STONE_BRICKS); continue; }
-                    b.set(x, 0, z, GRASS_BLOCK);
-                    if (r.nextDouble() < 0.80) {
-                        int h = 2 + r.nextInt(hmax - 1);
-                        for (int y = 1; y <= h; y++) b.set(x, y, z, BAMBOO);
+                    case 1, 3 -> {
+                        b.set(x, 0, z, STONE_BRICKS);
+                        b.set(x, 1, z, STONE_BRICKS);
+                        b.dir(x, 2, z, x % 2 == 0 ? OBSERVER : STICKY_PISTON, BlockFace.NORTH);
                     }
+                    default -> b.dir(x, 0, z, HOPPER, BlockFace.EAST);
                 }
             }
-        }
-        for (int z = 3; z <= b.sz - 4; z += 5) {
-            b.container(1, 1, z, CHEST, BlockFace.EAST, "farm_mega", 6, 10);
-            b.container(b.sx - 2, 1, z, BARREL, BlockFace.UP, "farm_mega", 5, 9);
+            if (k == 4) b.stock(b.sx - 2, 0, z, CHEST, BlockFace.WEST, v == 0 ? SUGAR_CANE : BAMBOO);
         }
         for (int x = 4; x <= b.sx - 5; x += 8)
             for (int z = 4; z <= b.sz - 5; z += 8) b.set(x, b.sy - 1, z, GLOWSTONE);
     }
 
-    // ---------- MEGA_CROP: ladang raksasa berbaris (jalan batu, tanaman, air) ----------
+    // ---------- MEGA_CROP: kebun melon/labu piston-observer raksasa ----------
     private static void megaCrop(Builder b, int v) {
         Random r = b.r;
         Pal p = PALS[r.nextInt(PALS.length)];
         b.shell(p.wall(), p.floor(), p.ceil());
-        Material[] crops = v == 0 ? new Material[] { WHEAT, CARROTS, POTATOES, BEETROOTS } : new Material[] { POTATOES, CARROTS };
         for (int z = 1; z <= b.sz - 2; z++) {
-            int k = (z - 1) % 6;
-            Material crop = crops[r.nextInt(crops.length)];
+            int mod = (z - 1) / 6, k = (z - 1) % 6;
+            boolean mel = v == 0 || mod % 2 == 0;
+            Material stem = mel ? MELON_STEM : PUMPKIN_STEM;
+            Material fruit = mel ? MELON : PUMPKIN;
             for (int x = 2; x <= b.sx - 3; x++) {
-                if (k == 0) b.set(x, 0, z, STONE_BRICKS);
-                else if (k == 3) b.set(x, 0, z, WATER);
-                else { b.farmland(x, 0, z); b.crop(x, 1, z, crop); }
+                switch (k) {
+                    case 0 -> { b.farmland(x, 0, z); b.crop(x, 1, z, stem); }
+                    case 1 -> { b.set(x, 0, z, GRASS_BLOCK); if (r.nextDouble() < 0.7) b.set(x, 1, z, fruit); }
+                    case 2 -> { b.set(x, 0, z, STONE_BRICKS); b.dir(x, 1, z, x % 2 == 0 ? OBSERVER : STICKY_PISTON, BlockFace.NORTH); }
+                    case 3 -> { b.set(x, 0, z, STONE_BRICKS); b.set(x, 1, z, REDSTONE_WIRE); }
+                    case 4 -> b.dir(x, 0, z, HOPPER, BlockFace.EAST);
+                    default -> b.set(x, 0, z, STONE_BRICKS);
+                }
             }
-            if (k == 0) {
-                b.container(1, 1, z, CHEST, BlockFace.EAST, "farm_mega", 6, 10);
-                b.container(b.sx - 2, 1, z, BARREL, BlockFace.UP, "farm_mega", 5, 9);
-            }
+            if (k == 4) b.stock(b.sx - 2, 0, z, CHEST, BlockFace.WEST, mel ? MELON_SLICE : PUMPKIN);
         }
         for (int x = 3; x <= b.sx - 4; x += 6)
             for (int z = 3; z <= b.sz - 4; z += 6) b.set(x, b.sy - 1, z, GLOWSTONE);
+    }
+
+    // ---------- stasis chamber: deretan sel air + soul sand + pearl di bawah trapdoor ----------
+    private static void stasisRow(Builder b, int x0, int n, int z, boolean south) {
+        int dz = south ? 1 : -1;
+        for (int x = x0; x <= x0 + 2 * n; x++)
+            for (int y = 0; y <= 4; y++) { b.set(x, y, z, STONE_BRICKS); b.set(x, y, z - dz, STONE_BRICKS); }
+        for (int i = 0; i < n; i++) {
+            int cx = x0 + 1 + 2 * i;
+            b.set(cx, 0, z, SOUL_SAND);
+            for (int y = 1; y <= 3; y++) { b.set(cx, y, z, WATER); b.set(cx, y, z + dz, GLASS); }
+            b.set(cx, 4, z, OAK_TRAPDOOR);
+            b.mob(cx, 3, z, EntityType.ENDER_PEARL);
+        }
+    }
+
+    private static Material[] gearSet(String tier, String weapon) {
+        return new Material[] {
+            Material.valueOf(tier + "_HELMET"), Material.valueOf(tier + "_CHESTPLATE"),
+            Material.valueOf(tier + "_LEGGINGS"), Material.valueOf(tier + "_BOOTS"),
+            weapon == null ? null : Material.valueOf(tier + weapon)
+        };
+    }
+
+    // ---------- ARMORY_BASE: base armory kecil, chest sedikit, ada mesin regear ----------
+    private static void armoryBase(Builder b, int v) {
+        Random r = b.r;
+        String[] tiers = { "NETHERITE", "DIAMOND", "DIAMOND", "IRON" };
+        for (int x : new int[] { 3, 6, 9, 12 })
+            b.armorStand(x, 1, 2, 0f, gearSet(tiers[r.nextInt(tiers.length)], "_SWORD"));
+        for (int z : new int[] { 4, 7, 10 }) cf(b, 19, 1, z, BlockFace.WEST, "armory");
+        b.regear(6, 9, v == 0 ? "NETHERITE" : "DIAMOND");
+        b.set(10, 1, 9, ANVIL);
+        b.set(12, 1, 9, ENCHANTING_TABLE);
+        b.set(14, 1, 9, SMITHING_TABLE);
+        b.stock(15, 1, 12, PURPLE_SHULKER_BOX, BlockFace.UP, TOTEM_OF_UNDYING);
+        b.stock(16, 1, 12, RED_SHULKER_BOX, BlockFace.UP, GOLDEN_APPLE);
+        b.stock(17, 1, 12, BLUE_SHULKER_BOX, BlockFace.UP, EXPERIENCE_BOTTLE);
+    }
+
+    // ---------- LIBRARY_BASE: base library kecil, chest sedikit, ada mesin regear ----------
+    private static void libraryBase(Builder b, int v) {
+        for (int x = 1; x <= 17; x++) for (int y = 1; y <= 4; y++) b.set(x, y, 1, BOOKSHELF);
+        for (int z = 2; z <= 10; z++) for (int y = 1; y <= 3; y++) b.set(1, y, z, BOOKSHELF);
+        b.set(4, 1, 5, ENCHANTING_TABLE);
+        b.set(6, 1, 5, ENCHANTING_TABLE);
+        b.set(5, 1, 8, LECTERN);
+        for (int z : new int[] { 3, 6, 9 }) cf(b, 17, 1, z, BlockFace.WEST, "library");
+        b.regear(11, 7, v == 0 ? "DIAMOND" : "NETHERITE");
+        b.stock(14, 1, 10, LIME_SHULKER_BOX, BlockFace.UP, EXPERIENCE_BOTTLE);
+        b.stock(15, 1, 10, CYAN_SHULKER_BOX, BlockFace.UP, ENCHANTED_BOOK);
+    }
+
+    // ---------- BIG_BASE (45x8x33): stasis chamber, farm gede, regear, shulker, elytra ----------
+    private static void bigBase(Builder b, int v) {
+        // sekat antar ruangan + pintu
+        for (int x : new int[] { 14, 29 }) {
+            for (int y = 1; y <= 6; y++) for (int z = 1; z <= 31; z++) b.set(x, y, z, STONE_BRICKS);
+            for (int y = 1; y <= 2; y++) for (int z = 15; z <= 16; z++) b.set(x, y, z, AIR);
+        }
+        // ruang 1: stasis chamber
+        stasisRow(b, 2, 5, 3, true);
+        stasisRow(b, 2, 5, 29, false);
+        for (int z = 15; z <= 17; z++) b.set(2, 1, z, ENDER_CHEST);
+        b.set(5, 1, 16, CRAFTING_TABLE);
+
+        // ruang 2: regear, shulker, elytra
+        Material[] boxes = { RED_SHULKER_BOX, BLUE_SHULKER_BOX, PURPLE_SHULKER_BOX, LIME_SHULKER_BOX, ORANGE_SHULKER_BOX, WHITE_SHULKER_BOX };
+        Material[] kit = { TOTEM_OF_UNDYING, ENDER_PEARL, ENCHANTED_GOLDEN_APPLE, EXPERIENCE_BOTTLE, FIREWORK_ROCKET, GOLDEN_APPLE };
+        for (int i = 0; i < 6; i++) b.stock(16 + 2 * i, 1, 2, boxes[i], BlockFace.UP, kit[i]);
+        b.regear(19, 8, "NETHERITE");
+        b.regear(25, 8, v == 0 ? "DIAMOND" : "NETHERITE");
+        b.set(21, 1, 12, ENCHANTING_TABLE);
+        b.set(22, 1, 12, ANVIL);
+        b.set(23, 1, 12, SMITHING_TABLE);
+        for (int x = 16; x <= 26; x += 2) b.armorStand(x, 1, 20, 0f, new Material[] { null, ELYTRA, null, null, null });
+        for (int z : new int[] { 24, 26 }) {
+            b.stock(27, 1, z, CHEST, BlockFace.WEST, ELYTRA);
+            b.frame(26, 1, z, BlockFace.WEST, ELYTRA);
+        }
+
+        // ruang 3: farm gede
+        b.cropLayer(0, 31, 42, 2, 28, WHEAT, CARROTS, POTATOES, BEETROOTS);
+        for (int z = 3; z <= 27; z += 6) b.stockContainer(30, 1, z, CHEST, BlockFace.EAST, "farm_mega");
     }
 }

@@ -11,6 +11,7 @@ import org.bukkit.block.data.Ageable;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.type.Farmland;
+import org.bukkit.block.data.type.Switch;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -127,6 +128,57 @@ final class Builder {
             if (gear[3] != null) eq.setBoots(Loot.makeItem(gear[3], 1, r, false));
             if (gear[4] != null) eq.setItemInMainHand(Loot.makeItem(gear[4], 1, r, false));
         });
+    }
+
+    private Block put(int x, int y, int z, Material m, BlockFace face) {
+        Block b = at(x, y, z);
+        b.setType(m, false);
+        if (face != null && b.getBlockData() instanceof Directional d && d.getFaces().contains(face)) {
+            d.setFacing(face);
+            b.setBlockData(d, false);
+        }
+        return b;
+    }
+
+    /** Blok berarah (piston, observer, hopper, dispenser). */
+    void dir(int x, int y, int z, Material m, BlockFace face) { put(x, y, z, m, face); }
+
+    /** Container berisi satu jenis item saja; mengembalikan jenis item (untuk item frame). */
+    Material stockContainer(int x, int y, int z, Material m, BlockFace face, String table) {
+        Block b = put(x, y, z, m, face);
+        if (b.getState() instanceof Container c) return Loot.fillUniform(c.getInventory(), table, r);
+        return null;
+    }
+
+    /** Container berisi item tertentu saja. */
+    void stock(int x, int y, int z, Material m, BlockFace face, Material item) {
+        Block b = put(x, y, z, m, face);
+        if (b.getState() instanceof Container c) Loot.fillWith(c.getInventory(), item, r);
+    }
+
+    void button(int x, int y, int z) {
+        Block b = at(x, y, z);
+        b.setType(Material.STONE_BUTTON, false);
+        if (b.getBlockData() instanceof Switch s) {
+            s.setFace(Switch.Face.FLOOR);
+            b.setBlockData(s, false);
+        }
+    }
+
+    /** Mesin regear: 4 dispenser berisi armor menghadap satu titik berdiri, masing-masing dengan tombol. */
+    void regear(int cx, int cz, String tier) {
+        String[] parts = { "_HELMET", "_CHESTPLATE", "_LEGGINGS", "_BOOTS" };
+        BlockFace[] faces = { BlockFace.SOUTH, BlockFace.WEST, BlockFace.NORTH, BlockFace.EAST };
+        int[][] off = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } };
+        for (int i = 0; i < 4; i++) {
+            int px = cx + off[i][0], pz = cz + off[i][1];
+            Block d = put(px, 1, pz, Material.DISPENSER, faces[i]);
+            Material piece = Material.valueOf(tier + parts[i]);
+            if (d.getState() instanceof Container c)
+                for (int s = 0; s < 5; s++) c.getInventory().setItem(s, Loot.makeItem(piece, 1, r, false));
+            button(px, 2, pz);
+        }
+        set(cx, 1, cz, Material.LIGHT_BLUE_CARPET);
     }
 
     void spawner(int x, int y, int z, EntityType t) {

@@ -1,5 +1,5 @@
 name: LapindoMarket
-version: 3.0.0
+version: 5.0.0
 main: id.lapindo.market.LapindoMarket
 api-version: '26.3'
 description: Sell, Shop, dan Auction House untuk Lapindo SMP
