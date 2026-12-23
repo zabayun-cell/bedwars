@@ -96,6 +96,7 @@ public class BedWars extends JavaPlugin implements Listener {
     private Pillar pof;
     private Huruf huruf;
     private Lomba lomba;
+    private Tv tv;
     private Boss boss;
     private Fiery fiery;
     private Leaderboard leaderboard;
@@ -131,6 +132,8 @@ public class BedWars extends JavaPlugin implements Listener {
         huruf.enable();
         lomba = new Lomba(this, cpvp);
         lomba.enable();
+        tv = new Tv(this);
+        tv.enable();
         boss = new Boss(this, cpvp);
         boss.enable();
         fiery = new Fiery(this, cpvp);
@@ -198,6 +201,7 @@ public class BedWars extends JavaPlugin implements Listener {
         fiery.stop();
         huruf.stop();
         lomba.stop();
+        tv.disable();
         pof.stop();
         kejar.stop();
         cpvp.disable();
@@ -239,6 +243,10 @@ public class BedWars extends JavaPlugin implements Listener {
         }
         if (!(sender instanceof Player p)) {
             sender.sendMessage("Command ini cuma buat player.");
+            return true;
+        }
+        if (command.getName().equals("tv")) {
+            tv.command(p, args);
             return true;
         }
         if (command.getName().equals("npc")) {

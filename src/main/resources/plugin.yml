@@ -41,6 +41,9 @@ commands:
   sambutan:
     description: Tes sambutan dan tips
     usage: /sambutan tes|tips|reload
+  tv:
+    description: TV Block (admin)
+    usage: /tv
   lomba:
     description: Lomba Build
     usage: /lomba
