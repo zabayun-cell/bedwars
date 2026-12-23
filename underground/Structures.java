@@ -4,7 +4,7 @@ import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.EntityType;
 
-import java.util.Random;
+import java.util.*;
 
 import static org.bukkit.Material.*;
 
@@ -33,6 +33,7 @@ final class Structures {
             case HALL -> { hall(b, v); return; }
             case ARMORY -> { armory(b, v); return; }
             case RAIDED -> { raided(b, v); return; }
+            case NEST -> { antNest(b, v); return; }
             case MEGA_CANE -> { megaCane(b, v); return; }
             case MEGA_CROP -> { megaCrop(b, v); return; }
             default -> { }
@@ -52,6 +53,8 @@ final class Structures {
             case ARMORY_BASE -> armoryBase(b, v);
             case LIBRARY_BASE -> libraryBase(b, v);
             case BIG_BASE -> bigBase(b, v);
+            case TNT_FARM -> tntRoom(b);
+            case IRON_FARM -> ironRoom(b);
             default -> { }
         }
     }
@@ -336,7 +339,7 @@ final class Structures {
     private static void armory(Builder b, int v) {
         checker(b, THEMES[v % THEMES.length]);
         chestRows(b, ARMORY_TABLES, 2);
-        String[] tiers = { "NETHERITE", "DIAMOND", "DIAMOND", "IRON" };
+        String[] tiers = { "IRON", "IRON", "IRON", "DIAMOND", "DIAMOND", "DIAMOND", "DIAMOND", "NETHERITE" };
         String[] tools = { "_SWORD", "_PICKAXE", "_AXE" };
         for (int x = 2; x <= b.sx - 3; x += 3)
             for (int side = 0; side < 2; side++) {
@@ -526,11 +529,11 @@ final class Structures {
     // ---------- ARMORY_BASE: base armory kecil, chest sedikit, ada mesin regear ----------
     private static void armoryBase(Builder b, int v) {
         Random r = b.r;
-        String[] tiers = { "NETHERITE", "DIAMOND", "DIAMOND", "IRON" };
+        String[] tiers = { "IRON", "IRON", "IRON", "DIAMOND", "DIAMOND", "DIAMOND", "DIAMOND", "NETHERITE" };
         for (int x : new int[] { 3, 6, 9, 12 })
             b.armorStand(x, 1, 2, 0f, gearSet(tiers[r.nextInt(tiers.length)], "_SWORD"));
         for (int z : new int[] { 4, 7, 10 }) cf(b, 19, 1, z, BlockFace.WEST, "armory");
-        b.regear(6, 9, v == 0 ? "NETHERITE" : "DIAMOND");
+        b.regear(6, 9, v == 0 ? "DIAMOND" : "IRON");
         b.set(10, 1, 9, ANVIL);
         b.set(12, 1, 9, ENCHANTING_TABLE);
         b.set(14, 1, 9, SMITHING_TABLE);
@@ -547,7 +550,7 @@ final class Structures {
         b.set(6, 1, 5, ENCHANTING_TABLE);
         b.set(5, 1, 8, LECTERN);
         for (int z : new int[] { 3, 6, 9 }) cf(b, 17, 1, z, BlockFace.WEST, "library");
-        b.regear(11, 7, v == 0 ? "DIAMOND" : "NETHERITE");
+        b.regear(11, 7, v == 0 ? "IRON" : "DIAMOND");
         b.stock(14, 1, 10, LIME_SHULKER_BOX, BlockFace.UP, EXPERIENCE_BOTTLE);
         b.stock(15, 1, 10, CYAN_SHULKER_BOX, BlockFace.UP, ENCHANTED_BOOK);
     }
@@ -567,14 +570,14 @@ final class Structures {
 
         // ruang 2: regear, shulker, elytra
         Material[] boxes = { RED_SHULKER_BOX, BLUE_SHULKER_BOX, PURPLE_SHULKER_BOX, LIME_SHULKER_BOX, ORANGE_SHULKER_BOX, WHITE_SHULKER_BOX };
-        Material[] kit = { TOTEM_OF_UNDYING, ENDER_PEARL, ENCHANTED_GOLDEN_APPLE, EXPERIENCE_BOTTLE, FIREWORK_ROCKET, GOLDEN_APPLE };
+        Material[] kit = { TOTEM_OF_UNDYING, ENDER_PEARL, COOKED_BEEF, EXPERIENCE_BOTTLE, FIREWORK_ROCKET, GOLDEN_APPLE };
         for (int i = 0; i < 6; i++) b.stock(16 + 2 * i, 1, 2, boxes[i], BlockFace.UP, kit[i]);
-        b.regear(19, 8, "NETHERITE");
-        b.regear(25, 8, v == 0 ? "DIAMOND" : "NETHERITE");
+        b.regear(19, 8, "DIAMOND");
+        b.regear(25, 8, v == 0 ? "IRON" : "DIAMOND");
         b.set(21, 1, 12, ENCHANTING_TABLE);
         b.set(22, 1, 12, ANVIL);
         b.set(23, 1, 12, SMITHING_TABLE);
-        for (int x = 16; x <= 26; x += 2) b.armorStand(x, 1, 20, 0f, new Material[] { null, ELYTRA, null, null, null });
+        for (int x = 16; x <= 26; x += 5) b.armorStand(x, 1, 20, 0f, new Material[] { null, ELYTRA, null, null, null });
         for (int z : new int[] { 24, 26 }) {
             b.stock(27, 1, z, CHEST, BlockFace.WEST, ELYTRA);
             b.frame(26, 1, z, BlockFace.WEST, ELYTRA);
@@ -583,5 +586,224 @@ final class Structures {
         // ruang 3: farm gede
         b.cropLayer(0, 31, 42, 2, 28, WHEAT, CARROTS, POTATOES, BEETROOTS);
         for (int z = 3; z <= 27; z += 6) b.stockContainer(30, 1, z, CHEST, BlockFace.EAST, "farm_mega");
+    }
+
+    // ======================================================================
+    // FARM REDSTONE: TNT minecart + iron golem
+    // ======================================================================
+    private static void tntRoom(Builder b) {
+        int L = b.sx, W = b.sz;
+        for (int z = 2; z <= W - 3; z += 2) {
+            b.dispenser(1, 1, z, BlockFace.EAST, TNT_MINECART, 5);
+            for (int x = 2; x <= L - 4; x++) b.set(x, 1, z, x % 4 == 0 ? POWERED_RAIL : RAIL);
+            b.set(L - 3, 1, z, ACTIVATOR_RAIL);
+            b.set(L - 2, 1, z, TNT);
+            b.set(L - 2, 2, z, TNT);
+            for (int x : new int[] { 4, 9 }) if (x <= L - 5) b.mobKey(x, 1, z, "tnt_minecart");
+            if (z % 4 == 0) b.dir(3, 2, z, OBSERVER, BlockFace.EAST);
+        }
+        for (int x = 3; x <= L - 4; x += 4) b.stock(x, 1, 1, CHEST, BlockFace.SOUTH, TNT);
+    }
+
+    private static void ironRoom(Builder b) {
+        int L = b.sx, W = b.sz, cx = L / 2, cz = W / 2;
+        int[][] pods = { { 1, 1 }, { L - 4, 1 }, { 1, W - 4 }, { L - 4, W - 4 } };
+        for (int[] pd : pods) {
+            b.fill(pd[0], 1, pd[1], pd[0] + 2, 3, pd[1] + 2, GLASS);
+            b.fill(pd[0] + 1, 1, pd[1] + 1, pd[0] + 1, 2, pd[1] + 1, AIR);
+            b.mob(pd[0] + 1, 1, pd[1] + 1, EntityType.VILLAGER);
+        }
+        int rad = (L >= 14 && W >= 14) ? 1 : 0;
+        for (int dx = -rad; dx <= rad; dx++)
+            for (int dz = -rad; dz <= rad; dz++) { b.set(cx + dx, 0, cz + dz, LAVA); b.set(cx + dx, 1, cz + dz, GLASS); }
+        b.stock(cx - 1, 1, W - 2, CHEST, BlockFace.NORTH, IRON_INGOT);
+        b.stock(cx + 1, 1, W - 2, CHEST, BlockFace.NORTH, POPPY);
+        b.frame(cx - 1, 1, W - 3, BlockFace.NORTH, IRON_INGOT);
+        b.frame(cx + 1, 1, W - 3, BlockFace.NORTH, POPPY);
+    }
+
+    // ======================================================================
+    // NEST: sarang semut raksasa (16 ruangan + terowongan + lorong buntu)
+    // ======================================================================
+    private static final String[] NEST_ROOMS = {
+        "hub", "stasis", "farm", "regear", "armory", "library", "enchant", "vault",
+        "shulker", "elytra", "tnt", "iron", "grinder", "barracks", "kitchen", "storage"
+    };
+
+    private static String randTier(Random r) {
+        int d = r.nextInt(8);
+        return d < 3 ? "IRON" : d < 7 ? "DIAMOND" : "NETHERITE";
+    }
+
+    private static void antNest(Builder b, int v) {
+        Random r = b.r;
+        List<String> types = new ArrayList<>(Arrays.asList(NEST_ROOMS));
+        Collections.shuffle(types, r);
+        Builder[] rms = new Builder[16];
+        int[][] ctr = new int[16][];
+
+        // 1) dinding tiap ruangan
+        for (int gi = 0; gi < 4; gi++)
+            for (int gj = 0; gj < 4; gj++) {
+                int idx = gi * 4 + gj;
+                int rw = 10 + r.nextInt(7), rd = 10 + r.nextInt(7);
+                int rx = gi * 20 + 1 + r.nextInt(20 - rw - 1);
+                int rz = gj * 20 + 1 + r.nextInt(20 - rd - 1);
+                Pal p = PALS[r.nextInt(PALS.length)];
+                Builder rm = b.sub(rx, 1, rz, rw, 9, rd);
+                rm.shell(p.wall(), p.floor(), p.ceil());
+                rm.weather(p.wall(), p.moss(), 0.10);
+                rm.weather(p.wall(), p.crack(), 0.08);
+                rm.glow(3);
+                rms[idx] = rm;
+                ctr[idx] = new int[] { rx + rw / 2, rz + rd / 2 };
+            }
+
+        // 2) terowongan antar ruangan + lorong buntu
+        for (int gi = 0; gi < 4; gi++)
+            for (int gj = 0; gj < 4; gj++) {
+                int[] a = ctr[gi * 4 + gj];
+                if (gi < 3) { int[] c = ctr[(gi + 1) * 4 + gj]; tunnel(b, a[0], a[1], c[0], c[1]); }
+                if (gj < 3) { int[] c = ctr[gi * 4 + gj + 1]; tunnel(b, a[0], a[1], c[0], c[1]); }
+            }
+        for (int i = 0; i < 10; i++) {
+            int[] a = ctr[r.nextInt(16)];
+            int dir = r.nextInt(4), len = 6 + r.nextInt(6);
+            int dx = dir == 0 ? 1 : dir == 1 ? -1 : 0, dz = dir == 2 ? 1 : dir == 3 ? -1 : 0;
+            int ex = a[0] + dx * len, ez = a[1] + dz * len;
+            if (ex < 3 || ex > b.sx - 4 || ez < 3 || ez > b.sz - 4) continue;
+            tunnel(b, a[0], a[1], ex, ez);
+        }
+
+        // 3) isi ruangan
+        for (int i = 0; i < 16; i++) room(rms[i], types.get(i), v);
+    }
+
+    private static void tunnel(Builder b, int x1, int z1, int x2, int z2) {
+        for (int x = Math.min(x1, x2); x <= Math.max(x1, x2); x++) {
+            for (int dz = -1; dz <= 1; dz++) for (int y = 2; y <= 4; y++) b.set(x, y, z1 + dz, AIR);
+            if (x % 8 == 0) b.set(x, 5, z1, GLOWSTONE);
+        }
+        for (int z = Math.min(z1, z2); z <= Math.max(z1, z2); z++) {
+            for (int dx = -1; dx <= 1; dx++) for (int y = 2; y <= 4; y++) b.set(x2 + dx, y, z, AIR);
+            if (z % 8 == 0) b.set(x2, 5, z, GLOWSTONE);
+        }
+    }
+
+    private static void room(Builder rm, String type, int v) {
+        Random r = rm.r;
+        int L = rm.sx, W = rm.sz, cx = L / 2, cz = W / 2;
+        switch (type) {
+            case "hub" -> {
+                for (int z = 2; z <= 4; z++) rm.set(1, 1, z, ENDER_CHEST);
+                rm.set(3, 1, 1, CRAFTING_TABLE); rm.set(4, 1, 1, FURNACE); rm.set(5, 1, 1, ANVIL);
+                rm.set(6, 1, 1, SMITHING_TABLE); rm.set(7, 1, 1, ENCHANTING_TABLE);
+                rm.container(L - 2, 1, 2, CHEST, BlockFace.WEST, "base_living", 5, 9);
+                rm.container(L - 2, 1, W - 3, CHEST, BlockFace.WEST, "base_living", 5, 9);
+                for (int x = 3; x <= L - 4; x++) rm.set(x, 1, W - 2, RED_CARPET);
+            }
+            case "stasis" -> {
+                int n = Math.max(2, (L - 5) / 2);
+                stasisRow(rm, 2, n, 3, true);
+                stasisRow(rm, 2, n, W - 4, false);
+                rm.set(1, 1, cz, ENDER_CHEST);
+            }
+            case "farm" -> {
+                rm.cropLayer(0, 2, L - 3, 2, W - 3, WHEAT, CARROTS, POTATOES, BEETROOTS);
+                for (int z = 3; z <= W - 4; z += 3) rm.stockContainer(1, 1, z, CHEST, BlockFace.EAST, "farm_mega");
+            }
+            case "regear" -> {
+                rm.regear(3, 4, randTier(r));
+                rm.regear(L - 4, 4, randTier(r));
+                for (int x = 3; x <= L - 4; x += 3) rm.armorStand(x, 1, W - 3, 180f, gearSet(randTier(r), "_SWORD"));
+                rm.stock(2, 1, W - 2, PURPLE_SHULKER_BOX, BlockFace.UP, TOTEM_OF_UNDYING);
+                rm.stock(3, 1, W - 2, RED_SHULKER_BOX, BlockFace.UP, GOLDEN_APPLE);
+            }
+            case "armory" -> {
+                for (int x = 3; x <= L - 4; x += 3) rm.armorStand(x, 1, 2, 0f, gearSet(randTier(r), "_SWORD"));
+                cf(rm, L - 2, 1, 4, BlockFace.WEST, "armory");
+                cf(rm, L - 2, 1, 6, BlockFace.WEST, "armory");
+                rm.set(2, 1, W - 2, ANVIL);
+                rm.set(3, 1, W - 2, SMITHING_TABLE);
+            }
+            case "library" -> {
+                for (int x = 1; x <= L - 2; x++) for (int y = 1; y <= 4; y++) rm.set(x, y, 1, BOOKSHELF);
+                rm.set(3, 1, 4, ENCHANTING_TABLE);
+                rm.set(5, 1, 4, ENCHANTING_TABLE);
+                rm.set(4, 1, 6, LECTERN);
+                cf(rm, L - 2, 1, 4, BlockFace.WEST, "library");
+                cf(rm, L - 2, 1, 6, BlockFace.WEST, "library");
+            }
+            case "enchant" -> {
+                for (int dx = -2; dx <= 2; dx++)
+                    for (int dz = -2; dz <= 2; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != 2) continue;
+                        if (dx == 0 && dz == -2) continue;
+                        rm.set(cx + dx, 1, cz + dz, BOOKSHELF);
+                        rm.set(cx + dx, 2, cz + dz, BOOKSHELF);
+                    }
+                rm.set(cx, 1, cz, ENCHANTING_TABLE);
+                rm.set(1, 1, 1, GRINDSTONE);
+                rm.stock(2, 1, 1, CHEST, BlockFace.SOUTH, LAPIS_LAZULI);
+                rm.stock(L - 2, 1, 1, LIME_SHULKER_BOX, BlockFace.UP, EXPERIENCE_BOTTLE);
+            }
+            case "vault" -> {
+                rm.fill(cx - 2, 1, cz - 2, cx + 2, 3, cz + 2, DEEPSLATE_TILES);
+                rm.fill(cx - 1, 1, cz - 1, cx + 1, 3, cz + 1, AIR);
+                rm.stockContainer(cx - 1, 1, cz, CHEST, BlockFace.EAST, "base_vault");
+                rm.stockContainer(cx + 1, 1, cz, CHEST, BlockFace.WEST, "base_vault");
+                rm.stockContainer(cx, 1, cz + 1, CHEST, BlockFace.NORTH, "base_vault");
+                rm.set(cx, 1, cz - 1, GOLD_BLOCK);
+                rm.set(cx - 1, 1, cz - 1, EMERALD_BLOCK);
+            }
+            case "shulker" -> {
+                Material[] boxes = { RED_SHULKER_BOX, BLUE_SHULKER_BOX, PURPLE_SHULKER_BOX, LIME_SHULKER_BOX,
+                    ORANGE_SHULKER_BOX, WHITE_SHULKER_BOX, CYAN_SHULKER_BOX, YELLOW_SHULKER_BOX };
+                Material[] kit = { TOTEM_OF_UNDYING, ENDER_PEARL, GOLDEN_APPLE, EXPERIENCE_BOTTLE,
+                    FIREWORK_ROCKET, COOKED_BEEF, ARROW, OBSIDIAN };
+                int i = 0;
+                for (int x = 2; x <= L - 3; x += 2) {
+                    rm.stock(x, 1, 1, boxes[i % 8], BlockFace.UP, kit[i % 8]);
+                    rm.stock(x, 1, W - 2, boxes[(i + 3) % 8], BlockFace.UP, kit[(i + 3) % 8]);
+                    i++;
+                }
+            }
+            case "elytra" -> {
+                for (int x = 3; x <= L - 4; x += 4) rm.armorStand(x, 1, 2, 0f, new Material[] { null, ELYTRA, null, null, null });
+                for (int z : new int[] { 4, 6 }) { rm.stock(L - 2, 1, z, CHEST, BlockFace.WEST, ELYTRA); rm.frame(L - 3, 1, z, BlockFace.WEST, ELYTRA); }
+                rm.stock(L - 2, 1, 8, CHEST, BlockFace.WEST, FIREWORK_ROCKET);
+                rm.frame(L - 3, 1, 8, BlockFace.WEST, FIREWORK_ROCKET);
+            }
+            case "tnt" -> tntRoom(rm);
+            case "iron" -> ironRoom(rm);
+            case "grinder" -> {
+                cage(rm, cx, cz, randMob(r));
+                Material[] drops = { BONE, GUNPOWDER, STRING, ARROW };
+                int[][] cs = { { 1, 1 }, { L - 2, 1 }, { 1, W - 2 }, { L - 2, W - 2 } };
+                for (int i = 0; i < 4; i++) rm.stock(cs[i][0], 1, cs[i][1], CHEST, cs[i][0] == 1 ? BlockFace.EAST : BlockFace.WEST, drops[i]);
+            }
+            case "barracks" -> {
+                Material[] beds = { RED_BED, BLUE_BED, WHITE_BED, GREEN_BED };
+                int i = 0;
+                for (int x = 2; x <= L - 3; x += 3) {
+                    rm.bed(x, 1, 1, BlockFace.SOUTH, beds[i % 4]);
+                    rm.bed(x, 1, W - 2, BlockFace.NORTH, beds[(i + 1) % 4]);
+                    i++;
+                }
+                rm.container(1, 1, cz, CHEST, BlockFace.EAST, "base_living", 4, 8);
+            }
+            case "kitchen" -> {
+                for (int x = 2; x <= L - 3; x++) rm.set(x, 1, 1, x % 3 == 0 ? SMOKER : x % 3 == 1 ? FURNACE : BLAST_FURNACE);
+                rm.set(cx, 1, cz, CAMPFIRE);
+                rm.set(2, 1, 3, COMPOSTER);
+                Material[] food = { COOKED_BEEF, BREAD, COOKED_PORKCHOP, BAKED_POTATO, GOLDEN_CARROT, COOKED_SALMON };
+                for (int i = 0; i < 6; i++) {
+                    int x = 2 + 2 * i;
+                    if (x <= L - 3) rm.stock(x, 1, W - 2, BARREL, BlockFace.UP, food[i]);
+                }
+            }
+            case "storage" -> chestRows(rm, HALL_TABLES, 2);
+            default -> { }
+        }
     }
 }

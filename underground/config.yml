@@ -28,3 +28,6 @@ structures:
   armory_base:  { chance: 0.25, min-distance: 160 }
   library_base: { chance: 0.25, min-distance: 160 }
   big_base:     { chance: 0.06, min-distance: 400 }  # base besar: stasis chamber, farm, regear, shulker, elytra
+  nest:         { chance: 0.012, min-distance: 800 }  # sarang semut raksasa (sangat langka)
+  tnt_farm:     { chance: 0.10,  min-distance: 160 }
+  iron_farm:    { chance: 0.10,  min-distance: 160 }

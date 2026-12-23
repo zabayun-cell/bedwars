@@ -1,6 +1,7 @@
 package dev.ugen;
 
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -10,6 +11,7 @@ import org.bukkit.block.CreatureSpawner;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
+import org.bukkit.block.data.type.Bed;
 import org.bukkit.block.data.type.Farmland;
 import org.bukkit.block.data.type.Switch;
 import org.bukkit.entity.ArmorStand;
@@ -175,10 +177,32 @@ final class Builder {
             Block d = put(px, 1, pz, Material.DISPENSER, faces[i]);
             Material piece = Material.valueOf(tier + parts[i]);
             if (d.getState() instanceof Container c)
-                for (int s = 0; s < 5; s++) c.getInventory().setItem(s, Loot.makeItem(piece, 1, r, false));
+                for (int s = 0; s < 3; s++) c.getInventory().setItem(s, Loot.makeItem(piece, 1, r, false));
             button(px, 2, pz);
         }
         set(cx, 1, cz, Material.LIGHT_BLUE_CARPET);
+    }
+
+    /** Dispenser berisi n item (mis. TNT minecart). */
+    void dispenser(int x, int y, int z, BlockFace face, Material item, int n) {
+        Block d = put(x, y, z, Material.DISPENSER, face);
+        if (d.getState() instanceof Container c)
+            for (int i = 0; i < n && i < c.getInventory().getSize(); i++) c.getInventory().setItem(i, new ItemStack(item, 1));
+    }
+
+    /** Spawn entity lewat nama registry (mis. "tnt_minecart"); dilewati bila tidak ada. */
+    void mobKey(int x, int y, int z, String key) {
+        EntityType t = org.bukkit.Registry.ENTITY_TYPE.get(NamespacedKey.minecraft(key));
+        if (t != null) mob(x, y, z, t);
+    }
+
+    /** Kasur dua blok: kaki di (x,z), kepala satu blok ke arah 'face'. */
+    void bed(int x, int y, int z, BlockFace face, Material bedMat) {
+        Block foot = at(x, y, z), head = at(x + face.getModX(), y, z + face.getModZ());
+        foot.setType(bedMat, false);
+        head.setType(bedMat, false);
+        if (foot.getBlockData() instanceof Bed f) { f.setPart(Bed.Part.FOOT); f.setFacing(face); foot.setBlockData(f, false); }
+        if (head.getBlockData() instanceof Bed h) { h.setPart(Bed.Part.HEAD); h.setFacing(face); head.setBlockData(h, false); }
     }
 
     void spawner(int x, int y, int z, EntityType t) {

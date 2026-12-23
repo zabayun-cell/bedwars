@@ -14,7 +14,10 @@ enum StructureType {
     MEGA_CROP("mega_crop", 48, 6, 48, 2),
     ARMORY_BASE("armory_base", 21, 6, 15, 2),   // base armory kecil + mesin regear
     LIBRARY_BASE("library_base", 19, 6, 13, 2), // base library kecil + mesin regear
-    BIG_BASE("big_base", 45, 8, 33, 2);         // megabase: stasis, farm, regear, shulker, elytra
+    BIG_BASE("big_base", 45, 8, 33, 2),         // megabase: stasis, farm, regear, shulker, elytra
+    NEST("nest", 80, 14, 80, 2),                // sarang semut raksasa: 16 ruangan + terowongan
+    TNT_FARM("tnt_farm", 29, 8, 15, 2),         // farm TNT minecart
+    IRON_FARM("iron_farm", 21, 8, 21, 2);       // farm iron golem
 
     final String key;
     final int sx, sy, sz, variants;

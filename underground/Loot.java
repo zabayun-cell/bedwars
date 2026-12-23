@@ -78,17 +78,17 @@ final class Loot {
         table("farm_big", "CROP", 45, "FOOD", 20, "FARMTOOL", 12, "MOB", 15, "UTIL", 5, "ORE", 3);
         table("farm_mega", "CROP", 30, "FOOD", 15, "MOB", 20, "FARMTOOL", 8, "UTIL", 10, "ORE", 10, "REDSTONE", 5,
             "GEAR_IRON", 3, "GEAR_DIA", 2);
-        table("stash_gear", "GEAR_IRON", 35, "GEAR_DIA", 25, "GEAR_NETH", 5, "BOOKS", 8, "FOOD", 8, "UTIL", 14, "ORE", 5);
+        table("stash_gear", "GEAR_IRON", 40, "GEAR_DIA", 16, "GEAR_NETH", 2, "BOOKS", 6, "FOOD", 10, "UTIL", 20, "ORE", 6);
         table("stash_ore", "ORE", 80, "BUILD", 5, "UTIL", 10, "REDSTONE", 5);
         table("stash_supply", "FOOD", 30, "BUILD", 25, "UTIL", 20, "REDSTONE", 15, "FARMTOOL", 10);
-        table("stash_rare", "GEAR_NETH", 35, "GEAR_DIA", 25, "BOOKS", 10, "ORE", 20, "UTIL", 10);
+        table("stash_rare", "GEAR_NETH", 12, "GEAR_DIA", 25, "BOOKS", 10, "ORE", 33, "UTIL", 20);
         table("base_living", "FOOD", 25, "BUILD", 25, "CROP", 15, "UTIL", 15, "ORE", 10, "GEAR_IRON", 10);
-        table("base_military", "GEAR_IRON", 33, "GEAR_DIA", 20, "BOOKS", 7, "MOB", 12, "UTIL", 18, "FOOD", 10);
-        table("base_vault", "ORE", 40, "GEAR_DIA", 20, "GEAR_NETH", 12, "BOOKS", 8, "UTIL", 15, "REDSTONE", 5);
+        table("base_military", "GEAR_IRON", 40, "GEAR_DIA", 12, "BOOKS", 5, "MOB", 14, "UTIL", 19, "FOOD", 10);
+        table("base_vault", "ORE", 45, "GEAR_DIA", 14, "GEAR_NETH", 4, "BOOKS", 6, "UTIL", 26, "REDSTONE", 5);
         table("base_miner", "ORE", 55, "BUILD", 15, "GEAR_IRON", 15, "UTIL", 10, "REDSTONE", 5);
         table("raided", "JUNK", 75, "FOOD", 10, "GEAR_IRON", 10, "UTIL", 5);
         table("library", "BOOKS", 50, "LIB", 40, "UTIL", 10);
-        table("armory", "GEAR_IRON", 20, "GEAR_DIA", 35, "GEAR_NETH", 10, "BOOKS", 10, "UTIL", 15, "ORE", 10);
+        table("armory", "GEAR_IRON", 32, "GEAR_DIA", 28, "GEAR_NETH", 3, "BOOKS", 8, "UTIL", 19, "ORE", 10);
     }
 
     // ---------- enchant & durability ----------
@@ -102,9 +102,8 @@ final class Loot {
     }
 
     private static int lv(Random r, int max, boolean hi) {
-        int a = 1 + r.nextInt(max);
-        if (hi) a = Math.max(a, 1 + r.nextInt(max));
-        return a;
+        int top = hi ? max : Math.max(1, max - 1);
+        return 1 + r.nextInt(top);
     }
 
     private static boolean isGear(Material m) {
@@ -120,45 +119,45 @@ final class Loot {
         if (n.endsWith("_HELMET") || n.endsWith("_CHESTPLATE") || n.endsWith("_LEGGINGS") || n.endsWith("_BOOTS")) {
             double d = r.nextDouble();
             add(it, d < 0.70 ? "protection" : d < 0.80 ? "blast_protection" : d < 0.90 ? "projectile_protection" : "fire_protection", lv(r, 4, hi));
-            add(it, "unbreaking", lv(r, 3, hi));
-            if (r.nextDouble() < 0.60) add(it, "mending", 1);
+            if (r.nextDouble() < 0.60) add(it, "unbreaking", lv(r, 3, hi));
+            if (r.nextDouble() < 0.20) add(it, "mending", 1);
             if (n.endsWith("_HELMET")) {
-                if (r.nextDouble() < 0.5) add(it, "respiration", lv(r, 3, hi));
-                if (r.nextDouble() < 0.4) add(it, "aqua_affinity", 1);
+                if (r.nextDouble() < 0.25) add(it, "respiration", lv(r, 3, hi));
+                if (r.nextDouble() < 0.20) add(it, "aqua_affinity", 1);
             }
             if (n.endsWith("_BOOTS")) {
-                if (r.nextDouble() < 0.6) add(it, "feather_falling", lv(r, 4, hi));
-                if (r.nextDouble() < 0.35) add(it, "depth_strider", lv(r, 3, hi));
+                if (r.nextDouble() < 0.35) add(it, "feather_falling", lv(r, 4, hi));
+                if (r.nextDouble() < 0.15) add(it, "depth_strider", lv(r, 3, hi));
             }
-            if (r.nextDouble() < 0.08) add(it, "thorns", lv(r, 3, false));
+            if (r.nextDouble() < 0.04) add(it, "thorns", lv(r, 3, false));
         } else if (n.endsWith("_SWORD")) {
             add(it, r.nextDouble() < 0.85 ? "sharpness" : (r.nextBoolean() ? "smite" : "bane_of_arthropods"), lv(r, 5, hi));
-            add(it, "unbreaking", lv(r, 3, hi));
-            if (r.nextDouble() < 0.55) add(it, "mending", 1);
-            if (r.nextDouble() < 0.55) add(it, "looting", lv(r, 3, hi));
-            if (r.nextDouble() < 0.35) add(it, "fire_aspect", lv(r, 2, hi));
-            if (r.nextDouble() < 0.50) add(it, "sweeping_edge", lv(r, 3, hi));
-            if (r.nextDouble() < 0.10) add(it, "knockback", lv(r, 2, false));
+            if (r.nextDouble() < 0.55) add(it, "unbreaking", lv(r, 3, hi));
+            if (r.nextDouble() < 0.20) add(it, "mending", 1);
+            if (r.nextDouble() < 0.20) add(it, "looting", lv(r, 3, hi));
+            if (r.nextDouble() < 0.15) add(it, "fire_aspect", lv(r, 2, hi));
+            if (r.nextDouble() < 0.25) add(it, "sweeping_edge", lv(r, 3, hi));
+            if (r.nextDouble() < 0.08) add(it, "knockback", lv(r, 2, false));
         } else if (n.endsWith("_PICKAXE") || n.endsWith("_SHOVEL") || n.endsWith("_AXE") || n.endsWith("_HOE")) {
             add(it, "efficiency", lv(r, 5, hi));
-            add(it, "unbreaking", lv(r, 3, hi));
-            if (r.nextDouble() < 0.55) add(it, "mending", 1);
+            if (r.nextDouble() < 0.55) add(it, "unbreaking", lv(r, 3, hi));
+            if (r.nextDouble() < 0.20) add(it, "mending", 1);
             double d = r.nextDouble();
-            if (d < 0.45) add(it, "fortune", lv(r, 3, hi)); else if (d < 0.60) add(it, "silk_touch", 1);
+            if (d < 0.25) add(it, "fortune", lv(r, 3, hi)); else if (d < 0.35) add(it, "silk_touch", 1);
         } else if (m == BOW) {
             add(it, "power", lv(r, 5, hi));
-            add(it, "unbreaking", lv(r, 3, hi));
-            if (r.nextDouble() < 0.30) add(it, "infinity", 1); else if (r.nextDouble() < 0.6) add(it, "mending", 1);
-            if (r.nextDouble() < 0.25) add(it, "flame", 1);
-            if (r.nextDouble() < 0.25) add(it, "punch", 1 + r.nextInt(2));
+            if (r.nextDouble() < 0.50) add(it, "unbreaking", lv(r, 3, hi));
+            if (r.nextDouble() < 0.15) add(it, "infinity", 1); else if (r.nextDouble() < 0.20) add(it, "mending", 1);
+            if (r.nextDouble() < 0.12) add(it, "flame", 1);
+            if (r.nextDouble() < 0.12) add(it, "punch", 1 + r.nextInt(2));
         } else if (m == CROSSBOW) {
             add(it, "quick_charge", lv(r, 3, hi));
-            if (r.nextDouble() < 0.30) add(it, "multishot", 1); else if (r.nextDouble() < 0.4) add(it, "piercing", lv(r, 4, hi));
-            add(it, "unbreaking", lv(r, 3, hi));
-            if (r.nextDouble() < 0.5) add(it, "mending", 1);
+            if (r.nextDouble() < 0.15) add(it, "multishot", 1); else if (r.nextDouble() < 0.25) add(it, "piercing", lv(r, 4, hi));
+            if (r.nextDouble() < 0.50) add(it, "unbreaking", lv(r, 3, hi));
+            if (r.nextDouble() < 0.20) add(it, "mending", 1);
         } else {
-            add(it, "unbreaking", lv(r, 3, true));
-            if (r.nextDouble() < 0.55) add(it, "mending", 1);
+            if (r.nextDouble() < 0.60) add(it, "unbreaking", lv(r, 3, false));
+            if (r.nextDouble() < 0.20) add(it, "mending", 1);
         }
     }
 
@@ -175,10 +174,11 @@ final class Loot {
             int n = 1 + (r.nextDouble() < 0.25 ? 1 : 0);
             for (int i = 0; i < n; i++) {
                 String[] be = BOOK_ENCH[r.nextInt(BOOK_ENCH.length)];
+                if (be[0].equals("mending") && r.nextDouble() < 0.75) be = BOOK_ENCH[1 + r.nextInt(BOOK_ENCH.length - 1)];
                 Enchantment en = enc(be[0]);
                 if (en == null) continue;
                 int max = Integer.parseInt(be[1]);
-                meta.addStoredEnchant(en, Math.max(1 + r.nextInt(max), 1 + r.nextInt(max)), true);
+                meta.addStoredEnchant(en, 1 + r.nextInt(max), true);
             }
             b.setItemMeta(meta);
         }
@@ -192,13 +192,14 @@ final class Loot {
         if (!isGear(m)) return it;
         int max = m.getMaxDurability();
         if (max > 0 && it.getItemMeta() instanceof Damageable d) {
-            double frac = worn ? 0.55 + 0.42 * r.nextDouble() : 0.05 + 0.80 * r.nextDouble();
+            double frac = worn ? 0.55 + 0.42 * r.nextDouble()
+                : m == ELYTRA ? 0.40 + 0.55 * r.nextDouble() : 0.25 + 0.70 * r.nextDouble();
             d.setDamage(Math.min(max - 1, (int) (max * frac)));
             it.setItemMeta(d);
         }
         String n = m.name();
-        double chance = n.startsWith("NETHERITE") ? 0.95 : n.startsWith("DIAMOND") ? 0.85
-            : (n.startsWith("IRON") || n.startsWith("CHAINMAIL")) ? 0.50 : (m == ELYTRA || m == BOW || m == CROSSBOW) ? 0.65 : 0.25;
+        double chance = n.startsWith("NETHERITE") ? 0.65 : n.startsWith("DIAMOND") ? 0.50
+            : (n.startsWith("IRON") || n.startsWith("CHAINMAIL")) ? 0.25 : (m == ELYTRA || m == BOW || m == CROSSBOW) ? 0.35 : 0.12;
         if (worn) chance *= 0.15;
         if (r.nextDouble() < chance) enchant(it, m, r);
         return it;
@@ -220,6 +221,36 @@ final class Loot {
         return l.get(0);
     }
 
+    /** Batas jumlah per container untuk item langka/kuat. */
+    private static int capFor(Material m, Random r) {
+        String n = m.name();
+        if (n.startsWith("NETHERITE_") && !n.equals("NETHERITE_INGOT") && !n.equals("NETHERITE_SCRAP")) return 1 + r.nextInt(2);
+        switch (n) {
+            case "ELYTRA": return 1 + r.nextInt(2);
+            case "ENCHANTED_GOLDEN_APPLE":
+            case "TOTEM_OF_UNDYING": return 2 + r.nextInt(3);
+            case "NETHERITE_INGOT": return 2 + r.nextInt(3);
+            case "NETHERITE_SCRAP":
+            case "ANCIENT_DEBRIS": return 3 + r.nextInt(4);
+            case "DIAMOND_BLOCK": return 2 + r.nextInt(3);
+            case "DIAMOND": return 8 + r.nextInt(12);
+            case "EMERALD": return 8 + r.nextInt(16);
+            case "GOLD_BLOCK": return 4 + r.nextInt(6);
+            case "IRON_BLOCK": return 6 + r.nextInt(8);
+            case "ENCHANTED_BOOK": return 3 + r.nextInt(5);
+            case "GOLDEN_APPLE": return 6 + r.nextInt(10);
+            case "ENDER_PEARL": return 8 + r.nextInt(9);
+            case "EXPERIENCE_BOTTLE":
+            case "FIREWORK_ROCKET": return 16 + r.nextInt(24);
+            case "TNT": return 16 + r.nextInt(17);
+            case "ENDER_CHEST": return 1 + r.nextInt(2);
+            default: break;
+        }
+        if (n.startsWith("DIAMOND_") && isGear(m)) return 3 + r.nextInt(4);
+        if (isGear(m)) return 5 + r.nextInt(6);
+        return Integer.MAX_VALUE;
+    }
+
     /** Isi container dengan SATU jenis item saja (stack penuh berjejer / gear sejenis). Mengembalikan jenis item. */
     static Material fillWith(Inventory inv, Material m, Random r) {
         int size = inv.getSize();
@@ -228,9 +259,12 @@ final class Loot {
             ? Math.max(3, (int) (size * (0.5 + 0.5 * r.nextDouble())))
             : Math.max(4, 6 + r.nextInt(Math.max(1, size - 5)));
         slots = Math.min(slots, size);
-        for (int i = 0; i < slots; i++) {
-            int amt = max > 1 ? (i == slots - 1 ? 1 + r.nextInt(max) : max) : 1;
+        int want = max > 1 ? (slots - 1) * max + 1 + r.nextInt(max) : slots;
+        int total = Math.min(want, capFor(m, r));
+        for (int i = 0; i < size && total > 0; i++) {
+            int amt = Math.min(max, total);
             inv.setItem(i, makeItem(m, amt, r, false));
+            total -= amt;
         }
         return m;
     }

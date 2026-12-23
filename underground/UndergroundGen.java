@@ -15,7 +15,7 @@ import java.util.concurrent.CompletableFuture;
 
 public final class UndergroundGen extends JavaPlugin implements Listener, TabExecutor {
     private static final StructureType[] ORDER = {
-        StructureType.BIG_BASE, StructureType.MEGA_CANE, StructureType.MEGA_CROP, StructureType.HALL, StructureType.ARMORY,
+        StructureType.NEST, StructureType.BIG_BASE, StructureType.TNT_FARM, StructureType.IRON_FARM, StructureType.MEGA_CANE, StructureType.MEGA_CROP, StructureType.HALL, StructureType.ARMORY,
         StructureType.FARM_MEGA, StructureType.LIBRARY, StructureType.ARMORY_BASE, StructureType.LIBRARY_BASE,
         StructureType.FARM_BIG, StructureType.RAIDED,
         StructureType.BASE, StructureType.STASH, StructureType.FARM_BASIC
