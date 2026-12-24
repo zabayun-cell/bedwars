@@ -1,33 +1,33 @@
 config-version: 2
 
-# Format warna pakai MiniMessage: <gold>, <green>, <red>, dst.
+# Colors use MiniMessage format: <gold>, <green>, <red>, etc.
 prefix: "<gold>[Market]</gold> "
 
 sell:
-  # Harga jual untuk item yang tidak ada di prices.yml (mis. item baru dari update Minecraft)
+  # Sell price for items not listed in prices.yml (e.g. new items from a Minecraft update)
   default-price: 2
-  # Item yang rusak (durability berkurang) dihargai lebih murah
+  # Damaged items (reduced durability) sell for less
   scale-by-durability: true
-  # /sell all ikut menjual hotbar?
+  # Should /sell all include the hotbar?
   all-includes-hotbar: false
-  # /sell all melewati item yang di-enchant / dikasih nama (pakai /sell hand buat jual itu)
+  # /sell all skips enchanted / renamed items (use /sell hand to sell those)
   protect-enchanted-in-sellall: true
-  # Item yang TIDAK boleh dijual lewat /sell (isi nama Material), contoh: [BEDROCK]
+  # Items that can NOT be sold via /sell (Material names), e.g. [BEDROCK]
   blacklist: []
-  # Harga tiap item ada di prices.yml (edit di sana, lalu /shop reload)
+  # Each item's price is in prices.yml (edit it there, then run /shop reload)
 
 shop:
-  # Semua harga di shop.yml dikali angka ini (1.0 = harga apa adanya). Naikkan kalau shop terasa murah.
+  # All prices in shop.yml are multiplied by this number (1.0 = as written). Raise it if the shop feels too cheap.
   price-multiplier: 1.0
-  # Harga beli minimal = harga jual x angka ini (anti mesin duit). Harga yang lebih murah dinaikkan otomatis.
+  # Minimum buy price = sell price x this number (anti money-farming). Cheaper prices are raised automatically.
   min-markup: 2.0
 
 auction:
   duration-hours: 48
-  max-listings-per-player: 10   # maksimal 45
+  max-listings-per-player: 10   # maximum 45
   min-price: 1
   max-price: 1000000000
-  # Dipotong dari uang penjual saat barang terjual
+  # Deducted from the seller's money when an item sells
   sales-tax-percent: 5
-  # Dibayar di muka saat pasang listing (0 = gratis)
+  # Paid upfront when creating a listing (0 = free)
   listing-fee-percent: 0

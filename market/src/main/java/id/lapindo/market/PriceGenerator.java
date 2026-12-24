@@ -445,9 +445,9 @@ final class PriceGenerator {
     static List<String> write(File file) throws IOException {
         YamlConfiguration y = new YamlConfiguration();
         y.options().setHeader(List.of(
-                "Harga jual per 1 item untuk /sell. Edit angkanya lalu jalankan /shop reload.",
-                "Angka 0 = item tidak bisa dijual.",
-                "Item yang harganya cuma perkiraan ada di daftar prices-estimated.txt. Cek dan sesuaikan."));
+                "Sell price per 1 item for /sell. Edit the numbers, then run /shop reload.",
+                "A value of 0 = the item cannot be sold.",
+                "Items with only estimated prices are listed in prices-estimated.txt. Review and adjust them."));
         y.set("version", VERSION);
         TreeMap<String, Double> all = new TreeMap<>();
         List<String> guessed = new ArrayList<>();

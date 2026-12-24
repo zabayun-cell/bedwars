@@ -53,12 +53,12 @@ public final class ShopManager {
             for (String key : items.getKeys(false)) {
                 Material m = Material.matchMaterial(key);
                 if (m == null || m.isAir() || !m.isItem()) {
-                    plugin.getLogger().warning("shop.yml: item tidak dikenal '" + key + "' di kategori " + id + ", dilewati.");
+                    plugin.getLogger().warning("shop.yml: unknown item '" + key + "' in category " + id + ", skipped.");
                     continue;
                 }
                 double price = items.getDouble(key, -1);
                 if (price <= 0) {
-                    plugin.getLogger().warning("shop.yml: harga " + key + " tidak valid, dilewati.");
+                    plugin.getLogger().warning("shop.yml: invalid price for " + key + ", skipped.");
                     continue;
                 }
                 price = Util.round2(price * mult);
@@ -75,10 +75,10 @@ public final class ShopManager {
                 total += list.size();
             }
         }
-        plugin.getLogger().info("Shop: " + total + " item di " + categories.size() + " kategori dimuat.");
+        plugin.getLogger().info("Shop: " + total + " items in " + categories.size() + " categories loaded.");
         if (!raised.isEmpty()) {
-            plugin.getLogger().warning("Shop: harga " + raised.size() + " item dinaikkan otomatis karena kurang dari "
-                    + markup + "x harga jual: " + String.join(", ", raised.subList(0, Math.min(raised.size(), 15)))
+            plugin.getLogger().warning("Shop: prices of " + raised.size() + " items were raised automatically because they were below "
+                    + markup + "x the sell price: " + String.join(", ", raised.subList(0, Math.min(raised.size(), 15)))
                     + (raised.size() > 15 ? ", ..." : ""));
         }
     }
@@ -86,19 +86,19 @@ public final class ShopManager {
     public void buy(Player p, Entry e, int qty) {
         Economy eco = plugin.economy();
         if (eco == null) {
-            plugin.msg(p, "<red>Plugin ekonomi belum aktif.");
+            plugin.msg(p, "<red>Economy plugin is not enabled yet.");
             return;
         }
         qty = Math.max(1, Math.min(qty, e.material().getMaxStackSize()));
         double cost = Util.round2(e.price() * qty);
 
         if (!eco.has(p, cost)) {
-            plugin.msg(p, "<red>Duit lo kurang. Butuh <white>" + plugin.money(cost) + "<red>.");
+            plugin.msg(p, "<red>You do not have enough money. You need <white>" + plugin.money(cost) + "<red>.");
             return;
         }
         EconomyResponse r = eco.withdrawPlayer(p, cost);
         if (!r.transactionSuccess()) {
-            plugin.msg(p, "<red>Pembayaran gagal.");
+            plugin.msg(p, "<red>Payment failed.");
             return;
         }
 
@@ -109,11 +109,11 @@ public final class ShopManager {
             double refund = Util.round2(e.price() * leftover);
             eco.depositPlayer(p, refund);
             cost = Util.round2(cost - refund);
-            plugin.msg(p, "<yellow>Inventory penuh, " + leftover + " item tidak jadi dibeli (duit dikembalikan).");
+            plugin.msg(p, "<yellow>Inventory full, " + leftover + " item(s) were not bought (money refunded).");
         }
         if (given > 0) {
-            plugin.msg(p, "<green>Beli <white>" + given + "x " + Util.pretty(e.material())
-                    + "<green> seharga <white>" + plugin.money(cost) + "<green>.");
+            plugin.msg(p, "<green>Bought <white>" + given + "x " + Util.pretty(e.material())
+                    + "<green> for <white>" + plugin.money(cost) + "<green>.");
         }
     }
 }

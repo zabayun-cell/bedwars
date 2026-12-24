@@ -24,12 +24,12 @@ public final class SellCommand implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player p)) {
-            sender.sendMessage("Command ini hanya untuk pemain.");
+            sender.sendMessage("This command is for players only.");
             return true;
         }
         Economy eco = plugin.economy();
         if (eco == null) {
-            plugin.msg(p, "<red>Plugin ekonomi belum aktif.");
+            plugin.msg(p, "<red>Economy plugin is not enabled yet.");
             return true;
         }
         SellManager sm = plugin.sell();
@@ -37,14 +37,14 @@ public final class SellCommand implements TabExecutor {
         if (cmd.getName().equalsIgnoreCase("worth")) {
             ItemStack hand = p.getInventory().getItemInMainHand();
             if (hand.getType().isAir()) {
-                plugin.msg(p, "<red>Pegang item dulu.");
+                plugin.msg(p, "<red>Hold an item first.");
             } else if (sm.holdsContents(hand)) {
-                plugin.msg(p, "<red>Kosongkan isi item ini dulu sebelum dijual.");
+                plugin.msg(p, "<red>Empty this item first before selling it.");
             } else if (sm.unitPrice(hand) <= 0) {
-                plugin.msg(p, "<red>Item ini tidak bisa dijual.");
+                plugin.msg(p, "<red>This item cannot be sold.");
             } else {
-                plugin.msg(p, "<gray>Harga jual: <green>" + plugin.money(Util.round2(sm.unitPrice(hand)))
-                        + " <gray>/ item, stack ini: <green>" + plugin.money(sm.stackValue(hand)));
+                plugin.msg(p, "<gray>Sell price: <green>" + plugin.money(Util.round2(sm.unitPrice(hand)))
+                        + " <gray>/ item, this stack: <green>" + plugin.money(sm.stackValue(hand)));
             }
             return true;
         }
@@ -56,7 +56,7 @@ public final class SellCommand implements TabExecutor {
         switch (args[0].toLowerCase()) {
             case "hand" -> sellHand(p, eco, sm);
             case "all" -> sellAll(p, eco, sm);
-            default -> plugin.msg(p, "<gray>Pakai: <white>/sell<gray> (menu), <white>/sell hand<gray>, <white>/sell all");
+            default -> plugin.msg(p, "<gray>Usage: <white>/sell<gray> (menu), <white>/sell hand<gray>, <white>/sell all");
         }
         return true;
     }
@@ -64,28 +64,28 @@ public final class SellCommand implements TabExecutor {
     private void sellHand(Player p, Economy eco, SellManager sm) {
         ItemStack hand = p.getInventory().getItemInMainHand();
         if (hand.getType().isAir()) {
-            plugin.msg(p, "<red>Pegang item yang mau dijual.");
+            plugin.msg(p, "<red>Hold the item you want to sell.");
             return;
         }
         if (sm.holdsContents(hand)) {
-            plugin.msg(p, "<red>Item ini ada isinya. Kosongkan dulu biar isinya tidak hilang.");
+            plugin.msg(p, "<red>This item has contents. Empty it first so they are not lost.");
             return;
         }
         double total = sm.stackValue(hand);
         if (total <= 0) {
-            plugin.msg(p, "<red>Item ini tidak bisa dijual.");
+            plugin.msg(p, "<red>This item cannot be sold.");
             return;
         }
         EconomyResponse r = eco.depositPlayer(p, total);
         if (!r.transactionSuccess()) {
-            plugin.msg(p, "<red>Gagal menambah duit, item tidak jadi dijual.");
+            plugin.msg(p, "<red>Failed to deposit money; the item was not sold.");
             return;
         }
         int amount = hand.getAmount();
         Material type = hand.getType();
         p.getInventory().setItemInMainHand(new ItemStack(Material.AIR));
-        plugin.msg(p, "<green>Jual <white>" + amount + "x " + Util.pretty(type)
-                + "<green> dapat <white>" + plugin.money(total) + "<green>.");
+        plugin.msg(p, "<green>Sold <white>" + amount + "x " + Util.pretty(type)
+                + "<green> for <white>" + plugin.money(total) + "<green>.");
     }
 
     private void sellAll(Player p, Economy eco, SellManager sm) {
@@ -121,19 +121,19 @@ public final class SellCommand implements TabExecutor {
 
         total = Util.round2(total);
         if (slots.isEmpty() || total <= 0) {
-            plugin.msg(p, "<red>Tidak ada item yang bisa dijual.");
+            plugin.msg(p, "<red>You have no sellable items.");
             return;
         }
         EconomyResponse r = eco.depositPlayer(p, total);
         if (!r.transactionSuccess()) {
-            plugin.msg(p, "<red>Gagal menambah duit, item tidak jadi dijual.");
+            plugin.msg(p, "<red>Failed to deposit money; the item was not sold.");
             return;
         }
         for (int i : slots) contents[i] = null;
         inv.setStorageContents(contents);
 
-        plugin.msg(p, "<green>Jual <white>" + count + "<green> item dapat <white>" + plugin.money(total) + "<green>."
-                + (skipped > 0 ? " <gray>(" + skipped + " stack dilewati: di-enchant/ada nama/ada isi. Pakai /sell hand.)" : ""));
+        plugin.msg(p, "<green>Sold <white>" + count + "<green> items for <white>" + plugin.money(total) + "<green>."
+                + (skipped > 0 ? " <gray>(" + skipped + " stacks skipped: enchanted/named/has contents. Use /sell hand.)" : ""));
     }
 
     @Override

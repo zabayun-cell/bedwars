@@ -5,7 +5,7 @@ api-version: '26.3'
 commands:
   jumpscare:
     description: Jumpscare
-    usage: /jumpscare <pemain|tes|on|off|pack>
+    usage: /jumpscare <player|test|on|off|pack>
 permissions:
   jumpscare.admin:
     default: op

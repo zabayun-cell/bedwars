@@ -176,7 +176,7 @@ public class BedWars extends JavaPlugin implements Listener {
                 p.setFlying(false);
                 p.setAllowFlight(false);
                 p.setFallDistance(0f);
-                p.sendMessage(ChatColor.RED + "Gak boleh terbang pas main mini game.");
+                p.sendMessage(ChatColor.RED + "You cannot fly during a mini game.");
             }
         }, 1L, 2L);
     }
@@ -222,7 +222,7 @@ public class BedWars extends JavaPlugin implements Listener {
         }
         if (command.getName().equals("gacha")) {
             if (sender instanceof Player gp) gacha.open(gp);
-            else sender.sendMessage("Hanya untuk pemain.");
+            else sender.sendMessage("Players only.");
             return true;
         }
         if (command.getName().equals("sambutan")) {
@@ -242,7 +242,7 @@ public class BedWars extends JavaPlugin implements Listener {
             return true;
         }
         if (!(sender instanceof Player p)) {
-            sender.sendMessage("Command ini cuma buat player.");
+            sender.sendMessage("This command is for players only.");
             return true;
         }
         if (command.getName().equals("tv")) {
@@ -298,15 +298,15 @@ public class BedWars extends JavaPlugin implements Listener {
             case "leave" -> leave(p);
             case "stop", "buildarena" -> {
                 if (!p.hasPermission("bedwars.admin")) {
-                    p.sendMessage(ChatColor.RED + "Khusus admin.");
+                    p.sendMessage(ChatColor.RED + "Admins only.");
                 } else if (sub.equals("stop")) {
                     endGame(null);
                     soloQueue.clear();
                     teamQueue.clear();
                     countdown = -1;
-                    p.sendMessage("Game dan antrean dihentikan.");
+                    p.sendMessage("Game and queues stopped.");
                 } else if (running) {
-                    p.sendMessage(ChatColor.RED + "Game lagi jalan.");
+                    p.sendMessage(ChatColor.RED + "A game is already running.");
                 } else {
                     buildArena(p);
                 }
@@ -354,7 +354,7 @@ public class BedWars extends JavaPlugin implements Listener {
 
     private void openGames(Player p) {
         if (isPlaying(p.getUniqueId())) {
-            p.sendMessage(ChatColor.RED + "Kamu lagi main. /bedwars leave buat keluar.");
+            p.sendMessage(ChatColor.RED + "You are in a game. Use /bedwars leave to quit.");
             return;
         }
         GamesHolder holder = new GamesHolder();
@@ -367,29 +367,29 @@ public class BedWars extends JavaPlugin implements Listener {
                     : slot % 2 == 0 ? Material.PURPLE_STAINED_GLASS_PANE : Material.MAGENTA_STAINED_GLASS_PANE;
             menu.setItem(slot, icon(pane, " "));
         }
-        menu.setItem(4, glow(Material.NETHER_STAR, ChatColor.YELLOW + "" + ChatColor.BOLD + "PILIH GAME",
-                "Klik game buat ikut antre", "Lihat juara: /leaderboard <game>"));
+        menu.setItem(4, glow(Material.NETHER_STAR, ChatColor.YELLOW + "" + ChatColor.BOLD + "CHOOSE A GAME",
+                "Click a game to join its queue", "See the champions: /leaderboard <game>"));
 
-        menu.setItem(10, game(Material.RED_BED, ChatColor.RED, "BED WARS", "Lindungi bed, hancurin bed lawan",
-                "2-8 player", soloQueue.size() + teamQueue.size(), running));
-        menu.setItem(12, game(Material.END_CRYSTAL, ChatColor.LIGHT_PURPLE, "CRYSTAL PVP", "Duel crystal, 1v1 atau FFA",
-                "2-8 player", cpvp.queued(), cpvp.isRunning()));
-        menu.setItem(14, game(Material.LEAD, ChatColor.AQUA, "KUCING-KUCINGAN", "Jangan jadi kucing pas waktu habis",
-                "2-5 player", kejar.queued(), kejar.isRunning()));
-        menu.setItem(16, game(Material.FIRE_CHARGE, ChatColor.RED, "FIERY FOOTWORK", "Hindari tembakan Blaze, jangan jatuh",
-                "2-5 player", fiery.queued(), fiery.isRunning()));
-        menu.setItem(20, game(Material.BEDROCK, ChatColor.GOLD, "PILLAR OF FORTUNE", "Item acak tiap 5 detik",
-                "2-8 player", pof.queued(), pof.isRunning()));
-        menu.setItem(22, game(Material.OAK_SIGN, ChatColor.GREEN, "STAND ON THE LETTER", "Cari block sesuai huruf",
-                "2-8 player", huruf.queued(), huruf.isRunning()));
-        menu.setItem(24, game(Material.MUD, ChatColor.YELLOW, "RAJA LUMPUR", "Keroyok bos lumpur",
-                "1-5 player", boss.queued(), boss.isRunning()));
+        menu.setItem(10, game(Material.RED_BED, ChatColor.RED, "BED WARS", "Protect your bed, destroy your enemies' beds",
+                "2-8 players", soloQueue.size() + teamQueue.size(), running));
+        menu.setItem(12, game(Material.END_CRYSTAL, ChatColor.LIGHT_PURPLE, "CRYSTAL PVP", "Crystal duels, 1v1 or FFA",
+                "2-8 players", cpvp.queued(), cpvp.isRunning()));
+        menu.setItem(14, game(Material.LEAD, ChatColor.AQUA, "TAG", "Do not be the cat when time runs out",
+                "2-5 players", kejar.queued(), kejar.isRunning()));
+        menu.setItem(16, game(Material.FIRE_CHARGE, ChatColor.RED, "FIERY FOOTWORK", "Dodge the Blaze shots, do not fall",
+                "2-5 players", fiery.queued(), fiery.isRunning()));
+        menu.setItem(20, game(Material.BEDROCK, ChatColor.GOLD, "PILLAR OF FORTUNE", "Random item every 5 seconds",
+                "2-8 players", pof.queued(), pof.isRunning()));
+        menu.setItem(22, game(Material.OAK_SIGN, ChatColor.GREEN, "STAND ON THE LETTER", "Find the block that matches the letter",
+                "2-8 players", huruf.queued(), huruf.isRunning()));
+        menu.setItem(24, game(Material.MUD, ChatColor.YELLOW, "MUD KING", "Team up against the mud boss",
+                "1-5 players", boss.queued(), boss.isRunning()));
 
-        menu.setItem(31, game(Material.PAINTING, ChatColor.LIGHT_PURPLE, "LOMBA BUILD", "Bangun sesuai tema, saling nilai",
-                "2-8 player", lomba.queued(), lomba.isRunning()));
+        menu.setItem(31, game(Material.PAINTING, ChatColor.LIGHT_PURPLE, "BUILD BATTLE", "Build to the theme and rate each other",
+                "2-8 players", lomba.queued(), lomba.isRunning()));
 
-        menu.setItem(39, icon(Material.HOPPER, ChatColor.RED + "Keluar antrean"));
-        menu.setItem(41, icon(Material.BARRIER, ChatColor.RED + "Tutup"));
+        menu.setItem(39, icon(Material.HOPPER, ChatColor.RED + "Leave queue"));
+        menu.setItem(41, icon(Material.BARRIER, ChatColor.RED + "Close"));
         p.openInventory(menu);
     }
 
@@ -403,9 +403,9 @@ public class BedWars extends JavaPlugin implements Listener {
 
     private ItemStack game(Material material, ChatColor color, String name, String about, String size,
                            int queue, boolean busy) {
-        return glow(material, color + "" + ChatColor.BOLD + name, about, size, "Antre: " + queue,
-                busy ? ChatColor.RED + "Lagi dimainin" : ChatColor.GREEN + "Arena kosong",
-                ChatColor.YELLOW + "Klik buat main");
+        return glow(material, color + "" + ChatColor.BOLD + name, about, size, "Queue: " + queue,
+                busy ? ChatColor.RED + "In progress" : ChatColor.GREEN + "Arena free",
+                ChatColor.YELLOW + "Click to play");
     }
 
     private void gamesClick(Player p, int slot) {
@@ -420,7 +420,7 @@ public class BedWars extends JavaPlugin implements Listener {
             case 31 -> () -> closeThen(p, () -> lomba.join(p));
             case 39 -> () -> closeThen(p, () -> {
                 dequeueAll(p.getUniqueId());
-                p.sendMessage("Kamu keluar dari antrean.");
+                p.sendMessage("You left the queue.");
             });
             case 41 -> p::closeInventory;
             default -> null;
@@ -435,17 +435,17 @@ public class BedWars extends JavaPlugin implements Listener {
 
     private void openMenu(Player p) {
         if (players.containsKey(p.getUniqueId())) {
-            p.sendMessage(ChatColor.RED + "Kamu lagi main. /bedwars leave buat keluar.");
+            p.sendMessage(ChatColor.RED + "You are in a game. Use /bedwars leave to quit.");
             return;
         }
         MenuHolder holder = new MenuHolder();
         holder.inventory = Bukkit.createInventory(holder, 9, "Bed Wars");
-        String status = running ? "Arena lagi dipakai" : "Arena kosong";
+        String status = running ? "Arena in use" : "Arena free";
         holder.inventory.setItem(2, icon(Material.IRON_SWORD, ChatColor.GREEN + "SOLO",
-                "Semua lawan semua, 2-4 player", "Antre: " + soloQueue.size(), status));
+                "Free for all, 2-4 players", "Queue: " + soloQueue.size(), status));
         holder.inventory.setItem(4, icon(Material.SHIELD, ChatColor.AQUA + "TEAM",
-                "Merah vs Biru, sampai 4 lawan 4", "Mulai kalau minimal 4 player", "Antre: " + teamQueue.size()));
-        holder.inventory.setItem(6, icon(Material.BARRIER, ChatColor.RED + "Keluar antrean"));
+                "Red vs Blue, up to 4 vs 4", "Starts with at least 4 players", "Queue: " + teamQueue.size()));
+        holder.inventory.setItem(6, icon(Material.BARRIER, ChatColor.RED + "Leave queue"));
         p.openInventory(holder.inventory);
     }
 
@@ -466,19 +466,19 @@ public class BedWars extends JavaPlugin implements Listener {
         soloQueue.remove(p.getUniqueId());
         teamQueue.remove(p.getUniqueId());
         if (slot == 6) {
-            p.sendMessage("Kamu keluar dari antrean.");
+            p.sendMessage("You left the queue.");
             return;
         }
         if (getConfig().getInt("arena-version") != ARENA_VERSION) {
-            p.sendMessage(ChatColor.RED + "Arena belum ada. Admin ketik /bedwars buildarena dulu.");
+            p.sendMessage(ChatColor.RED + "The arena does not exist yet. An admin must run /bedwars buildarena first.");
             return;
         }
         Set<UUID> queue = slot == 2 ? soloQueue : teamQueue;
         cpvp.dequeue(p.getUniqueId());
         dequeueKejar(p.getUniqueId());
         queue.add(p.getUniqueId());
-        Bukkit.broadcastMessage(ChatColor.GOLD + "[BedWars] " + p.getName() + " nyari lawan "
-                + (slot == 2 ? "SOLO" : "TEAM") + " (" + queue.size() + "). Ketik /bedwars buat ikut!");
+        Bukkit.broadcastMessage(ChatColor.GOLD + "[BedWars] " + p.getName() + " is looking for opponents: "
+                + (slot == 2 ? "SOLO" : "TEAM") + " (" + queue.size() + "). Type /bedwars to join!");
     }
 
     private void leave(Player p) {
@@ -486,14 +486,14 @@ public class BedWars extends JavaPlugin implements Listener {
         boolean queued = soloQueue.remove(id);
         queued |= teamQueue.remove(id);
         if (!players.containsKey(id)) {
-            if (queued && p.isOnline()) p.sendMessage("Kamu keluar dari antrean.");
+            if (queued && p.isOnline()) p.sendMessage("You left the queue.");
             return;
         }
         players.remove(id);
         eliminated.remove(id);
         respawning.remove(id);
         restore(p);
-        broadcast(p.getName() + " keluar.");
+        broadcast(p.getName() + " left.");
         checkWin();
     }
 
@@ -514,12 +514,12 @@ public class BedWars extends JavaPlugin implements Listener {
     private void buildArena(Player p) {
         World w = p.getWorld();
         if (w.getEnvironment() != World.Environment.NORMAL) {
-            p.sendMessage(ChatColor.RED + "Jalankan di overworld.");
+            p.sendMessage(ChatColor.RED + "Run this in the overworld.");
             return;
         }
         // dari atas bisa jatuh pas arena dibongkar
         if (p.getLocation().getY() > 160) {
-            p.sendMessage(ChatColor.RED + "Turun ke tanah dulu, baru ketik lagi.");
+            p.sendMessage(ChatColor.RED + "Get down to the ground first, then run this again.");
             return;
         }
         // arena lama (versi mana pun) dibongkar dan dibangun ulang di tempat yang sama
@@ -531,7 +531,7 @@ public class BedWars extends JavaPlugin implements Listener {
         if (old != null && (old.getWorld() != w
                 || Math.abs(p.getLocation().getX() - old.getX()) > 80
                 || Math.abs(p.getLocation().getZ() - old.getZ()) > 80)) {
-            p.sendMessage(ChatColor.RED + "Arena lama ada di X " + old.getBlockX() + " Z " + old.getBlockZ() + ". Ke sana dulu.");
+            p.sendMessage(ChatColor.RED + "The old arena is at X " + old.getBlockX() + " Z " + old.getBlockZ() + ". Go there first.");
             return;
         }
         int x = old != null ? old.getBlockX() : p.getLocation().getBlockX();
@@ -545,7 +545,7 @@ public class BedWars extends JavaPlugin implements Listener {
                     boolean ours = old != null && Math.abs(dx) <= oldBox[0]
                             && dy >= oldBox[1] && dy <= oldBox[2] && Math.abs(dz) <= oldBox[3];
                     if (!ours && !w.getBlockAt(x + dx, y + dy, z + dz).isEmpty()) {
-                        p.sendMessage(ChatColor.RED + "Area di atas sini kepake block lain. Pindah dulu yang jauh.");
+                        p.sendMessage(ChatColor.RED + "The area above here is occupied by other blocks. Move far away first.");
                         return;
                     }
                 }
@@ -564,7 +564,7 @@ public class BedWars extends JavaPlugin implements Listener {
         base(w, x, y, z, Team.GREEN, BlockFace.NORTH);
         base(w, x, y, z, Team.YELLOW, BlockFace.SOUTH);
         saveConfig();
-        p.sendMessage(ChatColor.GREEN + "Arena jadi! Player tinggal ketik /bedwars.");
+        p.sendMessage(ChatColor.GREEN + "Arena ready! Players can now type /bedwars.");
     }
 
     private void clearArena(World w, int x, int y, int z, int[] box) {
@@ -817,7 +817,7 @@ public class BedWars extends JavaPlugin implements Listener {
         if (running) return;
         if (countdown >= 0 && (countdownSolo ? soloQueue.size() < 2 : teamQueue.size() < 4)) {
             countdown = -1;
-            Bukkit.broadcastMessage(ChatColor.RED + "[BedWars] Player kurang, hitung mundur batal.");
+            Bukkit.broadcastMessage(ChatColor.RED + "[BedWars] Not enough players, countdown cancelled.");
         }
         if (countdown < 0) {
             if (soloQueue.size() >= 2) countdownSolo = true;
@@ -836,7 +836,7 @@ public class BedWars extends JavaPlugin implements Listener {
         if (countdown == 30 || countdown == 20 || countdown == 10 || countdown <= 5) {
             for (UUID id : queue) {
                 Player p = Bukkit.getPlayer(id);
-                if (p != null) p.sendMessage(ChatColor.YELLOW + "Game mulai dalam " + countdown + " detik...");
+                if (p != null) p.sendMessage(ChatColor.YELLOW + "Game starts in " + countdown + " seconds...");
             }
         }
         countdown--;
@@ -866,14 +866,14 @@ public class BedWars extends JavaPlugin implements Listener {
             players.put(id, team);
             aliveBeds.add(team);
             spawnPlayer(p);
-            p.sendMessage("Kamu tim " + team.chat + team.name());
+            p.sendMessage("You are on team " + team.chat + team.name());
         }
         for (Team t : aliveBeds) {
             for (Block b : bedBlocks(bedOf(t).getBlock())) {
                 bedBackup.put(b.getLocation(), b.getBlockData().clone());
             }
         }
-        broadcast(ChatColor.GREEN + "Game mulai!");
+        broadcast(ChatColor.GREEN + "Game started!");
     }
 
     void won(String game, Collection<UUID> winners) {
@@ -886,7 +886,7 @@ public class BedWars extends JavaPlugin implements Listener {
                     .filter(entry -> entry.getValue() == winner).map(Map.Entry::getKey).toList());
         }
         if (winner != null) {
-            Bukkit.broadcastMessage(winner.chat + "Tim " + winner.name() + " menang Bed Wars!");
+            Bukkit.broadcastMessage(winner.chat + "Team " + winner.name() + " won Bed Wars!");
         }
         if (running) {
             placed.forEach(l -> l.getBlock().setType(Material.AIR, false));
@@ -936,12 +936,12 @@ public class BedWars extends JavaPlugin implements Listener {
         p.teleport(spawnOf(team).clone().add(0, 10, 0));
         if (!aliveBeds.contains(team)) {
             eliminated.add(id);
-            broadcast(team.chat + p.getName() + " tereliminasi!");
+            broadcast(team.chat + p.getName() + " was eliminated!");
             checkWin();
             return;
         }
         respawning.add(id);
-        p.sendMessage("Respawn dalam 5 detik...");
+        p.sendMessage("Respawning in 5 seconds...");
         Bukkit.getScheduler().runTaskLater(this, () -> {
             if (running && respawning.remove(id) && p.isOnline()) spawnPlayer(p);
         }, 100L);
@@ -1035,7 +1035,7 @@ public class BedWars extends JavaPlugin implements Listener {
             Offer o = offers.get(i);
             ItemStack icon = new ItemStack(o.item() == null ? team.wool() : o.item(), o.amount());
             ItemMeta meta = icon.getItemMeta();
-            meta.setLore(List.of(ChatColor.GRAY + "Harga: " + o.price() + " " + o.currency().name()));
+            meta.setLore(List.of(ChatColor.GRAY + "Price: " + o.price() + " " + o.currency().name()));
             icon.setItemMeta(meta);
             holder.inventory.setItem(i, icon);
         }
@@ -1067,7 +1067,7 @@ public class BedWars extends JavaPlugin implements Listener {
         if (slot < 0 || slot >= offers.size() || team == null) return;
         Offer o = offers.get(slot);
         if (!p.getInventory().containsAtLeast(new ItemStack(o.currency()), o.price())) {
-            p.sendMessage(ChatColor.RED + "Resource kurang.");
+            p.sendMessage(ChatColor.RED + "Not enough resources.");
             return;
         }
         p.getInventory().removeItem(new ItemStack(o.currency(), o.price()));
@@ -1128,12 +1128,12 @@ public class BedWars extends JavaPlugin implements Listener {
             Location bed = bedOf(t);
             if (parts.stream().noneMatch(b -> b.getLocation().equals(bed))) continue;
             if (players.get(p.getUniqueId()) == t) {
-                p.sendMessage(ChatColor.RED + "Itu bed tim kamu!");
+                p.sendMessage(ChatColor.RED + "That is your own team's bed!");
                 return;
             }
             aliveBeds.remove(t);
             parts.forEach(b -> b.setType(Material.AIR, false));
-            broadcast(t.chat + "Bed tim " + t.name() + " dihancurin " + p.getName() + "!");
+            broadcast(t.chat + "Team " + t.name() + "'s bed was destroyed by " + p.getName() + "!");
         }
     }
 

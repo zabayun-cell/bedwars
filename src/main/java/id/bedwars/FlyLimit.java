@@ -49,7 +49,7 @@ class FlyLimit implements Listener {
         String path = "used." + p.getUniqueId();
         long used = data.getLong(path);
         if (used >= QUOTA) {
-            stop(p, "Jatah terbang 30 menit lu udah abis.");
+            stop(p, "Your 30-minute flight allowance has run out.");
             return;
         }
         if (!p.isFlying()) return; // cuma kepotong pas lagi terbang
@@ -58,10 +58,10 @@ class FlyLimit implements Listener {
         data.set(path, used);
         dirty = true;
         long seconds = (QUOTA - used + 19) / 20;
-        p.sendActionBar((seconds <= 60 ? ChatColor.RED : ChatColor.AQUA) + "Sisa terbang: "
+        p.sendActionBar((seconds <= 60 ? ChatColor.RED : ChatColor.AQUA) + "Flight time left: "
                 + String.format("%d:%02d", seconds / 60, seconds % 60));
         if (used >= QUOTA) {
-            stop(p, "Waktu terbang lu abis!");
+            stop(p, "Your flight time is up!");
             save();
         }
     }
@@ -93,7 +93,7 @@ class FlyLimit implements Listener {
             data.save(file);
             dirty = false;
         } catch (IOException ex) {
-            plugin.getLogger().severe("Gagal simpan fly.yml: " + ex.getMessage());
+            plugin.getLogger().severe("Failed to save fly.yml: " + ex.getMessage());
         }
     }
 }

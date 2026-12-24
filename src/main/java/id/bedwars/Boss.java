@@ -80,14 +80,14 @@ class Boss implements Listener {
             case "leave" -> leave(p);
             case "stop", "buildarena" -> {
                 if (!p.hasPermission("bedwars.admin")) {
-                    p.sendMessage(ChatColor.RED + "Khusus admin.");
+                    p.sendMessage(ChatColor.RED + "Admins only.");
                 } else if (sub.equals("stop")) {
                     queue.clear();
                     countdown = -1;
                     stop();
-                    p.sendMessage("Game dan antrean dihentikan.");
+                    p.sendMessage("The game and queue were stopped.");
                 } else if (running) {
-                    p.sendMessage(ChatColor.RED + "Game lagi jalan.");
+                    p.sendMessage(ChatColor.RED + "A game is already running.");
                 } else {
                     buildArena(p);
                 }
@@ -100,20 +100,20 @@ class Boss implements Listener {
         UUID id = p.getUniqueId();
         if (plugin.isBusy(id)) return;
         if (arena() == null) {
-            p.sendMessage(ChatColor.RED + "Arena belum ada. Admin ketik /boss buildarena dulu.");
+            p.sendMessage(ChatColor.RED + "The arena does not exist yet. An admin must run /boss buildarena first.");
             return;
         }
         plugin.dequeueAll(id);
         if (queue.add(id)) countdown = queue.size() >= MAX ? 3 : WAIT;
-        Bukkit.broadcastMessage(ChatColor.GOLD + "[Raja Lumpur] " + p.getName() + " mau lawan bos ("
-                + queue.size() + "/" + MAX + "). Ketik /boss buat ikut!");
+        Bukkit.broadcastMessage(ChatColor.GOLD + "[Mud King] " + p.getName() + " wants to fight the boss ("
+                + queue.size() + "/" + MAX + "). Type /boss to join!");
     }
 
     private void leave(Player p) {
         UUID id = p.getUniqueId();
         boolean queued = queue.remove(id);
         if (!players.remove(id)) {
-            if (queued && p.isOnline()) p.sendMessage("Kamu keluar dari antrean.");
+            if (queued && p.isOnline()) p.sendMessage("You left the queue.");
             return;
         }
         down.remove(id);
@@ -131,13 +131,13 @@ class Boss implements Listener {
         }
         if (boss == null || !boss.isValid()) {
             if (boss != null && boss.isDead()) return; // sudah ditangani onDeath
-            say(ChatColor.RED + "Bosnya hilang (mungkin kehapus plugin lain). Game batal.");
+            say(ChatColor.RED + "The boss disappeared (maybe removed by another plugin). Game cancelled.");
             stop();
             return;
         }
         seconds++;
         if (seconds >= TIME_LIMIT) {
-            say(ChatColor.RED + "Waktu habis!");
+            say(ChatColor.RED + "Time is up!");
             lose();
             return;
         }
@@ -164,7 +164,7 @@ class Boss implements Listener {
         if (countdown == WAIT || countdown <= 3) {
             for (UUID id : queue) {
                 Player p = Bukkit.getPlayer(id);
-                if (p != null) p.sendMessage(ChatColor.YELLOW + "Raja Lumpur muncul dalam " + countdown + "...");
+                if (p != null) p.sendMessage(ChatColor.YELLOW + "Mud King spawns in " + countdown + "...");
             }
         }
         countdown--;
@@ -173,7 +173,7 @@ class Boss implements Listener {
     private void start() {
         Location c = arena();
         if (c.getWorld().getDifficulty() == Difficulty.PEACEFUL) {
-            Bukkit.broadcastMessage(ChatColor.RED + "[Raja Lumpur] Difficulty server Peaceful, bos gak bisa muncul.");
+            Bukkit.broadcastMessage(ChatColor.RED + "[Mud King] Server difficulty is Peaceful, so the boss cannot spawn.");
             queue.clear();
             return;
         }
@@ -208,14 +208,14 @@ class Boss implements Listener {
         seconds = 0;
         round++;
         if (!spawnBoss(200 + 150 * players.size())) {
-            say(ChatColor.RED + "Bos gagal muncul (mungkin dicegah plugin lain).");
+            say(ChatColor.RED + "The boss failed to spawn (maybe blocked by another plugin).");
             stop();
             return;
         }
-        bar = Bukkit.createBossBar("RAJA LUMPUR", BarColor.PURPLE, BarStyle.SEGMENTED_10);
+        bar = Bukkit.createBossBar("MUD KING", BarColor.PURPLE, BarStyle.SEGMENTED_10);
         for (Player p : alive()) {
             bar.addPlayer(p);
-            p.sendTitle(ChatColor.GOLD + "RAJA LUMPUR", "bangkit dari lumpur...", 10, 40, 10);
+            p.sendTitle(ChatColor.GOLD + "MUD KING", "rises from the mud...", 10, 40, 10);
             p.playSound(p.getLocation(), Sound.ENTITY_WARDEN_EMERGE, 1f, 1f);
         }
     }
@@ -286,9 +286,9 @@ class Boss implements Listener {
         rage = true;
         boss.getWorld().spawnParticle(Particle.LAVA, boss.getLocation().add(0, 3, 0), 60, 1.5, 2, 1.5);
         bar.setColor(BarColor.RED);
-        bar.setTitle("RAJA LUMPUR - NGAMUK!");
+        bar.setTitle("MUD KING - ENRAGED!");
         attribute(boss, Attribute.MOVEMENT_SPEED, 0.3);
-        warn("NGAMUK!", Sound.ENTITY_WARDEN_ROAR);
+        warn("ENRAGED!", Sound.ENTITY_WARDEN_ROAR);
     }
 
     // ---------- Jurus ----------
@@ -297,7 +297,7 @@ class Boss implements Listener {
         int forRound = round;
         switch (random.nextInt(4)) {
             case 0 -> { // semburan lumpur di posisi player
-                warn("Semburan Lumpur! Minggir!", Sound.BLOCK_MUD_BREAK);
+                warn("Mud Spray! Move away!", Sound.BLOCK_MUD_BREAK);
                 List<Location> spots = alive.stream().map(Player::getLocation).toList();
                 for (int delay = 0; delay < 30; delay += 5) {
                     later(forRound, delay, () -> spots.forEach(s -> ring(s, 2, Particle.FLAME)));
@@ -313,7 +313,7 @@ class Boss implements Listener {
                 }));
             }
             case 1 -> { // hentakan
-                warn("Hentakan! LOMPAT!", Sound.ENTITY_RAVAGER_ROAR);
+                warn("Stomp! JUMP!", Sound.ENTITY_RAVAGER_ROAR);
                 for (int delay = 0; delay < 25; delay += 5) {
                     later(forRound, delay, () -> ring(boss.getLocation(), 7, Particle.CRIT));
                 }
@@ -332,7 +332,7 @@ class Boss implements Listener {
             case 2 -> { // anak lumpur
                 minions.removeIf(m -> !m.isValid());
                 if (minions.size() >= 6) return;
-                warn("Anak Lumpur datang!", Sound.ENTITY_HUSK_AMBIENT);
+                warn("Mud Spawn incoming!", Sound.ENTITY_HUSK_AMBIENT);
                 for (int i = 0; i < (rage ? 3 : 2); i++) {
                     Location at = boss.getLocation().add(random.nextInt(5) - 2, 0.5, random.nextInt(5) - 2);
                     if (!inArena(at)) at = arena().clone().add(0.5, 1, 0.5);
@@ -342,7 +342,7 @@ class Boss implements Listener {
                         h.setBaby();
                         h.getEquipment().clear();
                         h.getEquipment().setHelmet(new ItemStack(Material.MUD));
-                        h.setCustomName("Anak Lumpur");
+                        h.setCustomName("Mud Spawn");
                     });
                     minions.add(minion);
                 }
@@ -350,7 +350,7 @@ class Boss implements Listener {
             default -> { // lompat ke yang paling jauh
                 Player far = Collections.max(alive,
                         Comparator.comparingDouble(p -> p.getLocation().distanceSquared(boss.getLocation())));
-                warn("Raja Lumpur melompat!", Sound.ENTITY_RAVAGER_STEP);
+                warn("The Mud King leaps!", Sound.ENTITY_RAVAGER_STEP);
                 Vector to = far.getLocation().toVector().subtract(boss.getLocation().toVector()).setY(0);
                 boss.setVelocity(to.multiply(0.11).setY(0.9));
                 boss.setTarget(far);
@@ -385,12 +385,12 @@ class Boss implements Listener {
         plugin.won("boss", players);
         String names = String.join(", ", players.stream().map(Bukkit::getPlayer)
                 .filter(Objects::nonNull).map(Player::getName).toList());
-        Bukkit.broadcastMessage(ChatColor.GREEN + "[Raja Lumpur] BOS KALAH! Pahlawan: " + names);
+        Bukkit.broadcastMessage(ChatColor.GREEN + "[Mud King] BOSS DEFEATED! Heroes: " + names);
         stop();
     }
 
     private void lose() {
-        Bukkit.broadcastMessage(ChatColor.RED + "[Raja Lumpur] Raja Lumpur menang!");
+        Bukkit.broadcastMessage(ChatColor.RED + "[Mud King] The Mud King wins!");
         stop();
     }
 
@@ -447,7 +447,7 @@ class Boss implements Listener {
         p.setGameMode(GameMode.SPECTATOR);
         p.setHealth(20);
         p.teleport(arena().clone().add(0.5, 9, 0.5));
-        say(ChatColor.RED + p.getName() + " tumbang!");
+        say(ChatColor.RED + p.getName() + " is down!");
         if (down.size() >= players.size()) lose();
     }
 
@@ -535,7 +535,7 @@ class Boss implements Listener {
         String cmd = e.getMessage().toLowerCase(Locale.ROOT);
         if (!cmd.equals("/boss") && !cmd.startsWith("/boss ")) {
             e.setCancelled(true);
-            e.getPlayer().sendMessage(ChatColor.RED + "Lagi lawan bos. /boss leave buat keluar.");
+            e.getPlayer().sendMessage(ChatColor.RED + "You are fighting the boss. Use /boss leave to exit.");
         }
     }
 
@@ -562,16 +562,16 @@ class Boss implements Listener {
         World w = p.getWorld();
         Location old = arena();
         if (w.getEnvironment() != World.Environment.NORMAL || p.getLocation().getY() > 90) {
-            p.sendMessage(ChatColor.RED + "Jalankan dari tanah (di bawah Y 90) di overworld.");
+            p.sendMessage(ChatColor.RED + "Run this from the ground (below Y 90) in the overworld.");
             return;
         }
         if (old != null) {
             fill(old);
-            p.sendMessage(ChatColor.GREEN + "Arena diperbaiki di X " + old.getBlockX() + " Z " + old.getBlockZ() + ".");
+            p.sendMessage(ChatColor.GREEN + "Arena rebuilt at X " + old.getBlockX() + " Z " + old.getBlockZ() + ".");
             return;
         }
         if (plugin.tooCloseToArena(p.getLocation(), RADIUS + 2)) {
-            p.sendMessage(ChatColor.RED + "Terlalu deket sama arena mini game lain. Jalan menjauh dulu.");
+            p.sendMessage(ChatColor.RED + "Terlalu deket sama arena mini game lain. Jalan menjauh first.");
             return;
         }
         int x = p.getLocation().getBlockX(), z = p.getLocation().getBlockZ();
@@ -579,7 +579,7 @@ class Boss implements Listener {
             for (int dz = -RADIUS - 2; dz <= RADIUS + 2; dz++) {
                 for (int dy = 0; dy <= 14; dy++) {
                     if (!w.getBlockAt(x + dx, HEIGHT + dy, z + dz).isEmpty()) {
-                        p.sendMessage(ChatColor.RED + "Di atas sini udah ada block. Pindah dulu.");
+                        p.sendMessage(ChatColor.RED + "There are blocks above this spot. Move somewhere else first.");
                         return;
                     }
                 }
@@ -589,7 +589,7 @@ class Boss implements Listener {
         plugin.getConfig().set("boss-arena", c);
         plugin.saveConfig();
         fill(c);
-        p.sendMessage(ChatColor.GREEN + "Arena jadi! Player tinggal ketik /boss atau /minigames.");
+        p.sendMessage(ChatColor.GREEN + "Arena is ready! Players can now type /boss or /minigames.");
     }
 
     private void fill(Location c) {

@@ -21,23 +21,24 @@ import org.bukkit.potion.PotionEffectType;
 
 import java.util.*;
 
-/** Event acak di SMP: 15 menit, jeda 1 jam, urutan diacak. Tanpa hadiah. */
+/** Random SMP events: 15 minutes each, 1 hour cooldown, shuffled order. No rewards. */
 class ServerEvents implements Listener {
 
     private static final int DURATION = 15 * 60, COOLDOWN = 60 * 60, WARNING = 30, MAX_ZOMBIES = 30;
 
     private enum Type {
-        ASAM("Hujan Asam", "Cari atap! Hujannya bisa bikin mati", BarColor.GREEN),
-        METEOR("Hujan Meteor", "Minggir dari lingkaran api!", BarColor.RED),
-        ZOMBIE("Invasi Zombie", "Bertahan hidup!", BarColor.GREEN),
-        DARAH("Bulan Berdarah", "Monster jadi lebih kuat", BarColor.RED),
-        GRAVITASI("Gravitasi Rendah", "Lompat tinggi!", BarColor.BLUE),
-        UKURAN("Kecil / Raksasa", "Ukuran badanmu diacak", BarColor.PINK);
+        ASAM("acid", "Acid Rain", "Find a roof! The rain can kill you", BarColor.GREEN),
+        METEOR("meteor", "Meteor Shower", "Stay away from the fire circles!", BarColor.RED),
+        ZOMBIE("zombie", "Zombie Invasion", "Survive!", BarColor.GREEN),
+        DARAH("blood", "Blood Moon", "Monsters are stronger", BarColor.RED),
+        GRAVITASI("gravity", "Low Gravity", "Jump high!", BarColor.BLUE),
+        UKURAN("size", "Tiny / Giant", "Your body size is randomized", BarColor.PINK);
 
-        final String title, hint;
+        final String alias, title, hint;
         final BarColor color;
 
-        Type(String title, String hint, BarColor color) {
+        Type(String alias, String title, String hint, BarColor color) {
+            this.alias = alias;
             this.title = title;
             this.hint = hint;
             this.color = color;
@@ -76,7 +77,7 @@ class ServerEvents implements Listener {
             return;
         }
         if (!sender.hasPermission("bedwars.admin")) {
-            sender.sendMessage(ChatColor.RED + "Khusus admin.");
+            sender.sendMessage(ChatColor.RED + "Admins only.");
             return;
         }
         switch (sub) {
@@ -84,26 +85,26 @@ class ServerEvents implements Listener {
                 plugin.getConfig().set("event-enabled", sub.equals("on"));
                 plugin.saveConfig();
                 timer = COOLDOWN;
-                sender.sendMessage("Jadwal event otomatis: " + sub.toUpperCase(Locale.ROOT));
+                sender.sendMessage("Automatic event schedule: " + sub.toUpperCase(Locale.ROOT));
             }
             case "stop" -> {
-                if (current == null) sender.sendMessage("Gak ada event.");
+                if (current == null) sender.sendMessage("No event is running.");
                 else end();
             }
-            case "mulai" -> {
+            case "mulai", "start" -> {
                 Type type = null;
                 for (Type t : Type.values()) {
-                    if (args.length > 1 && t.name().equalsIgnoreCase(args[1])) type = t;
+                    if (args.length > 1 && (t.name().equalsIgnoreCase(args[1]) || t.alias.equalsIgnoreCase(args[1]))) type = t;
                 }
                 if (type == null) {
-                    sender.sendMessage(ChatColor.YELLOW + "/event mulai <asam|meteor|zombie|darah|gravitasi|ukuran>");
+                    sender.sendMessage(ChatColor.YELLOW + "/event start <acid|meteor|zombie|blood|gravity|size>");
                 } else if (current != null) {
-                    sender.sendMessage(ChatColor.RED + "Masih ada event. /event stop dulu.");
+                    sender.sendMessage(ChatColor.RED + "An event is already running. Use /event stop first.");
                 } else {
                     announce(type);
                 }
             }
-            default -> sender.sendMessage(ChatColor.YELLOW + "/event | /event on | off | stop | mulai <nama>");
+            default -> sender.sendMessage(ChatColor.YELLOW + "/event | /event on | off | stop | start <name>");
         }
     }
 
@@ -112,9 +113,9 @@ class ServerEvents implements Listener {
     }
 
     private String status() {
-        if (current != null) return "Event: " + current.title + " (" + clock(timer) + " lagi" + (warning ? " mulai)" : ")");
-        if (!enabled()) return "Jadwal event lagi dimatiin.";
-        return "Event berikutnya dalam " + clock(timer);
+        if (current != null) return "Event: " + current.title + " (" + clock(timer) + " left" + (warning ? " until start)" : ")");
+        if (!enabled()) return "The event schedule is turned off.";
+        return "Next event in " + clock(timer);
     }
 
     private String clock(int seconds) {
@@ -136,7 +137,7 @@ class ServerEvents implements Listener {
         }
         for (Player p : Bukkit.getOnlinePlayers()) bar.addPlayer(p);
         if (warning) {
-            bar.setTitle(current.title + " mulai dalam " + Math.max(0, timer) + " detik");
+            bar.setTitle(current.title + " starts in " + Math.max(0, timer) + " seconds");
             bar.setProgress(Math.max(0, Math.min(1, timer / (double) WARNING)));
             if (timer <= 0) begin();
             return;
@@ -169,7 +170,7 @@ class ServerEvents implements Listener {
         timer = WARNING;
         run++;
         bar = Bukkit.createBossBar(type.title, type.color, BarStyle.SOLID);
-        Bukkit.broadcastMessage(ChatColor.GOLD + "[Event] " + type.title + " mulai 30 detik lagi! " + type.hint);
+        Bukkit.broadcastMessage(ChatColor.GOLD + "[Event] " + type.title + " starts in 30 seconds! " + type.hint);
         for (Player p : Bukkit.getOnlinePlayers()) {
             bar.addPlayer(p);
             p.sendTitle(ChatColor.GOLD + type.title, type.hint, 10, 60, 10);
@@ -185,7 +186,7 @@ class ServerEvents implements Listener {
             if (current == Type.ASAM) w.setStorm(true);
             if (current == Type.DARAH) w.setTime(18000);
         }
-        Bukkit.broadcastMessage(ChatColor.RED + "[Event] " + current.title + " DIMULAI!");
+        Bukkit.broadcastMessage(ChatColor.RED + "[Event] " + current.title + " HAS STARTED!");
     }
 
     private void end() {
@@ -209,7 +210,7 @@ class ServerEvents implements Listener {
                 if (ended == Type.DARAH) w.setTime(0);
             }
         }
-        Bukkit.broadcastMessage(ChatColor.GREEN + "[Event] " + ended.title + " selesai.");
+        Bukkit.broadcastMessage(ChatColor.GREEN + "[Event] " + ended.title + " has ended.");
     }
 
     // dipanggil waktu plugin mati
@@ -265,7 +266,7 @@ class ServerEvents implements Listener {
         p.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, p.getLocation().add(0, 2, 0), 12, 0.8, 0.5, 0.8, 0);
         if (elapsed % 2 != 0) return;
         p.playSound(p.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, 0.5f, 1.4f);
-        p.sendTitle("", ChatColor.GREEN + "Kena hujan asam! Cari atap!", 0, 30, 5);
+        p.sendTitle("", ChatColor.GREEN + "Caught in the acid rain! Find a roof!", 0, 30, 5);
         if (p.getHealth() > 2) {
             p.setHealth(p.getHealth() - 2);
         } else {
@@ -327,7 +328,7 @@ class ServerEvents implements Listener {
     private void lowGravity(Player p) {
         modify(p, Attribute.GRAVITY, -0.75);               // gravitasi tinggal 25%
         modify(p, Attribute.FALL_DAMAGE_MULTIPLIER, -1);   // jatuh gak sakit
-        if (elapsed % 30 == 1) p.sendTitle("", ChatColor.AQUA + "Gravitasi rendah! Coba lompat", 5, 40, 10);
+        if (elapsed % 30 == 1) p.sendTitle("", ChatColor.AQUA + "Low gravity! Try jumping", 5, 40, 10);
     }
 
     private void modify(Player p, Attribute attribute, double amount) {
@@ -374,7 +375,7 @@ class ServerEvents implements Listener {
         // transient: gak ikut tersimpan di data player
         p.getAttribute(Attribute.SCALE).addTransientModifier(new AttributeModifier(sizeKey, size - 1,
                 AttributeModifier.Operation.ADD_SCALAR, EquipmentSlotGroup.ANY));
-        p.sendTitle(small ? ChatColor.AQUA + "KAMU MENGECIL!" : ChatColor.GOLD + "KAMU JADI RAKSASA!", "", 5, 30, 5);
+        p.sendTitle(small ? ChatColor.AQUA + "YOU SHRANK!" : ChatColor.GOLD + "YOU ARE A GIANT!", "", 5, 30, 5);
     }
 
     // ---------- Aturan ----------
@@ -391,7 +392,7 @@ class ServerEvents implements Listener {
         e.setKeepLevel(true);
         e.getDrops().clear();
         e.setDroppedExp(0);
-        e.setDeathMessage(p.getName() + " meleleh kena hujan asam");
+        e.setDeathMessage(p.getName() + " melted in the acid rain");
     }
 
     @EventHandler
@@ -446,7 +447,7 @@ class ServerEvents implements Listener {
     public void onSleep(PlayerBedEnterEvent e) {
         if (current == Type.DARAH && !warning) {
             e.setCancelled(true);
-            e.getPlayer().sendMessage(ChatColor.RED + "Gak bisa tidur pas Bulan Berdarah.");
+            e.getPlayer().sendMessage(ChatColor.RED + "You cannot sleep during the Blood Moon.");
         }
     }
 

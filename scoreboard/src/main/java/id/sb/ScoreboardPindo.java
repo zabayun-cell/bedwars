@@ -93,25 +93,25 @@ public class ScoreboardPindo extends JavaPlugin implements Listener {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
             if (!sender.hasPermission("scoreboard.admin")) {
-                sender.sendMessage("§cKamu bukan admin.");
+                sender.sendMessage("§cYou are not an admin.");
                 return true;
             }
             reloadConfig();
             for (Player p : Bukkit.getOnlinePlayers()) hide(p);
             boards.clear();
-            sender.sendMessage("§aScoreboard di-reload.");
+            sender.sendMessage("§aScoreboard reloaded.");
             return true;
         }
         if (!(sender instanceof Player p)) {
-            sender.sendMessage("Hanya untuk pemain.");
+            sender.sendMessage("Players only.");
             return true;
         }
         if (off.remove(p.getUniqueId())) {
-            p.sendMessage("§aScoreboard dihidupkan.");
+            p.sendMessage("§aScoreboard turned on.");
         } else {
             off.add(p.getUniqueId());
             hide(p);
-            p.sendMessage("§eScoreboard dimatikan. Ketik /sb lagi buat menghidupkan.");
+            p.sendMessage("§eScoreboard turned off. Type /sb again to turn it back on.");
         }
         saveOff();
         return true;
@@ -125,7 +125,7 @@ public class ScoreboardPindo extends JavaPlugin implements Listener {
         try {
             y.save(offFile);
         } catch (Exception e) {
-            getLogger().warning("Gagal simpan mati.yml: " + e.getMessage());
+            getLogger().warning("Failed to save mati.yml: " + e.getMessage());
         }
     }
 
@@ -154,7 +154,7 @@ public class ScoreboardPindo extends JavaPlugin implements Listener {
             try {
                 update(p);
             } catch (Exception e) {
-                getLogger().warning("Scoreboard error untuk " + p.getName() + ": " + e);
+                getLogger().warning("Scoreboard error for " + p.getName() + ": " + e);
             }
         }
     }
@@ -211,10 +211,10 @@ public class ScoreboardPindo extends JavaPlugin implements Listener {
         YamlConfiguration d = daily();
         String base = "players." + p.getUniqueId();
         boolean claimed = d != null && today.equals(d.getString(base + ".terakhir"));
-        m.put("daily", d == null ? "&7-" : claimed ? "&aSudah diambil" : "&cBelum diambil");
+        m.put("daily", d == null ? "&7-" : claimed ? "&aClaimed" : "&cNot claimed");
         int sec = 0;
         if (d != null && today.equals(d.getString(base + ".main.tanggal"))) sec = d.getInt(base + ".main.detik");
-        m.put("main", sec / 3600 + "j " + sec % 3600 / 60 + "m");
+        m.put("main", sec / 3600 + "h " + sec % 3600 / 60 + "m");
         return m;
     }
 
@@ -272,7 +272,7 @@ public class ScoreboardPindo extends JavaPlugin implements Listener {
                 return "-";
             }
             double v = (double) balance.invoke(economy, p);
-            NumberFormat nf = NumberFormat.getNumberInstance(Locale.forLanguageTag("id-ID"));
+            NumberFormat nf = NumberFormat.getNumberInstance(Locale.forLanguageTag("en-US"));
             nf.setMaximumFractionDigits(2);
             nf.setMinimumFractionDigits(0);
             return nf.format(v);

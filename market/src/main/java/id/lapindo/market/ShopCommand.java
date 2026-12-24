@@ -18,23 +18,23 @@ public final class ShopCommand implements TabExecutor {
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
             if (!sender.hasPermission("lapindomarket.admin")) {
-                plugin.msg(sender, "<red>Lo tidak punya izin.");
+                plugin.msg(sender, "<red>You do not have permission.");
                 return true;
             }
             plugin.reloadAll();
-            plugin.msg(sender, "<green>Config dan shop.yml dimuat ulang.");
+            plugin.msg(sender, "<green>Config and shop.yml reloaded.");
             return true;
         }
         if (!(sender instanceof Player p)) {
-            sender.sendMessage("Command ini hanya untuk pemain.");
+            sender.sendMessage("This command is for players only.");
             return true;
         }
         if (plugin.economy() == null) {
-            plugin.msg(p, "<red>Plugin ekonomi belum aktif.");
+            plugin.msg(p, "<red>Economy plugin is not enabled yet.");
             return true;
         }
         if (plugin.shop().categories().isEmpty()) {
-            plugin.msg(p, "<red>Shop masih kosong.");
+            plugin.msg(p, "<red>The shop is empty.");
             return true;
         }
         plugin.menus().openShopMenu(p);

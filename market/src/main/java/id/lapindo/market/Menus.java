@@ -33,21 +33,21 @@ public final class Menus {
     private void bottomRow(Inventory inv, int page, int pages) {
         ItemStack pane = Util.icon(Material.GRAY_STAINED_GLASS_PANE, " ");
         for (int i = PAGE_SIZE; i < 54; i++) inv.setItem(i, pane);
-        if (page > 0) inv.setItem(SLOT_PREV, Util.icon(Material.ARROW, "<yellow>« Sebelumnya"));
-        if (page < pages - 1) inv.setItem(SLOT_NEXT, Util.icon(Material.ARROW, "<yellow>Berikutnya »"));
-        inv.setItem(SLOT_INFO, Util.icon(Material.PAPER, "<white>Halaman " + (page + 1) + "/" + pages));
+        if (page > 0) inv.setItem(SLOT_PREV, Util.icon(Material.ARROW, "<yellow>« Previous"));
+        if (page < pages - 1) inv.setItem(SLOT_NEXT, Util.icon(Material.ARROW, "<yellow>Next »"));
+        inv.setItem(SLOT_INFO, Util.icon(Material.PAPER, "<white>Page " + (page + 1) + "/" + pages));
     }
 
     // ---------- SELL (taruh item, lalu jual) ----------
 
     public void openSell(Player p) {
         MenuHolder h = new MenuHolder(MenuHolder.Type.SELL, 0, null);
-        Inventory inv = Bukkit.createInventory(h, 54, Util.mm("<dark_red>Jual Item"));
+        Inventory inv = Bukkit.createInventory(h, 54, Util.mm("<dark_red>Sell Items"));
         h.setInventory(inv);
 
         ItemStack pane = Util.icon(Material.GRAY_STAINED_GLASS_PANE, " ");
         for (int i = PAGE_SIZE; i < 54; i++) inv.setItem(i, pane);
-        inv.setItem(SLOT_PREV, Util.icon(Material.BARRIER, "<red>Tutup", "<gray>Item yang belum dijual dikembalikan."));
+        inv.setItem(SLOT_PREV, Util.icon(Material.BARRIER, "<red>Close", "<gray>Unsold items are returned to you."));
         refreshSell(inv);
         p.openInventory(inv);
     }
@@ -70,17 +70,17 @@ public final class Menus {
         }
         total = Util.round2(total);
         inv.setItem(SLOT_INFO, Util.icon(Material.PAPER, "<white>Total: <green>" + plugin.money(total),
-                "<gray>" + items + " item bisa dijual",
-                bad > 0 ? "<red>" + bad + " stack tidak bisa dijual (dikembalikan)" : "<gray>Taruh item di slot atas"));
-        inv.setItem(SLOT_SELL, Util.icon(Material.EMERALD, "<green>JUAL SEKARANG",
-                "<gray>Dapat: <green>" + plugin.money(total)));
+                "<gray>" + items + " sellable item(s)",
+                bad > 0 ? "<red>" + bad + " stack(s) cannot be sold (returned)" : "<gray>Put items in the top slots"));
+        inv.setItem(SLOT_SELL, Util.icon(Material.EMERALD, "<green>SELL NOW",
+                "<gray>You get: <green>" + plugin.money(total)));
     }
 
     /** Jual semua item sellable di menu jual. */
     public void sellContents(Player p, Inventory inv) {
         Economy eco = plugin.economy();
         if (eco == null) {
-            plugin.msg(p, "<red>Plugin ekonomi belum aktif.");
+            plugin.msg(p, "<red>Economy plugin is not enabled yet.");
             return;
         }
         double total = 0;
@@ -97,17 +97,17 @@ public final class Menus {
         }
         total = Util.round2(total);
         if (slots.isEmpty() || total <= 0) {
-            plugin.msg(p, "<red>Tidak ada item yang bisa dijual.");
+            plugin.msg(p, "<red>You have no sellable items.");
             return;
         }
         EconomyResponse r = eco.depositPlayer(p, total);
         if (!r.transactionSuccess()) {
-            plugin.msg(p, "<red>Gagal menambah duit, item tidak jadi dijual.");
+            plugin.msg(p, "<red>Failed to deposit money; the items were not sold.");
             return;
         }
         for (int i : slots) inv.setItem(i, null);
         refreshSell(inv);
-        plugin.msg(p, "<green>Jual <white>" + count + "<green> item dapat <white>" + plugin.money(total) + "<green>.");
+        plugin.msg(p, "<green>Sold <white>" + count + "<green> items for <white>" + plugin.money(total) + "<green>.");
     }
 
     /** Kembalikan item yang tersisa di menu jual ke pemain. */
@@ -127,7 +127,7 @@ public final class Menus {
     public void openShopMenu(Player p) {
         List<ShopManager.Category> cats = plugin.shop().categories();
         MenuHolder h = new MenuHolder(MenuHolder.Type.SHOP_MENU, 0, null);
-        Inventory inv = Bukkit.createInventory(h, 36, Util.mm("<dark_green>Shop - Pilih Kategori"));
+        Inventory inv = Bukkit.createInventory(h, 36, Util.mm("<dark_green>Shop - Choose a Category"));
         h.setInventory(inv);
 
         ItemStack pane = Util.icon(Material.GRAY_STAINED_GLASS_PANE, " ");
@@ -136,8 +136,8 @@ public final class Menus {
         for (int i = 0; i < cats.size() && i < CATEGORY_SLOTS.length; i++) {
             ShopManager.Category c = cats.get(i);
             int slot = CATEGORY_SLOTS[i];
-            inv.setItem(slot, Util.icon(c.icon(), "<green>" + c.name(), "<gray>" + c.entries().size() + " item",
-                    "<yellow>Klik untuk membuka"));
+            inv.setItem(slot, Util.icon(c.icon(), "<green>" + c.name(), "<gray>" + c.entries().size() + " items",
+                    "<yellow>Click to open"));
             h.refs[slot] = c;
         }
         p.openInventory(inv);
@@ -160,18 +160,18 @@ public final class Menus {
             ItemStack it = new ItemStack(e.material());
             ItemMeta meta = it.getItemMeta();
             List<Component> lore = new ArrayList<>();
-            lore.add(Util.mm("<!italic><gray>Harga: <green>" + plugin.money(e.price()) + " <gray>/ item"));
+            lore.add(Util.mm("<!italic><gray>Price: <green>" + plugin.money(e.price()) + " <gray>/ item"));
             lore.add(Util.mm(""));
-            lore.add(Util.mm("<!italic><yellow>Klik kiri: beli 1"));
-            lore.add(Util.mm("<!italic><yellow>Klik kanan: beli 16"));
-            lore.add(Util.mm("<!italic><yellow>Shift + klik kiri: beli 64"));
+            lore.add(Util.mm("<!italic><yellow>Left click: buy 1"));
+            lore.add(Util.mm("<!italic><yellow>Right click: buy 16"));
+            lore.add(Util.mm("<!italic><yellow>Shift + left click: buy 64"));
             meta.lore(lore);
             it.setItemMeta(meta);
             inv.setItem(i, it);
             h.refs[i] = e;
         }
         bottomRow(inv, page, pages);
-        inv.setItem(SLOT_MINE, Util.icon(Material.ARROW, "<yellow>Kembali ke kategori"));
+        inv.setItem(SLOT_MINE, Util.icon(Material.ARROW, "<yellow>Back to categories"));
         p.openInventory(inv);
     }
 
@@ -194,7 +194,7 @@ public final class Menus {
             h.refs[i] = l.id();
         }
         bottomRow(inv, page, pages);
-        inv.setItem(SLOT_MINE, Util.icon(Material.CHEST, "<aqua>Listing gue", "<gray>Lihat & batalin barang jualan lo"));
+        inv.setItem(SLOT_MINE, Util.icon(Material.CHEST, "<aqua>My Listings", "<gray>View and cancel your listings"));
         inv.setItem(SLOT_CLAIM, claimIcon(p));
         p.openInventory(inv);
     }
@@ -203,7 +203,7 @@ public final class Menus {
         List<AuctionManager.Listing> mine = plugin.auction().of(p.getUniqueId());
 
         MenuHolder h = new MenuHolder(MenuHolder.Type.MINE, 0, null);
-        Inventory inv = Bukkit.createInventory(h, 54, Util.mm("<dark_aqua>Listing Gue"));
+        Inventory inv = Bukkit.createInventory(h, 54, Util.mm("<dark_aqua>My Listings"));
         h.setInventory(inv);
 
         for (int i = 0; i < PAGE_SIZE && i < mine.size(); i++) {
@@ -212,15 +212,15 @@ public final class Menus {
             h.refs[i] = l.id();
         }
         bottomRow(inv, 0, 1);
-        inv.setItem(SLOT_MINE, Util.icon(Material.ARROW, "<yellow>Kembali ke Auction House"));
+        inv.setItem(SLOT_MINE, Util.icon(Material.ARROW, "<yellow>Back to Auction House"));
         inv.setItem(SLOT_CLAIM, claimIcon(p));
         p.openInventory(inv);
     }
 
     private ItemStack claimIcon(Player p) {
         int c = plugin.auction().claimCount(p.getUniqueId());
-        return Util.icon(Material.ENDER_CHEST, "<green>Ambil item (" + c + ")",
-                "<gray>Item kadaluarsa, dibatalkan,", "<gray>atau yang tidak muat di inventory.");
+        return Util.icon(Material.ENDER_CHEST, "<green>Claim items (" + c + ")",
+                "<gray>Expired or cancelled items,", "<gray>or items that did not fit in your inventory.");
     }
 
     private ItemStack listingIcon(AuctionManager.Listing l, boolean mine) {
@@ -231,13 +231,13 @@ public final class Menus {
         if (existing != null) lore.addAll(existing);
 
         lore.add(Util.mm(""));
-        lore.add(Util.mm("<!italic><gray>Harga: <green>" + plugin.money(l.price())));
-        lore.add(Util.mm("<!italic><gray>Penjual: <white>" + l.sellerName()));
-        lore.add(Util.mm("<!italic><gray>Sisa waktu: <white>"
+        lore.add(Util.mm("<!italic><gray>Price: <green>" + plugin.money(l.price())));
+        lore.add(Util.mm("<!italic><gray>Seller: <white>" + l.sellerName()));
+        lore.add(Util.mm("<!italic><gray>Time left: <white>"
                 + Util.duration(l.expiresAt() - System.currentTimeMillis())));
         lore.add(Util.mm(mine
-                ? "<!italic><red>Klik untuk membatalkan"
-                : "<!italic><yellow>Klik untuk membeli"));
+                ? "<!italic><red>Click to cancel"
+                : "<!italic><yellow>Click to buy"));
         meta.lore(lore);
         it.setItemMeta(meta);
         return it;

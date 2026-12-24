@@ -50,7 +50,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Tiga item custom: Busur TNT, Pedang Undo, Shield Redo. */
+/** Three custom items: TNT Bow, Undo Sword, Redo Shield. */
 class Items implements Listener {
 
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
@@ -87,8 +87,8 @@ class Items implements Listener {
     ItemStack busur() {
         ItemStack item = new ItemStack(Material.BOW);
         ItemMeta m = item.getItemMeta();
-        m.displayName(text("&c&lBusur TNT"));
-        m.lore(lore("&7Panahnya meledak sekuat TNT!", "&7Merusak blok dan melempar musuh.", "", "&eCooldown: 3 detik", "&8Tidak bisa dipakai di mini games"));
+        m.displayName(text("&c&lTNT Bow"));
+        m.lore(lore("&7Arrows explode with the power of TNT!", "&7Breaks blocks and knocks enemies back.", "", "&eCooldown: 3 seconds", "&8Cannot be used in mini games"));
         m.addEnchant(Enchantment.INFINITY, 1, true);
         m.setItemModel(new NamespacedKey("lapindo", "tnt_bow"));
         m.getPersistentDataContainer().set(idKey, PersistentDataType.STRING, "tnt_bow");
@@ -99,7 +99,7 @@ class Items implements Listener {
     ItemStack pedang(long expire) {
         ItemStack item = new ItemStack(Material.NETHERITE_SWORD);
         ItemMeta m = item.getItemMeta();
-        m.displayName(text("&d&lPedang Undo"));
+        m.displayName(text("&d&lUndo Sword"));
         m.lore(undoLore(expire));
         m.addEnchant(Enchantment.SHARPNESS, 3, true);
         m.setUnbreakable(true);
@@ -117,8 +117,8 @@ class Items implements Listener {
     }
 
     private List<Component> undoLore(long expire) {
-        return lore("&7Musuh yang kamu pukul bisa &dditarik balik", "&7ke posisinya 3 detik lalu.", "&d20% &7peluang tiap pukulan.", "",
-                "&7Hancur dalam: &c" + remaining(expire), "&8Tidak bisa dibuang");
+        return lore("&7Enemies you hit can be &dpulled back", "&7to where they were 3 seconds ago.", "&d20% &7chance on each hit.", "",
+                "&7Breaks in: &c" + remaining(expire), "&8Cannot be dropped");
     }
 
     ItemStack shield() {
@@ -129,7 +129,7 @@ class Items implements Listener {
         banner.addPattern(new Pattern(DyeColor.WHITE, PatternType.BORDER));
         m.setBlockState(banner);
         m.displayName(text("&9&lShield Redo"));
-        m.lore(lore("&7Selama dipegang di tangan kiri,", "&7efek &dPedang Undo &7ke kamu ditangkal.", "", "&8Tidak bisa diperbaiki"));
+        m.lore(lore("&7While held in your off hand,", "&7the &dUndo Sword &7effect on you is blocked.", "", "&8Cannot be repaired"));
         m.getPersistentDataContainer().set(idKey, PersistentDataType.STRING, "redo_shield");
         item.setItemMeta(m);
         return item;
@@ -138,9 +138,9 @@ class Items implements Listener {
     private static String remaining(long expire) {
         long s = Math.max(0, (expire - System.currentTimeMillis()) / 1000);
         long d = s / 86400, h = s % 86400 / 3600, mnt = s % 3600 / 60;
-        if (d > 0) return d + " hari " + h + " jam";
-        if (h > 0) return h + " jam " + mnt + " menit";
-        return Math.max(1, mnt) + " menit";
+        if (d > 0) return d + " days " + h + " hours";
+        if (h > 0) return h + " hours " + mnt + " minutes";
+        return Math.max(1, mnt) + " minutes";
     }
 
     // ---------- Baca item ----------
@@ -167,14 +167,14 @@ class Items implements Listener {
         if (!(e.getEntity() instanceof Player p) || !is(e.getBow(), "tnt_bow")) return;
         if (plugin.isBusy(p.getUniqueId())) {
             e.setCancelled(true);
-            p.sendMessage("§cBusur TNT tidak bisa dipakai di mini games.");
+            p.sendMessage("§cThe TNT Bow cannot be used in mini games.");
             return;
         }
         long now = System.currentTimeMillis();
         long until = bowCooldown.getOrDefault(p.getUniqueId(), 0L);
         if (now < until) {
             e.setCancelled(true);
-            p.sendActionBar(text("&cCooldown " + String.format("%.1f", (until - now) / 1000.0) + " detik"));
+            p.sendActionBar(text("&cCooldown " + String.format("%.1f", (until - now) / 1000.0) + " seconds"));
             return;
         }
         bowCooldown.put(p.getUniqueId(), now + 3000);
@@ -216,8 +216,8 @@ class Items implements Listener {
         if (plugin.isBusy(attacker.getUniqueId()) || plugin.isBusy(victim.getUniqueId())) return;
         if (ThreadLocalRandom.current().nextDouble() >= plugin.getConfig().getDouble("pedang-undo-peluang", 0.20)) return;
         if (is(victim.getInventory().getItemInOffHand(), "redo_shield")) {
-            attacker.sendMessage("§9Serangan Undo ditangkal Shield Redo!");
-            victim.sendMessage("§9Shield Redo menangkal serangan Undo!");
+            attacker.sendMessage("§9The Undo attack was blocked by the Redo Shield!");
+            victim.sendMessage("§9Your Redo Shield blocked an Undo attack!");
             victim.getWorld().playSound(victim.getLocation(), Sound.ITEM_SHIELD_BLOCK, 1f, 1.5f);
             victim.getWorld().spawnParticle(Particle.ENCHANT, victim.getLocation().add(0, 1, 0), 40, 0.5, 0.8, 0.5, 0.5);
             return;
@@ -233,15 +233,15 @@ class Items implements Listener {
         });
         now.getWorld().spawnParticle(Particle.REVERSE_PORTAL, now.add(0, 1, 0), 50, 0.4, 0.8, 0.4, 0.2);
         past.getWorld().playSound(past, Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 0.6f);
-        victim.sendMessage("§dKamu di-rewind oleh Pedang Undo!");
-        attacker.sendMessage("§dUndo! " + victim.getName() + " ditarik ke posisi 3 detik lalu.");
+        victim.sendMessage("§dYou were rewound by the Undo Sword!");
+        attacker.sendMessage("§dUndo! " + victim.getName() + " was pulled back to their position from 3 seconds ago.");
     }
 
     @EventHandler
     public void onDrop(PlayerDropItemEvent e) {
         if (is(e.getItemDrop().getItemStack(), "undo_sword")) {
             e.setCancelled(true);
-            e.getPlayer().sendMessage("§cPedang Undo tidak bisa dibuang.");
+            e.getPlayer().sendMessage("§cThe Undo Sword cannot be dropped.");
         }
     }
 
@@ -251,14 +251,14 @@ class Items implements Listener {
         if (expired(cur)) {
             e.setCurrentItem(null);
             e.setCancelled(true);
-            e.getWhoClicked().sendMessage("§cPedang Undo-mu sudah hancur.");
+            e.getWhoClicked().sendMessage("§cYour Undo Sword has broken.");
             return;
         }
         boolean dropClick = e.getClick() == ClickType.DROP || e.getClick() == ClickType.CONTROL_DROP;
         boolean outside = e.getSlotType() == org.bukkit.event.inventory.InventoryType.SlotType.OUTSIDE;
         if ((dropClick && is(cur, "undo_sword")) || (outside && is(e.getCursor(), "undo_sword"))) {
             e.setCancelled(true);
-            e.getWhoClicked().sendMessage("§cPedang Undo tidak bisa dibuang.");
+            e.getWhoClicked().sendMessage("§cThe Undo Sword cannot be dropped.");
         }
     }
 
@@ -292,7 +292,7 @@ class Items implements Listener {
             if (exp == null) continue;
             if (System.currentTimeMillis() >= exp) {
                 inv.setItem(i, null);
-                p.sendMessage("§cPedang Undo-mu hancur!");
+                p.sendMessage("§cYour Undo Sword broke!");
                 p.playSound(p.getLocation(), Sound.ENTITY_ITEM_BREAK, 1f, 1f);
                 continue;
             }
@@ -305,7 +305,7 @@ class Items implements Listener {
         }
     }
 
-    // ---------- Shield Redo: tidak bisa diperbaiki ----------
+    // ---------- Redo Shield: cannot be repaired ----------
 
     @EventHandler
     public void onAnvil(PrepareAnvilEvent e) {

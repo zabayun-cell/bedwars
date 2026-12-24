@@ -70,7 +70,7 @@ class Chip {
         try {
             data.save(file);
         } catch (Exception e) {
-            plugin.getLogger().warning("Gagal simpan chip.yml: " + e.getMessage());
+            plugin.getLogger().warning("Failed to save chip.yml: " + e.getMessage());
         }
     }
 
@@ -99,46 +99,46 @@ class Chip {
     // ---------- Command ----------
 
     void chipCommand(CommandSender sender, String[] args) {
-        if (args.length > 0 && args[0].equalsIgnoreCase("beri")) {
+        if (args.length > 0 && (args[0].equalsIgnoreCase("beri") || args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("give"))) {
             if (!sender.hasPermission("bedwars.admin")) {
-                sender.sendMessage("§cKamu bukan admin.");
+                sender.sendMessage("§cYou are not an admin.");
                 return;
             }
             if (args.length < 3) {
-                sender.sendMessage("§eCara: /chip beri <pemain> <jumlah>");
+                sender.sendMessage("§eUsage: /chip give <player> <amount>");
                 return;
             }
             Player target = Bukkit.getPlayerExact(args[1]);
             if (target == null) {
-                sender.sendMessage("§cPemain tidak online.");
+                sender.sendMessage("§cThat player is not online.");
                 return;
             }
             int amount;
             try {
                 amount = Integer.parseInt(args[2]);
             } catch (NumberFormatException e) {
-                sender.sendMessage("§cJumlah harus angka.");
+                sender.sendMessage("§cAmount must be a number.");
                 return;
             }
             add(target.getUniqueId(), amount);
-            sender.sendMessage("§a" + target.getName() + " sekarang punya " + get(target.getUniqueId()) + " Chip.");
+            sender.sendMessage("§a" + target.getName() + " now has " + get(target.getUniqueId()) + " Chip.");
             return;
         }
         if (!(sender instanceof Player p)) {
-            sender.sendMessage("Hanya untuk pemain.");
+            sender.sendMessage("Players only.");
             return;
         }
-        p.sendMessage("§6§lChip kamu: §e" + get(p.getUniqueId()));
-        p.sendMessage("§7Tukar kepala pemain yang kamu bunuh pakai §e/tukarkepala§7, lalu pakai di §e/gacha§7.");
+        p.sendMessage("§6§lYour Chips: §e" + get(p.getUniqueId()));
+        p.sendMessage("§7Trade in the heads of players you kill with §e/tukarkepala§7, then spend them at §e/gacha§7.");
     }
 
     void exchangeCommand(CommandSender sender, String[] args) {
         if (!(sender instanceof Player p)) {
-            sender.sendMessage("Hanya untuk pemain.");
+            sender.sendMessage("Players only.");
             return;
         }
         UUID id = p.getUniqueId();
-        boolean all = args.length > 0 && args[0].equalsIgnoreCase("semua");
+        boolean all = args.length > 0 && (args[0].(args[0].equalsIgnoreCase("semua") || args[0].equalsIgnoreCase("all")) || args[0].equalsIgnoreCase("all"));
         int total = 0, heads = 0;
         if (all) {
             ItemStack[] contents = p.getInventory().getStorageContents();
@@ -159,12 +159,12 @@ class Chip {
             }
         }
         if (total <= 0) {
-            p.sendMessage("§cTidak ada kepala yang laku. Pegang kepala hasil bunuh pemain, atau pakai §e/tukarkepala semua§c.");
-            p.sendMessage("§7Kepala sendiri, kepala lama, dan kepala korban yang sama dalam 1 jam tidak bernilai.");
+            p.sendMessage("§cNo heads could be traded. Hold a head from a player you killed, or use §e/tukarkepala all§c.");
+            p.sendMessage("§7Your own head, old heads, and heads of the same victim within 1 hour are worthless.");
             return;
         }
         add(id, total);
-        p.sendMessage("§aDitukar " + heads + " kepala jadi §e" + total + " Chip§a. Total: §e" + get(id) + " Chip§a.");
+        p.sendMessage("§aTraded " + heads + " heads for §e" + total + " Chip§a. Total: §e" + get(id) + " Chip§a.");
         p.playSound(p.getLocation(), org.bukkit.Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1f, 1.3f);
     }
 }

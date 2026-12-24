@@ -27,7 +27,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** /gacha: roda yang berputar. Bayar Chip, dapat item custom. */
+/** /gacha: a spinning wheel. Pay Chips, win custom items. */
 class Gacha implements Listener {
 
     enum Prize {BUSUR, SHIELD, UNDO}
@@ -122,9 +122,9 @@ class Gacha implements Listener {
 
     private String name(Prize pr) {
         return switch (pr) {
-            case BUSUR -> "&c&lBusur TNT";
+            case BUSUR -> "&c&lTNT Bow";
             case SHIELD -> "&9&lShield Redo";
-            case UNDO -> "&d&lPedang Undo";
+            case UNDO -> "&d&lUndo Sword";
         };
     }
 
@@ -136,7 +136,7 @@ class Gacha implements Listener {
         };
         ItemMeta m = it.getItemMeta();
         m.displayName(text((lit ? "&a&l▶ " : "") + name(pr)));
-        m.lore(List.of(text("&7Peluang: &e" + weight(pr) * 100 / totalWeight() + "%")));
+        m.lore(List.of(text("&7Chance: &e" + weight(pr) * 100 / totalWeight() + "%")));
         m.setEnchantmentGlintOverride(lit ? Boolean.TRUE : null);
         it.setItemMeta(m);
         return it;
@@ -146,23 +146,23 @@ class Gacha implements Listener {
         ItemStack pane = icon(Material.GRAY_STAINED_GLASS_PANE, " ");
         for (int i = 0; i < SIZE; i++) inv.setItem(i, pane);
         for (int i = 0; i < RING.length; i++) inv.setItem(RING[i], prizeIcon(RING_PRIZE[i], i == lit));
-        inv.setItem(CLOSE, icon(Material.BARRIER, "&cTutup"));
+        inv.setItem(CLOSE, icon(Material.BARRIER, "&cClose"));
     }
 
     private void refresh(Inventory inv, Player p, boolean busy) {
         UUID id = p.getUniqueId();
-        inv.setItem(SALDO, icon(Material.GOLD_NUGGET, "&6&lChip kamu: &e" + chip.get(id),
-                "&7Tarikan tanpa Undo: &f" + chip.pity(id) + "&7/&f" + pityLimit(),
-                "&7Tukar kepala: &e/tukarkepala"));
-        inv.setItem(BUTTON, busy ? icon(Material.CLOCK, "&e&lMemutar...")
-                : icon(Material.NETHER_STAR, "&a&lTARIK", "&7Harga: &e" + price() + " Chip", "&7(" + price() / Math.max(1, plugin.getConfig().getInt("kepala-chip", 10)) + " kepala)"));
-        inv.setItem(INFO, icon(Material.BOOK, "&b&lInfo Peluang",
-                "&cBusur TNT: &f" + weight(Prize.BUSUR) * 100 / totalWeight() + "%",
+        inv.setItem(SALDO, icon(Material.GOLD_NUGGET, "&6&lYour Chips: &e" + chip.get(id),
+                "&7Pulls without Undo: &f" + chip.pity(id) + "&7/&f" + pityLimit(),
+                "&7Exchange heads: &e/tukarkepala"));
+        inv.setItem(BUTTON, busy ? icon(Material.CLOCK, "&e&lSpinning...")
+                : icon(Material.NETHER_STAR, "&a&lPULL", "&7Price: &e" + price() + " Chip", "&7(" + price() / Math.max(1, plugin.getConfig().getInt("kepala-chip", 10)) + " heads)"));
+        inv.setItem(INFO, icon(Material.BOOK, "&b&lOdds",
+                "&cTNT Bow: &f" + weight(Prize.BUSUR) * 100 / totalWeight() + "%",
                 "&9Shield Redo: &f" + weight(Prize.SHIELD) * 100 / totalWeight() + "%",
-                "&dPedang Undo: &f" + weight(Prize.UNDO) * 100 / totalWeight() + "%",
+                "&dUndo Sword: &f" + weight(Prize.UNDO) * 100 / totalWeight() + "%",
                 "",
-                "&7Pity: &f" + pityLimit() + " &7tarikan tanpa Undo,",
-                "&7tarikan berikutnya &ddijamin Undo&7."));
+                "&7Pity: &f" + pityLimit() + " &7pulls without Undo,",
+                "&7the next pull is &dguaranteed Undo&7."));
     }
 
     void open(Player p) {
@@ -198,18 +198,18 @@ class Gacha implements Listener {
         if (pr != null) give(e.getPlayer(), pr);
     }
 
-    // ---------- Tarik ----------
+    // ---------- Pull ----------
 
     private void pull(Player p) {
         UUID id = p.getUniqueId();
         if (spinning.contains(id)) return;
         if (plugin.isBusy(id)) {
-            p.sendMessage("§cGacha tidak bisa dipakai saat main mini games.");
+            p.sendMessage("§cGacha cannot be used while playing mini games.");
             return;
         }
         int price = price();
         if (chip.get(id) < price) {
-            p.sendMessage("§cChip kurang. Butuh " + price + " Chip, kamu punya " + chip.get(id) + ".");
+            p.sendMessage("§cNot enough Chips. You need " + price + " Chips, you have " + chip.get(id) + ".");
             p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
             return;
         }
@@ -232,7 +232,7 @@ class Gacha implements Listener {
 
     private void step(Player p, int i, int total, Prize prize) {
         UUID id = p.getUniqueId();
-        if (!pending.containsKey(id)) return; // sudah dikirim (pemain keluar)
+        if (!pending.containsKey(id)) return; // already delivered (player left)
         Inventory top = p.getOpenInventory().getTopInventory();
         if (top.getHolder() instanceof Holder) {
             fill(top, i % RING.length);
@@ -254,11 +254,11 @@ class Gacha implements Listener {
         give(p, prize);
         Inventory top = p.getOpenInventory().getTopInventory();
         if (top.getHolder() instanceof Holder) refresh(top, p, false);
-        p.sendMessage("§aKamu dapat: " + name(prize).replace('&', '§') + "§a!");
+        p.sendMessage("§aYou got: " + name(prize).replace('&', '§') + "§a!");
         if (prize == Prize.UNDO) {
             p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
             p.getWorld().spawnParticle(Particle.FIREWORK, p.getLocation().add(0, 1, 0), 60, 0.6, 0.8, 0.6, 0.1);
-            Bukkit.broadcastMessage("§d§l" + p.getName() + " §dmendapat §l Pedang Undo §ddari Gacha!");
+            Bukkit.broadcastMessage("§d§l" + p.getName() + " §dgot an §lUndo Sword §dfrom the Gacha!");
         } else {
             p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.2f);
         }

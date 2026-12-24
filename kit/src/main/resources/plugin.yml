@@ -5,7 +5,7 @@ api-version: '26.3'
 softdepend: [BedWarsSimple]
 commands:
   kit:
-    description: Menu kit
+    description: Kit menu
     usage: /kit
     aliases: [kitpindo]
 permissions:

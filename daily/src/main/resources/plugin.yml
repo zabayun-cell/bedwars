@@ -4,11 +4,11 @@ main: id.daily.DailyReward
 api-version: '26.3'
 commands:
   daily:
-    description: Hadiah harian
+    description: Daily reward
     usage: /daily
-    aliases: [hadiah]
+    aliases: [hadiah, reward]
   hadiahmain:
-    description: Hadiah dari lamanya main
+    description: Rewards for time played
     usage: /hadiahmain
     aliases: [playtime]
 permissions:

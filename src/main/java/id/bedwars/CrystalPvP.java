@@ -75,7 +75,7 @@ class CrystalPvP implements Listener {
 
     void command(Player p, String[] args) {
         if (plugin.isPlaying(p.getUniqueId())) {
-            p.sendMessage(ChatColor.RED + "Kamu lagi main Bed Wars.");
+            p.sendMessage(ChatColor.RED + "You are currently playing Bed Wars.");
             return;
         }
         String sub = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
@@ -84,15 +84,15 @@ class CrystalPvP implements Listener {
             case "leave" -> leave(p);
             case "stop", "buildarena" -> {
                 if (!p.hasPermission("cpvp.admin")) {
-                    p.sendMessage(ChatColor.RED + "Khusus admin.");
+                    p.sendMessage(ChatColor.RED + "Admins only.");
                 } else if (sub.equals("stop")) {
                     duelQueue.clear();
                     ffaQueue.clear();
                     countdown = -1;
                     stopMatch();
-                    p.sendMessage("Match dan antrean dihentikan.");
+                    p.sendMessage("Match and queues stopped.");
                 } else if (running) {
-                    p.sendMessage(ChatColor.RED + "Match lagi jalan.");
+                    p.sendMessage(ChatColor.RED + "A match is in progress.");
                 } else {
                     buildArena(p);
                 }
@@ -105,9 +105,9 @@ class CrystalPvP implements Listener {
         if (fighters.contains(p.getUniqueId())) return;
         MenuHolder holder = new MenuHolder();
         holder.inventory = Bukkit.createInventory(holder, 9, "Crystal PvP");
-        holder.inventory.setItem(2, icon(Material.DIAMOND_SWORD, ChatColor.GREEN + "1v1 (antre: " + duelQueue.size() + ")"));
-        holder.inventory.setItem(4, icon(Material.END_CRYSTAL, ChatColor.LIGHT_PURPLE + "FFA 2-8 (antre: " + ffaQueue.size() + ")"));
-        holder.inventory.setItem(6, icon(Material.BARRIER, ChatColor.RED + "Keluar antrean"));
+        holder.inventory.setItem(2, icon(Material.DIAMOND_SWORD, ChatColor.GREEN + "1v1 (queued: " + duelQueue.size() + ")"));
+        holder.inventory.setItem(4, icon(Material.END_CRYSTAL, ChatColor.LIGHT_PURPLE + "FFA 2-8 (queued: " + ffaQueue.size() + ")"));
+        holder.inventory.setItem(6, icon(Material.BARRIER, ChatColor.RED + "Leave queue"));
         p.openInventory(holder.inventory);
     }
 
@@ -130,18 +130,18 @@ class CrystalPvP implements Listener {
         duelQueue.remove(p.getUniqueId());
         ffaQueue.remove(p.getUniqueId());
         if (slot == 6) {
-            p.sendMessage("Kamu keluar dari antrean.");
+            p.sendMessage("You left the queue.");
             return;
         }
         if (arena() == null) {
-            p.sendMessage(ChatColor.RED + "Arena belum ada. Admin ketik /cpvp buildarena dulu.");
+            p.sendMessage(ChatColor.RED + "No arena yet. An admin must run /cpvp buildarena first.");
             return;
         }
         plugin.dequeue(p.getUniqueId());
         plugin.dequeueKejar(p.getUniqueId());
         (slot == 2 ? duelQueue : ffaQueue).add(p.getUniqueId());
-        Bukkit.broadcastMessage(ChatColor.LIGHT_PURPLE + "[CrystalPvP] " + p.getName() + " nyari lawan "
-                + (slot == 2 ? "1v1" : "FFA") + ". Ketik /cpvp buat ikut!");
+        Bukkit.broadcastMessage(ChatColor.LIGHT_PURPLE + "[CrystalPvP] " + p.getName() + " is looking for an opponent ("
+                + (slot == 2 ? "1v1" : "FFA") + "). Type /cpvp to join!");
     }
 
     @EventHandler
@@ -153,7 +153,7 @@ class CrystalPvP implements Listener {
         duelQueue.remove(p.getUniqueId());
         ffaQueue.remove(p.getUniqueId());
         if (fighters.contains(p.getUniqueId())) eliminate(p);
-        else p.sendMessage("Kamu gak lagi antre.");
+        else p.sendMessage("You are not in a queue.");
     }
 
     // ---------- Match ----------
@@ -177,7 +177,7 @@ class CrystalPvP implements Listener {
             if (countdown <= 5 || countdown % 10 == 0) {
                 for (UUID id : queue) {
                     Player p = Bukkit.getPlayer(id);
-                    if (p != null) p.sendMessage(ChatColor.YELLOW + "Mulai dalam " + countdown + "...");
+                    if (p != null) p.sendMessage(ChatColor.YELLOW + "Starting in " + countdown + "...");
                 }
             }
             countdown--;
@@ -204,7 +204,7 @@ class CrystalPvP implements Listener {
             p.closeInventory();
             p.leaveVehicle();
             if (!save(p)) {
-                p.sendMessage(ChatColor.RED + "Inventory gagal disimpan, kamu gak diikutkan.");
+                p.sendMessage(ChatColor.RED + "Failed to save your inventory, so you were left out of the match.");
                 continue;
             }
             fighters.add(p.getUniqueId());
@@ -224,12 +224,12 @@ class CrystalPvP implements Listener {
         if (!fighters.remove(p.getUniqueId())) return;
         removePearls(p);
         if (!p.isDead()) restore(p);
-        Bukkit.broadcastMessage(ChatColor.LIGHT_PURPLE + "[CrystalPvP] " + p.getName() + " kalah!");
+        Bukkit.broadcastMessage(ChatColor.LIGHT_PURPLE + "[CrystalPvP] " + p.getName() + " was eliminated!");
         if (running && fighters.size() <= 1) {
             plugin.won("cpvp", fighters);
             for (UUID id : fighters) {
                 Player winner = Bukkit.getPlayer(id);
-                if (winner != null) Bukkit.broadcastMessage(ChatColor.GOLD + "[CrystalPvP] " + winner.getName() + " menang!");
+                if (winner != null) Bukkit.broadcastMessage(ChatColor.GOLD + "[CrystalPvP] " + winner.getName() + " wins!");
             }
             stopMatch();
         }
@@ -337,7 +337,7 @@ class CrystalPvP implements Listener {
             data.save(savedFile(p.getUniqueId()));
             return true;
         } catch (IOException e) {
-            plugin.getLogger().severe("Gagal simpan inventory " + p.getName() + ": " + e.getMessage());
+            plugin.getLogger().severe("Failed to save inventory of " + p.getName() + ": " + e.getMessage());
             return false;
         }
     }
@@ -364,7 +364,7 @@ class CrystalPvP implements Listener {
         }
         Location back = data.getLocation("location");
         if (back != null) p.teleport(back);
-        if (!file.delete()) plugin.getLogger().warning("Gagal hapus " + file.getName());
+        if (!file.delete()) plugin.getLogger().warning("Failed to delete " + file.getName());
     }
 
     // ---------- Arena ----------
@@ -377,12 +377,12 @@ class CrystalPvP implements Listener {
         World w = p.getWorld();
         Location old = arena();
         if (w.getEnvironment() != World.Environment.NORMAL || p.getLocation().getY() > 160) {
-            p.sendMessage(ChatColor.RED + "Jalankan dari tanah di overworld.");
+            p.sendMessage(ChatColor.RED + "Run this on the ground in the overworld.");
             return;
         }
         if (old != null) {
             resetArena();
-            p.sendMessage(ChatColor.GREEN + "Arena direset di X " + old.getBlockX() + " Z " + old.getBlockZ() + ".");
+            p.sendMessage(ChatColor.GREEN + "Arena reset at X " + old.getBlockX() + " Z " + old.getBlockZ() + ".");
             return;
         }
         int x = p.getLocation().getBlockX(), z = p.getLocation().getBlockZ();
@@ -390,7 +390,7 @@ class CrystalPvP implements Listener {
             for (int dz = -RADIUS - 1; dz <= RADIUS + 1; dz++) {
                 for (int dy = 0; dy <= WALL; dy++) {
                     if (!w.getBlockAt(x + dx, HEIGHT + dy, z + dz).isEmpty()) {
-                        p.sendMessage(ChatColor.RED + "Di atas sini udah ada block. Pindah dulu.");
+                        p.sendMessage(ChatColor.RED + "There are blocks above here. Move somewhere else first.");
                         return;
                     }
                 }
@@ -399,7 +399,7 @@ class CrystalPvP implements Listener {
         plugin.getConfig().set("cpvp-arena", new Location(w, x, HEIGHT, z));
         plugin.saveConfig();
         resetArena();
-        p.sendMessage(ChatColor.GREEN + "Arena jadi! Player tinggal ketik /cpvp.");
+        p.sendMessage(ChatColor.GREEN + "Arena built! Players can now type /cpvp.");
     }
 
     // bangun ulang dari nol: kawah, obsidian, dan sisa block hilang semua
@@ -512,7 +512,7 @@ class CrystalPvP implements Listener {
         String cmd = e.getMessage().toLowerCase(Locale.ROOT);
         if (!cmd.equals("/cpvp") && !cmd.startsWith("/cpvp ")) {
             e.setCancelled(true);
-            e.getPlayer().sendMessage(ChatColor.RED + "Lagi match. /cpvp leave buat keluar.");
+            e.getPlayer().sendMessage(ChatColor.RED + "You are in a match. Use /cpvp leave to quit.");
         }
     }
 

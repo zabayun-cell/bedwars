@@ -25,13 +25,13 @@ class Leaderboard {
     static {
         GAMES.put("bw", "Bed Wars");
         GAMES.put("cpvp", "Crystal PvP");
-        GAMES.put("kejar", "Kucing-kucingan");
+        GAMES.put("kejar", "Tag");
         GAMES.put("pof", "Pillar of Fortune");
         GAMES.put("huruf", "Stand On The Letter");
-        GAMES.put("boss", "Raja Lumpur");
+        GAMES.put("boss", "Mud King");
         GAMES.put("fiery", "Fiery Footwork");
-        GAMES.put("build", "Lomba Build");
-        GAMES.put("total", "Semua Game");
+        GAMES.put("build", "Build Battle");
+        GAMES.put("total", "All Games");
     }
 
     private final BedWars plugin;
@@ -61,7 +61,7 @@ class Leaderboard {
         try {
             data.save(file);
         } catch (IOException e) {
-            plugin.getLogger().warning("Gagal simpan leaderboard: " + e.getMessage());
+            plugin.getLogger().warning("Failed to save leaderboard: " + e.getMessage());
         }
     }
 
@@ -99,7 +99,7 @@ class Leaderboard {
         StringBuilder text = new StringBuilder(ChatColor.GOLD + "" + ChatColor.BOLD + "TOP "
                 + GAMES.get(game).toUpperCase(Locale.ROOT));
         List<Map.Entry<String, Integer>> top = top(game, 5);
-        if (top.isEmpty()) text.append('\n').append(ChatColor.GRAY).append("Belum ada yang menang");
+        if (top.isEmpty()) text.append('\n').append(ChatColor.GRAY).append("No winners yet");
         for (int i = 0; i < top.size(); i++) {
             ChatColor color = i == 0 ? ChatColor.YELLOW : i == 1 ? ChatColor.WHITE : i == 2 ? ChatColor.RED : ChatColor.GRAY;
             text.append('\n').append(color).append(i + 1).append(". ")
@@ -167,57 +167,61 @@ class Leaderboard {
     private void room(Player p, String sub) {
         if (sub.equals("set") || sub.equals("hapus")) {
             if (!p.hasPermission("bedwars.admin")) {
-                p.sendMessage(ChatColor.RED + "Khusus admin.");
+                p.sendMessage(ChatColor.RED + "Admins only.");
                 return;
             }
             removeBoards();
             data.set("spot", sub.equals("set") ? p.getLocation() : null);
             save();
             refresh();
-            p.sendMessage(ChatColor.GREEN + (sub.equals("set") ? "Papan leaderboard dipasang di depanmu." : "Papan dihapus."));
+            p.sendMessage(ChatColor.GREEN + (sub.equals("set") ? "Leaderboard board placed in front of you." : "Board removed."));
             return;
         }
         if (plugin.isBusy(p.getUniqueId())) {
-            p.sendMessage(ChatColor.RED + "Kamu lagi main.");
+            p.sendMessage(ChatColor.RED + "You are in a game.");
         } else if (sub.equals("balik")) {
             Location back = returns.remove(p.getUniqueId());
-            if (back == null) p.sendMessage(ChatColor.RED + "Gak ada tempat buat balik.");
+            if (back == null) p.sendMessage(ChatColor.RED + "There is nowhere to go back to.");
             else p.teleport(back);
         } else if (spot() == null) {
-            p.sendMessage(ChatColor.YELLOW + "Ruang leaderboard belum dipasang. Ketik /lb <game>: "
+            p.sendMessage(ChatColor.YELLOW + "The leaderboard room is not set up yet. Type /lb <game>: "
                     + String.join(", ", GAMES.keySet()));
         } else {
-            // jangan timpa lokasi asal kalau sudah ada di ruangannya
+            // do not overwrite the original location if already in the room
             Location spot = spot();
             if (!p.getWorld().equals(spot.getWorld()) || p.getLocation().distanceSquared(spot) > 100) {
                 returns.put(p.getUniqueId(), p.getLocation());
             }
             p.teleport(spot);
-            p.sendMessage(ChatColor.GOLD + "Ketik /lb balik buat balik.");
+            p.sendMessage(ChatColor.GOLD + "Type /lb back to return.");
         }
     }
 
     void command(CommandSender sender, String[] args) {
         String game = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
+        if (game.equals("delete") || game.equals("remove")) game = "hapus";
+        else if (game.equals("back")) game = "balik";
+        if (game.equals("delete") || game.equals("remove")) game = "hapus";
+        else if (game.equals("back")) game = "balik";
         if (sender instanceof Player p && (game.isEmpty() || game.equals("set")
                 || game.equals("hapus") || game.equals("balik"))) {
             room(p, game);
             return;
         }
         if (!GAMES.containsKey(game)) {
-            sender.sendMessage(ChatColor.YELLOW + "Ketik /leaderboard <game>: " + String.join(", ", GAMES.keySet()));
+            sender.sendMessage(ChatColor.YELLOW + "Type /leaderboard <game>: " + String.join(", ", GAMES.keySet()));
             return;
         }
         sender.sendMessage(ChatColor.GOLD + "" + ChatColor.BOLD + "=== TOP " + GAMES.get(game).toUpperCase(Locale.ROOT) + " ===");
         List<Map.Entry<String, Integer>> top = top(game, 10);
         if (top.isEmpty()) {
-            sender.sendMessage(ChatColor.GRAY + "Belum ada yang menang.");
+            sender.sendMessage(ChatColor.GRAY + "No winners yet.");
             return;
         }
         for (int i = 0; i < top.size(); i++) {
             ChatColor color = i == 0 ? ChatColor.GOLD : i == 1 ? ChatColor.WHITE : i == 2 ? ChatColor.RED : ChatColor.GRAY;
             sender.sendMessage(color + "" + (i + 1) + ". " + data.getString("names." + top.get(i).getKey(), "?")
-                    + ChatColor.GRAY + " - " + ChatColor.GREEN + top.get(i).getValue() + " menang");
+                    + ChatColor.GRAY + " - " + ChatColor.GREEN + top.get(i).getValue() + " wins");
         }
     }
 }

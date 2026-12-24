@@ -1,12 +1,12 @@
-# Hanya item di sini yang dijual di /shop, dikelompokkan per kategori.
-# Format: NAMA_ITEM: harga beli per 1 item.
-# Harga beli yang lebih murah dari (harga jual x shop.min-markup di config.yml) dinaikkan otomatis,
-# supaya pemain tidak bisa beli lalu jual lagi buat nyetak duit.
+# Only items listed here are sold in /shop, grouped by category.
+# Format: ITEM_NAME: buy price per 1 item.
+# Buy prices lower than (sell price x shop.min-markup in config.yml) are raised automatically,
+# so players cannot buy and resell items to farm money.
 version: 4
 
 categories:
   blok:
-    name: "Blok Bangunan"
+    name: "Building Blocks"
     icon: GRASS_BLOCK
     items:
       STONE: 3
@@ -148,7 +148,7 @@ categories:
       SMOOTH_QUARTZ_STAIRS: 60
       SMOOTH_QUARTZ_SLAB: 36
   kayu:
-    name: "Kayu"
+    name: "Wood"
     icon: OAK_LOG
     items:
       OAK_LOG: 8
@@ -328,7 +328,7 @@ categories:
       CHEST: 20
       BARREL: 18
   wol:
-    name: "Wol & Dekor Warna"
+    name: "Wool & Colored Decor"
     icon: WHITE_WOOL
     items:
       WHITE_WOOL: 10
@@ -428,7 +428,7 @@ categories:
       BLACK_CANDLE: 8
       BLACK_DYE: 5
   beton:
-    name: "Beton, Terakota & Kaca"
+    name: "Concrete, Terracotta & Glass"
     icon: CYAN_CONCRETE
     items:
       WHITE_CONCRETE: 4
@@ -528,7 +528,7 @@ categories:
       BLACK_STAINED_GLASS: 5
       BLACK_STAINED_GLASS_PANE: 2
   makanan:
-    name: "Makanan"
+    name: "Food"
     icon: BREAD
     items:
       APPLE: 10
@@ -572,7 +572,7 @@ categories:
       PUMPKIN: 12
       CHORUS_FRUIT: 15
   pertanian:
-    name: "Pertanian & Alam"
+    name: "Farming & Nature"
     icon: WHEAT_SEEDS
     items:
       WHEAT_SEEDS: 2
@@ -623,7 +623,7 @@ categories:
       SHORT_GRASS: 4
       DEAD_BUSH: 4
   alat:
-    name: "Alat, Armor & Senjata"
+    name: "Tools, Armor & Weapons"
     icon: IRON_PICKAXE
     items:
       DIAMOND_PICKAXE: 1353
@@ -652,7 +652,7 @@ categories:
       FIREWORK_ROCKET: 12
       TNT: 110
   redstone:
-    name: "Redstone & Mesin"
+    name: "Redstone & Machines"
     icon: REDSTONE
     items:
       REDSTONE: 10
@@ -696,7 +696,7 @@ categories:
       BLAST_FURNACE: 280
       SMOKER: 65
   mineral:
-    name: "Mineral & Ore"
+    name: "Minerals & Ores"
     icon: DIAMOND
     items:
       COAL: 15
@@ -741,7 +741,7 @@ categories:
       NETHER_QUARTZ_ORE: 30
       NETHER_GOLD_ORE: 45
   mob:
-    name: "Drop Mob"
+    name: "Mob Drops"
     icon: BONE
     items:
       BONE: 6
@@ -771,7 +771,7 @@ categories:
       FROGSPAWN: 60
       ARMADILLO_SCUTE: 45
   dekor:
-    name: "Dekorasi & Fungsi"
+    name: "Decoration & Utility"
     icon: LANTERN
     items:
       TORCH: 3

@@ -77,14 +77,14 @@ class Huruf implements Listener {
             case "leave" -> leave(p);
             case "stop", "buildarena" -> {
                 if (!p.hasPermission("bedwars.admin")) {
-                    p.sendMessage(ChatColor.RED + "Khusus admin.");
+                    p.sendMessage(ChatColor.RED + "Admins only.");
                 } else if (sub.equals("stop")) {
                     queue.clear();
                     countdown = -1;
                     stop();
-                    p.sendMessage("Game dan antrean dihentikan.");
+                    p.sendMessage("The game and queue were stopped.");
                 } else if (running) {
-                    p.sendMessage(ChatColor.RED + "Game lagi jalan.");
+                    p.sendMessage(ChatColor.RED + "A game is already running.");
                 } else {
                     buildArena(p);
                 }
@@ -97,19 +97,19 @@ class Huruf implements Listener {
         UUID id = p.getUniqueId();
         if (plugin.isBusy(id)) return;
         if (arena() == null) {
-            p.sendMessage(ChatColor.RED + "Arena belum ada. Admin ketik /huruf buildarena dulu.");
+            p.sendMessage(ChatColor.RED + "The arena does not exist yet. An admin must run /huruf buildarena first.");
             return;
         }
         plugin.dequeueAll(id);
         if (queue.add(id)) countdown = queue.size() >= MAX ? 3 : WAIT;
-        Bukkit.broadcastMessage(ChatColor.GREEN + "[Stand On The Letter] " + p.getName() + " ikut antre ("
-                + queue.size() + "/" + MAX + "). Ketik /huruf buat ikut!");
+        Bukkit.broadcastMessage(ChatColor.GREEN + "[Stand On The Letter] " + p.getName() + " joined the queue ("
+                + queue.size() + "/" + MAX + "). Type /huruf to join!");
     }
 
     private void leave(Player p) {
         boolean queued = queue.remove(p.getUniqueId());
         if (!players.remove(p.getUniqueId())) {
-            if (queued && p.isOnline()) p.sendMessage("Kamu keluar dari antrean.");
+            if (queued && p.isOnline()) p.sendMessage("You left the queue.");
             return;
         }
         out(p);
@@ -129,7 +129,7 @@ class Huruf implements Listener {
             return;
         }
         if (bar != null) {
-            bar.setTitle("Huruf " + letter + " | " + Math.max(0, timeLeft) + " detik");
+            bar.setTitle("Letter " + letter + " | " + Math.max(0, timeLeft) + " sec");
             bar.setProgress(Math.max(0, Math.min(1, timeLeft / (double) roundTime)));
         }
         if (timeLeft <= 0) {
@@ -153,7 +153,7 @@ class Huruf implements Listener {
         if (countdown == WAIT || countdown <= 3) {
             for (UUID id : queue) {
                 Player p = Bukkit.getPlayer(id);
-                if (p != null) p.sendMessage(ChatColor.YELLOW + "Stand On The Letter mulai dalam " + countdown + "...");
+                if (p != null) p.sendMessage(ChatColor.YELLOW + "Stand On The Letter starts in " + countdown + "...");
             }
         }
         countdown--;
@@ -167,7 +167,7 @@ class Huruf implements Listener {
         }
         if (list.size() < MIN) return;
         shuffleFloor((char) 0);
-        bar = Bukkit.createBossBar("Siap-siap!", BarColor.GREEN, BarStyle.SOLID);
+        bar = Bukkit.createBossBar("Get ready!", BarColor.GREEN, BarStyle.SOLID);
         Location c = arena();
         int i = 0;
         for (Player p : list) {
@@ -203,7 +203,7 @@ class Huruf implements Listener {
         List<Material> pool = Arrays.asList(POOL);
         letter = pool.get(random.nextInt(pool.size())).name().charAt(0);
         shuffleFloor(letter);
-        bar.setTitle("Huruf " + letter + " | " + timeLeft + " detik");
+        bar.setTitle("Letter " + letter + " | " + timeLeft + " sec");
         bar.setProgress(1);
         showLetter();
         forPlayers(p -> p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1.5f));
@@ -211,7 +211,7 @@ class Huruf implements Listener {
 
     private void showLetter() {
         forPlayers(p -> p.sendTitle(ChatColor.YELLOW + "" + ChatColor.BOLD + letter,
-                "Berdiri di block berawalan " + letter + " (" + timeLeft + ")", 0, 25, 0));
+                "Stand on a block starting with " + letter + " (" + timeLeft + ")", 0, 25, 0));
     }
 
     private void drop() {
@@ -258,7 +258,7 @@ class Huruf implements Listener {
         if (bar != null) bar.removePlayer(p);
         p.sendTitle("", "", 0, 1, 0);
         if (!p.isDead()) inventories.restore(p);
-        Bukkit.broadcastMessage(ChatColor.GREEN + "[Stand On The Letter] " + p.getName() + " jatuh!");
+        Bukkit.broadcastMessage(ChatColor.GREEN + "[Stand On The Letter] " + p.getName() + " fell!");
     }
 
     private void checkWin() {
@@ -267,7 +267,7 @@ class Huruf implements Listener {
         for (UUID id : players) {
             Player winner = Bukkit.getPlayer(id);
             if (winner != null) {
-                Bukkit.broadcastMessage(ChatColor.GOLD + "[Stand On The Letter] " + winner.getName() + " MENANG!");
+                Bukkit.broadcastMessage(ChatColor.GOLD + "[Stand On The Letter] " + winner.getName() + " WINS!");
             }
         }
         stop();
@@ -304,16 +304,16 @@ class Huruf implements Listener {
         World w = p.getWorld();
         Location old = arena();
         if (w.getEnvironment() != World.Environment.NORMAL || p.getLocation().getY() > 90) {
-            p.sendMessage(ChatColor.RED + "Jalankan dari tanah (di bawah Y 90) di overworld.");
+            p.sendMessage(ChatColor.RED + "Run this from the ground (below Y 90) in the overworld.");
             return;
         }
         if (old != null) {
             shuffleFloor((char) 0);
-            p.sendMessage(ChatColor.GREEN + "Arena diperbaiki di X " + old.getBlockX() + " Z " + old.getBlockZ() + ".");
+            p.sendMessage(ChatColor.GREEN + "Arena rebuilt at X " + old.getBlockX() + " Z " + old.getBlockZ() + ".");
             return;
         }
         if (plugin.tooCloseToArena(p.getLocation(), FULL)) {
-            p.sendMessage(ChatColor.RED + "Terlalu deket sama arena mini game lain. Jalan menjauh dulu.");
+            p.sendMessage(ChatColor.RED + "Terlalu deket sama arena mini game lain. Jalan menjauh first.");
             return;
         }
         int x = p.getLocation().getBlockX(), z = p.getLocation().getBlockZ();
@@ -321,7 +321,7 @@ class Huruf implements Listener {
             for (int dz = -2; dz <= FULL + 2; dz++) {
                 for (int dy = -6; dy <= 6; dy++) {
                     if (!w.getBlockAt(x + dx, HEIGHT + dy, z + dz).isEmpty()) {
-                        p.sendMessage(ChatColor.RED + "Di atas sini udah ada block. Pindah dulu.");
+                        p.sendMessage(ChatColor.RED + "There are blocks above this spot. Move somewhere else first.");
                         return;
                     }
                 }
@@ -330,7 +330,7 @@ class Huruf implements Listener {
         plugin.getConfig().set("huruf-arena", new Location(w, x, HEIGHT, z));
         plugin.saveConfig();
         shuffleFloor((char) 0);
-        p.sendMessage(ChatColor.GREEN + "Arena jadi! Player tinggal ketik /huruf atau /minigames.");
+        p.sendMessage(ChatColor.GREEN + "Arena is ready! Players can now type /huruf or /minigames.");
     }
 
     // ---------- Aturan ----------
@@ -377,7 +377,7 @@ class Huruf implements Listener {
         String cmd = e.getMessage().toLowerCase(Locale.ROOT);
         if (!cmd.equals("/huruf") && !cmd.startsWith("/huruf ")) {
             e.setCancelled(true);
-            e.getPlayer().sendMessage(ChatColor.RED + "Lagi main. /huruf leave buat keluar.");
+            e.getPlayer().sendMessage(ChatColor.RED + "You are in a game. Use /huruf leave to exit.");
         }
     }
 }

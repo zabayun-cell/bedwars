@@ -5,7 +5,7 @@ api-version: '26.3'
 softdepend: [Vault, DailyReward]
 commands:
   sb:
-    description: Hidupkan atau matikan scoreboard
+    description: Turn the scoreboard on or off
     usage: /sb [reload]
     aliases: [scoreboard]
 permissions:

@@ -29,14 +29,14 @@ import java.util.*;
 public class KitPindo extends JavaPlugin implements Listener {
 
     private static final long HOUR = 60L * 60 * 1000;
-    private static final long ONCE = -1; // cuma sekali seumur hidup
+    private static final long ONCE = -1; // only once per lifetime
     private static final long RANK_COOLDOWN = 5 * 24 * HOUR;
-    private static final int MEMBER_SLOT = 19, BOTTOM_SLOT = 40; // tombol bawah: tutup / kembali
+    private static final int MEMBER_SLOT = 19, BOTTOM_SLOT = 40; // bottom button: close / back
 
     enum Kit {
         MEMBERGEAR("membergear", "Member Gear", ChatColor.GREEN, Material.IRON_CHESTPLATE, null, 20, ONCE),
         MEMBERSHULKER("membershulker", "Member Shulker Box", ChatColor.GREEN, Material.SHULKER_BOX, null, 24, 5 * HOUR),
-        MAKANAN("makanan", "Makanan", ChatColor.GOLD, Material.COOKED_BEEF, null, 22, 5 * HOUR),
+        MAKANAN("makanan", "Food", ChatColor.GOLD, Material.COOKED_BEEF, null, 22, 5 * HOUR),
         PINDOPLUS("pindoplus", "Pindo+", ChatColor.AQUA, Material.DIAMOND_CHESTPLATE, "kit.pindoplus", 21, RANK_COOLDOWN),
         PINDOPLUSPLUS("pindoplusplus", "Pindo++", ChatColor.GOLD, Material.NETHERITE_CHESTPLATE, "kit.pindoplusplus", 23, RANK_COOLDOWN),
         STREAMER("streamer", "Streamer", ChatColor.LIGHT_PURPLE, Material.SPYGLASS, "kit.streamer", 25, RANK_COOLDOWN);
@@ -58,7 +58,7 @@ public class KitPindo extends JavaPlugin implements Listener {
             this.cooldown = cooldown;
         }
 
-        // kit member ada di menu dalam
+        // member kits live in the inner menu
         boolean member() {
             return permission == null;
         }
@@ -95,13 +95,13 @@ public class KitPindo extends JavaPlugin implements Listener {
         getDataFolder().mkdirs();
         file = new File(getDataFolder(), "kits.yml");
         data = YamlConfiguration.loadConfiguration(file);
-        // isi kit member versi lama dipindah ke Member Gear
+        // old member kit contents are moved to Member Gear
         if (data.contains("items.member") && !data.contains("items.membergear")) {
             data.set("items.membergear", data.get("items.member"));
             data.set("items.member", null);
             save();
         }
-        // isi awal kit makanan: 1 stack steak (bisa diganti lewat /kit isi makanan)
+        // default food kit: 1 stack of steak (change with /kit fill makanan)
         if (!data.contains("items.makanan")) {
             data.set("items.makanan", List.of(new ItemStack(Material.COOKED_BEEF, 64)));
             save();
@@ -111,7 +111,7 @@ public class KitPindo extends JavaPlugin implements Listener {
 
     @Override
     public void onDisable() {
-        // simpan peti yang masih dibuka admin
+        // save chests still open by an admin
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (p.getOpenInventory().getTopInventory().getHolder() instanceof Holder) p.closeInventory();
         }
@@ -122,7 +122,7 @@ public class KitPindo extends JavaPlugin implements Listener {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player p)) {
-            sender.sendMessage("Command ini cuma buat player.");
+            sender.sendMessage("This command is for players only.");
             return true;
         }
         String sub = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
@@ -131,16 +131,16 @@ public class KitPindo extends JavaPlugin implements Listener {
             return true;
         }
         if (!p.hasPermission("kit.admin")) {
-            p.sendMessage(ChatColor.RED + "Ketik /kit aja.");
+            p.sendMessage(ChatColor.RED + "Just type /kit.");
             return true;
         }
         Kit kit = args.length > 1 ? Kit.byId(args[1]) : null;
-        if (kit == null || !(sub.equals("isi") || sub.equals("tes"))) {
-            p.sendMessage(ChatColor.YELLOW + "/kit isi <membergear|membershulker|makanan|pindoplus|pindoplusplus|streamer> atau /kit tes <nama>");
-        } else if (sub.equals("isi")) {
+        if (kit == null || !(sub.equals("isi") || sub.equals("fill") || sub.equals("tes") || sub.equals("test"))) {
+            p.sendMessage(ChatColor.YELLOW + "/kit fill <membergear|membershulker|makanan|pindoplus|pindoplusplus|streamer> or /kit test <name>");
+        } else if (sub.equals("isi") || sub.equals("fill")) {
             edit(p, kit);
         } else if (give(p, kit)) {
-            p.sendMessage(ChatColor.GREEN + "Tes kit " + kit.title + ". Jeda gak kepake.");
+            p.sendMessage(ChatColor.GREEN + "Testing kit " + kit.title + ". Cooldown not used.");
         }
         return true;
     }
@@ -148,38 +148,38 @@ public class KitPindo extends JavaPlugin implements Listener {
     // ---------- Menu ----------
 
     private void openMenu(Player p) {
-        Holder holder = menu(p, false, "✦ KIT LAPINDO ✦");
+        Holder holder = menu(p, false, "✦ LAPINDO KITS ✦");
         boolean ready = false;
         for (Kit kit : Kit.values()) {
             if (kit.member()) ready |= ready(p, kit);
             else button(p, holder, kit);
         }
-        holder.inventory.setItem(MEMBER_SLOT, icon(Material.CHEST, ChatColor.GREEN + "" + ChatColor.BOLD + "Kit Member",
+        holder.inventory.setItem(MEMBER_SLOT, icon(Material.CHEST, ChatColor.GREEN + "" + ChatColor.BOLD + "Member Kits",
                 List.of(line(),
-                        ChatColor.WHITE + "⚔ Gear " + ChatColor.GRAY + "(sekali ambil)",
-                        ChatColor.WHITE + "▣ Shulker Box " + ChatColor.GRAY + "(5 jam sekali)",
-                        ChatColor.WHITE + "🍖 Makanan " + ChatColor.GRAY + "(5 jam sekali)",
+                        ChatColor.WHITE + "⚔ Gear " + ChatColor.GRAY + "(one-time claim)",
+                        ChatColor.WHITE + "▣ Shulker Box " + ChatColor.GRAY + "(every 5 hours)",
+                        ChatColor.WHITE + "🍖 Food " + ChatColor.GRAY + "(every 5 hours)",
                         "",
-                        ready ? ChatColor.GREEN + "✔ Ada yang bisa diambil" : ChatColor.RED + "✖ Belum ada yang bisa diambil",
-                        ChatColor.YELLOW + "▶ Klik buat buka",
+                        ready ? ChatColor.GREEN + "✔ Something is ready to claim" : ChatColor.RED + "✖ Nothing to claim yet",
+                        ChatColor.YELLOW + "▶ Click to open",
                         line()), ready));
         lamp(holder, MEMBER_SLOT, ready ? Material.LIME_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE);
-        holder.inventory.setItem(BOTTOM_SLOT, icon(Material.BARRIER, ChatColor.RED + "Tutup", List.of(), false));
+        holder.inventory.setItem(BOTTOM_SLOT, icon(Material.BARRIER, ChatColor.RED + "Close", List.of(), false));
         p.openInventory(holder.inventory);
         p.playSound(p.getLocation(), Sound.BLOCK_ENDER_CHEST_OPEN, 0.6f, 1.3f);
     }
 
     private void openMemberMenu(Player p) {
-        Holder holder = menu(p, true, "✦ KIT MEMBER ✦");
+        Holder holder = menu(p, true, "✦ MEMBER KITS ✦");
         for (Kit kit : Kit.values()) {
             if (kit.member()) button(p, holder, kit);
         }
-        holder.inventory.setItem(BOTTOM_SLOT, icon(Material.ARROW, ChatColor.YELLOW + "◀ Kembali", List.of(), false));
+        holder.inventory.setItem(BOTTOM_SLOT, icon(Material.ARROW, ChatColor.YELLOW + "◀ Back", List.of(), false));
         p.openInventory(holder.inventory);
         p.playSound(p.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1f, 1.2f);
     }
 
-    // bingkai ungu-pink, dalamnya hitam, kepala pemain di atas
+    // purple-pink frame, black inside, player head on top
     private Holder menu(Player p, boolean memberMenu, String title) {
         Holder holder = new Holder(null, memberMenu);
         holder.inventory = Bukkit.createInventory(holder, 45, ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + title);
@@ -191,10 +191,10 @@ public class KitPindo extends JavaPlugin implements Listener {
             holder.inventory.setItem(slot, !edge ? inside : slot % 2 == 0 ? purple : pink);
         }
         ItemStack head = icon(Material.PLAYER_HEAD, ChatColor.GOLD + "" + ChatColor.BOLD + p.getName(),
-                List.of(ChatColor.GRAY + "Lampu di bawah kit:",
-                        ChatColor.GREEN + "■ Hijau " + ChatColor.GRAY + "= bisa diambil",
-                        ChatColor.RED + "■ Merah " + ChatColor.GRAY + "= belum bisa",
-                        ChatColor.DARK_GRAY + "■ Abu " + ChatColor.GRAY + "= terkunci"), false);
+                List.of(ChatColor.GRAY + "Light below each kit:",
+                        ChatColor.GREEN + "■ Green " + ChatColor.GRAY + "= ready to claim",
+                        ChatColor.RED + "■ Red " + ChatColor.GRAY + "= not available yet",
+                        ChatColor.DARK_GRAY + "■ Gray " + ChatColor.GRAY + "= locked"), false);
         if (head.getItemMeta() instanceof SkullMeta skull) {
             skull.setOwningPlayer(p);
             head.setItemMeta(skull);
@@ -207,19 +207,19 @@ public class KitPindo extends JavaPlugin implements Listener {
         List<String> lore = new ArrayList<>();
         lore.add(line());
         lore.add(ChatColor.GRAY + "⌚ " + rule(kit));
-        lore.add(ChatColor.GRAY + "✚ Isi: " + ChatColor.WHITE + items(kit).size() + " macam slot");
+        lore.add(ChatColor.GRAY + "✚ Contents: " + ChatColor.WHITE + items(kit).size() + " slot(s)");
         lore.add("");
         Material lamp = Material.RED_STAINED_GLASS_PANE;
         if (!allowed(p, kit)) {
-            lore.add(ChatColor.RED + "✖ Khusus rank " + kit.title);
+            lore.add(ChatColor.RED + "✖ " + kit.title + " rank only");
             lamp = Material.GRAY_STAINED_GLASS_PANE;
         } else if (remaining(p, kit) > 0) {
-            lore.add(ChatColor.RED + (kit.cooldown == ONCE ? "✖ Udah pernah diambil" : "⌛ Tunggu " + time(remaining(p, kit))));
+            lore.add(ChatColor.RED + (kit.cooldown == ONCE ? "✖ Already claimed" : "⌛ Wait " + time(remaining(p, kit))));
         } else if (items(kit).isEmpty()) {
-            lore.add(ChatColor.GRAY + "✖ Belum diisi admin");
+            lore.add(ChatColor.GRAY + "✖ Not set up by an admin yet");
         } else {
-            lore.add(ChatColor.GREEN + "✔ Siap diambil");
-            lore.add(ChatColor.YELLOW + "▶ Klik buat ambil");
+            lore.add(ChatColor.GREEN + "✔ Ready to claim");
+            lore.add(ChatColor.YELLOW + "▶ Click to claim");
             lamp = Material.LIME_STAINED_GLASS_PANE;
         }
         lore.add(line());
@@ -241,9 +241,9 @@ public class KitPindo extends JavaPlugin implements Listener {
     }
 
     private String rule(Kit kit) {
-        if (kit.cooldown == ONCE) return "Cuma bisa diambil sekali";
+        if (kit.cooldown == ONCE) return "Can only be claimed once";
         long hours = kit.cooldown / HOUR;
-        return "Bisa diambil " + (hours >= 24 ? hours / 24 + " hari" : hours + " jam") + " sekali";
+        return "Can be claimed every " + (hours >= 24 ? hours / 24 + " day(s)" : hours + " hour(s)");
     }
 
     private ItemStack icon(Material material, String name, List<String> lore, boolean glow) {
@@ -259,7 +259,7 @@ public class KitPindo extends JavaPlugin implements Listener {
 
     private void edit(Player p, Kit kit) {
         Holder holder = new Holder(kit, false);
-        holder.inventory = Bukkit.createInventory(holder, 36, "Isi Kit " + kit.title + " (tutup = simpan)");
+        holder.inventory = Bukkit.createInventory(holder, 36, "Edit Kit " + kit.title + " (close = save)");
         List<ItemStack> items = items(kit);
         for (int i = 0; i < items.size() && i < 36; i++) holder.inventory.setItem(i, items.get(i));
         p.openInventory(holder.inventory);
@@ -300,31 +300,31 @@ public class KitPindo extends JavaPlugin implements Listener {
             if (item != null) items.add(item.clone());
         }
         data.set("items." + holder.editing.id, items);
-        if (save()) p.sendMessage(ChatColor.GREEN + "Kit " + holder.editing.title + " disimpan (" + items.size() + " tumpukan).");
-        else p.sendMessage(ChatColor.RED + "Gagal simpan, cek konsol.");
+        if (save()) p.sendMessage(ChatColor.GREEN + "Kit " + holder.editing.title + " saved (" + items.size() + " stacks).");
+        else p.sendMessage(ChatColor.RED + "Save failed, check the console.");
     }
 
-    // ---------- Ambil kit ----------
+    // ---------- Claim kit ----------
 
     private void claim(Player p, Kit kit) {
         p.closeInventory();
         if (!allowed(p, kit)) {
-            p.sendMessage(ChatColor.RED + "Kit ini khusus rank " + kit.title + ".");
+            p.sendMessage(ChatColor.RED + "This kit is for the " + kit.title + " rank only.");
             return;
         }
         long left = remaining(p, kit);
         if (left > 0) {
             p.sendMessage(ChatColor.RED + (kit.cooldown == ONCE
-                    ? "Kit " + kit.title + " cuma bisa diambil sekali."
-                    : "Tunggu " + time(left) + " lagi."));
+                    ? "Kit " + kit.title + " can only be claimed once."
+                    : "Please wait " + time(left) + "."));
             return;
         }
         String path = "used." + p.getUniqueId() + "." + kit.id;
         long before = data.getLong(path);
-        data.set(path, System.currentTimeMillis()); // dicatat dulu biar gak bisa dobel
+        data.set(path, System.currentTimeMillis()); // saved first so it cannot be claimed twice
         if (!save()) {
             data.set(path, before);
-            p.sendMessage(ChatColor.RED + "Lagi ada masalah, coba lagi nanti.");
+            p.sendMessage(ChatColor.RED + "Something went wrong, please try again later.");
             return;
         }
         if (!give(p, kit)) {
@@ -332,18 +332,18 @@ public class KitPindo extends JavaPlugin implements Listener {
             save();
             return;
         }
-        p.sendMessage(ChatColor.GREEN + "Kit " + kit.title + " diambil. " + (kit.cooldown == ONCE ? "Ini cuma sekali ya." : "Bisa lagi " + time(kit.cooldown) + " lagi."));
+        p.sendMessage(ChatColor.GREEN + "Kit " + kit.title + " claimed. " + (kit.cooldown == ONCE ? "This is a one-time kit." : "Available again in " + time(kit.cooldown) + "."));
         p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.4f);
     }
 
     private boolean give(Player p, Kit kit) {
         if (busy(p)) {
-            p.sendMessage(ChatColor.RED + "Keluar dari mini game dulu.");
+            p.sendMessage(ChatColor.RED + "Leave the minigame first.");
             return false;
         }
         List<ItemStack> items = items(kit);
         if (items.isEmpty()) {
-            p.sendMessage(ChatColor.RED + "Kit ini belum diisi admin.");
+            p.sendMessage(ChatColor.RED + "This kit has not been set up by an admin yet.");
             return false;
         }
         int free = 0;
@@ -351,14 +351,14 @@ public class KitPindo extends JavaPlugin implements Listener {
             if (slot == null || slot.getType().isAir()) free++;
         }
         if (free < items.size()) {
-            p.sendMessage(ChatColor.RED + "Inventory kurang kosong. Butuh " + items.size() + " slot.");
+            p.sendMessage(ChatColor.RED + "Not enough inventory space. You need " + items.size() + " free slot(s).");
             return false;
         }
         for (ItemStack item : items) p.getInventory().addItem(item.clone());
         return true;
     }
 
-    // lagi main mini game (inventory-nya bakal ditimpa waktu selesai)
+    // currently in a minigame (inventory gets overwritten when it ends)
     private boolean busy(Player p) {
         Plugin games = Bukkit.getPluginManager().getPlugin("BedWarsSimple");
         if (games == null || !games.isEnabled()) return false;
@@ -367,7 +367,7 @@ public class KitPindo extends JavaPlugin implements Listener {
             method.setAccessible(true);
             return (boolean) method.invoke(games, p.getUniqueId());
         } catch (ReflectiveOperationException e) {
-            getLogger().warning("Gak bisa cek status mini game: " + e.getMessage());
+            getLogger().warning("Could not check minigame status: " + e.getMessage());
             return true;
         }
     }
@@ -388,9 +388,9 @@ public class KitPindo extends JavaPlugin implements Listener {
     private String time(long millis) {
         long minutes = Math.max(1, (millis + 59_999) / 60_000);
         long days = minutes / 1440, hours = minutes % 1440 / 60;
-        if (days > 0) return days + " hari " + hours + " jam";
-        if (hours > 0) return hours + " jam " + minutes % 60 + " menit";
-        return minutes + " menit";
+        if (days > 0) return days + "d " + hours + "h";
+        if (hours > 0) return hours + "h " + minutes % 60 + "m";
+        return minutes + "m";
     }
 
     private List<ItemStack> items(Kit kit) {
@@ -406,7 +406,7 @@ public class KitPindo extends JavaPlugin implements Listener {
             data.save(file);
             return true;
         } catch (IOException e) {
-            getLogger().severe("Gagal simpan kits.yml: " + e.getMessage());
+            getLogger().severe("Failed to save kits.yml: " + e.getMessage());
             return false;
         }
     }

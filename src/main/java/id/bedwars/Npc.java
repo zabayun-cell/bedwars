@@ -29,11 +29,11 @@ class Npc implements Listener {
 
     void command(Player p, String[] args) {
         if (!p.hasPermission("bedwars.admin")) {
-            p.sendMessage(ChatColor.RED + "Khusus admin.");
+            p.sendMessage(ChatColor.RED + "Admins only.");
             return;
         }
         String sub = args.length > 0 ? args[0].toLowerCase() : "";
-        if (sub.equals("buat") && args.length >= 2) {
+        if ((sub.equals("buat") || sub.equals("create")) && args.length >= 2) {
             // tanda + jadi spasi, misalnya lb+bw -> /lb bw
             String run = (args[1].startsWith("/") ? args[1].substring(1) : args[1]).replace('+', ' ');
             String name = args.length > 2 ? String.join(" ", Arrays.copyOfRange(args, 2, args.length)) : "&a" + run;
@@ -46,8 +46,8 @@ class Npc implements Listener {
             v.setCustomName(ChatColor.translateAlternateColorCodes('&', name));
             v.setCustomNameVisible(true);
             v.getPersistentDataContainer().set(key, PersistentDataType.STRING, run);
-            p.sendMessage(ChatColor.GREEN + "NPC dibuat. Klik kanan = /" + run);
-        } else if (sub.equals("hapus")) {
+            p.sendMessage(ChatColor.GREEN + "NPC created. Right-click = /" + run);
+        } else if (sub.equals("hapus") || sub.equals("delete") || sub.equals("remove") || sub.equals("delete") || sub.equals("remove")) {
             Entity nearest = null;
             for (Entity e : p.getNearbyEntities(3, 3, 3)) {
                 if (commandOf(e) == null) continue;
@@ -57,13 +57,13 @@ class Npc implements Listener {
                 }
             }
             if (nearest == null) {
-                p.sendMessage(ChatColor.RED + "Gak ada NPC di deket kamu.");
+                p.sendMessage(ChatColor.RED + "There is no NPC near you.");
                 return;
             }
             nearest.remove();
-            p.sendMessage(ChatColor.GREEN + "NPC dihapus.");
+            p.sendMessage(ChatColor.GREEN + "NPC removed.");
         } else {
-            p.sendMessage(ChatColor.YELLOW + "/npc buat <command> [nama] | /npc hapus");
+            p.sendMessage(ChatColor.YELLOW + "/npc create <command> [name] | /npc delete");
         }
     }
 

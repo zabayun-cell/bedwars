@@ -45,24 +45,24 @@ class Welcome implements Listener {
     private void writeDefaults() {
         YamlConfiguration c = new YamlConfiguration();
         c.set("judul", "&6&lLAPINDO SMP");
-        c.set("subjudul", "&eSelamat datang, {pemain}!");
+        c.set("subjudul", "&eWelcome, {pemain}!");
         c.set("pesan-masuk", List.of(
                 "&7&m                              ",
-                "&6&lSelamat datang di Lapindo SMP, {pemain}!",
-                "&e/minigames &7- main mini game",
-                "&e/kit &7- ambil kit gratis",
+                "&6&lWelcome to Lapindo SMP, {pemain}!",
+                "&e/minigames &7- play mini games",
+                "&e/kit &7- claim a free kit",
                 "&7&m                              "));
         c.set("jeda-tips-menit", 5);
         c.set("tips", List.of(
-                "&6[Tips] &fKetik &e/kit &fbuat ambil kit gratis tiap hari!",
-                "&6[Tips] &fBosen? Ketik &e/minigames &fbuat main bareng temen.",
-                "&6[Tips] &fRank &bPindo+ &fdan &6Pindo++ &fdapet kit spesial dan bisa terbang.",
-                "&6[Tips] &fLiat juara server di &e/leaderboard&f.",
-                "&6[Tips] &fJangan lupa ikut event acak SMP, bisa muncul kapan aja!"));
+                "&6[Tip] &fType &e/kit &fto claim a free kit every day!",
+                "&6[Tip] &fBored? Type &e/minigames &fto play with friends.",
+                "&6[Tip] &fThe &bPindo+ &fand &6Pindo++ &franks get special kits and can fly.",
+                "&6[Tip] &fSee the server champions at &e/leaderboard&f.",
+                "&6[Tip] &fDon't forget to join the random SMP events, they can start any time!"));
         try {
             c.save(file);
         } catch (IOException e) {
-            plugin.getLogger().warning("Gagal bikin sambutan.yml: " + e.getMessage());
+            plugin.getLogger().warning("Failed to create sambutan.yml: " + e.getMessage());
         }
     }
 
@@ -71,7 +71,7 @@ class Welcome implements Listener {
     }
 
     private String fill(String text, Player p) {
-        return text.replace("{pemain}", p.getName());
+        return text.replace("{pemain}", p.getName()).replace("{player}", p.getName());
     }
 
     private void greet(Player p) {
@@ -108,21 +108,21 @@ class Welcome implements Listener {
 
     void command(CommandSender sender, String[] args) {
         if (!sender.hasPermission("bedwars.admin")) {
-            sender.sendMessage(ChatColor.RED + "Khusus admin.");
+            sender.sendMessage(ChatColor.RED + "Admins only.");
             return;
         }
         String sub = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
         switch (sub) {
-            case "tes" -> {
+            case "tes", "test" -> {
                 if (sender instanceof Player p) greet(p);
-                else sender.sendMessage("Cuma buat player.");
+                else sender.sendMessage("Players only.");
             }
             case "tips" -> broadcastTip();
             case "reload" -> {
                 reload();
-                sender.sendMessage(ChatColor.GREEN + "sambutan.yml dimuat ulang.");
+                sender.sendMessage(ChatColor.GREEN + "sambutan.yml reloaded.");
             }
-            default -> sender.sendMessage(ChatColor.YELLOW + "/sambutan tes | tips | reload");
+            default -> sender.sendMessage(ChatColor.YELLOW + "/sambutan test | tips | reload");
         }
     }
 }

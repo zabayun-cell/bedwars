@@ -33,7 +33,7 @@ public final class SellManager {
             Material m = Material.matchMaterial(key);
             if (m != null) prices.put(m, s.getDouble(key));
         }
-        plugin.getLogger().info("Sell: " + prices.size() + " harga item dimuat dari prices.yml.");
+        plugin.getLogger().info("Sell: " + prices.size() + " item prices loaded from prices.yml.");
     }
 
     /** Ubah harga satu item dan simpan ke prices.yml. */
@@ -44,7 +44,7 @@ public final class SellManager {
         try {
             y.save(f);
         } catch (java.io.IOException e) {
-            plugin.getLogger().warning("Gagal menyimpan prices.yml: " + e.getMessage());
+            plugin.getLogger().warning("Failed to save prices.yml: " + e.getMessage());
             return false;
         }
         prices.put(m, price);

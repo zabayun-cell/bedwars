@@ -94,11 +94,11 @@ class Heads implements Listener {
             profile.setProperty(new ProfileProperty("textures", skin[0], skin[1]));
         }
         meta.setPlayerProfile(profile);
-        meta.setDisplayName(ChatColor.YELLOW + "Kepala " + victim.getName());
+        meta.setDisplayName(ChatColor.YELLOW + "Head of " + victim.getName());
         int value = plugin.chip.headValue(victim.getUniqueId());
         List<String> lore = new ArrayList<>();
-        lore.add(ChatColor.GRAY + "Dibunuh oleh " + killer.getName());
-        lore.add(value > 0 ? ChatColor.GOLD + "Nilai: " + value + " Chip (/tukarkepala)" : ChatColor.DARK_GRAY + "Tidak bernilai (korban sama < 1 jam)");
+        lore.add(ChatColor.GRAY + "Killed by " + killer.getName());
+        lore.add(value > 0 ? ChatColor.GOLD + "Value: " + value + " Chip (/tukarkepala)" : ChatColor.DARK_GRAY + "Worthless (same victim within 1 hour)");
         meta.setLore(lore);
         meta.getPersistentDataContainer().set(plugin.chip.valueKey, PersistentDataType.INTEGER, value);
         meta.getPersistentDataContainer().set(plugin.chip.victimKey, PersistentDataType.STRING, victim.getUniqueId().toString());

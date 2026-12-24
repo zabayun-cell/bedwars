@@ -51,7 +51,7 @@ public final class AuctionManager {
                     listings.put(id, new Listing(id, UUID.fromString(seller), s.getString("seller-name", "?"),
                             item, s.getDouble("price"), s.getLong("created"), s.getLong("expires")));
                 } catch (IllegalArgumentException ex) {
-                    plugin.getLogger().warning("auction.yml: listing rusak dilewati: " + key);
+                    plugin.getLogger().warning("auction.yml: skipped broken listing: " + key);
                 }
             }
         }
@@ -69,7 +69,7 @@ public final class AuctionManager {
                 }
             }
         }
-        plugin.getLogger().info("Auction: " + listings.size() + " listing dimuat.");
+        plugin.getLogger().info("Auction: " + listings.size() + " listings loaded.");
     }
 
     /** Disimpan langsung setiap ada transaksi supaya tidak ada duplikasi item kalau server crash. */
@@ -93,7 +93,7 @@ public final class AuctionManager {
             y.save(tmp);
             Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException ex) {
-            plugin.getLogger().severe("Gagal menyimpan auction.yml: " + ex.getMessage());
+            plugin.getLogger().severe("Failed to save auction.yml: " + ex.getMessage());
         }
     }
 
@@ -118,24 +118,24 @@ public final class AuctionManager {
     /** @return pesan error, atau null kalau sukses */
     public String create(Player p, ItemStack hand, double price) {
         Economy eco = plugin.economy();
-        if (eco == null) return "Plugin ekonomi belum aktif.";
-        if (hand == null || hand.getType().isAir()) return "Pegang item yang mau dijual dulu.";
-        if (!Double.isFinite(price)) return "Harga tidak valid.";
+        if (eco == null) return "Economy plugin is not enabled yet.";
+        if (hand == null || hand.getType().isAir()) return "Hold the item you want to sell first.";
+        if (!Double.isFinite(price)) return "Invalid price.";
 
         FileConfiguration c = plugin.getConfig();
         double min = c.getDouble("auction.min-price", 1);
         double max = c.getDouble("auction.max-price", 1_000_000_000);
         if (price < min || price > max) {
-            return "Harga harus antara " + plugin.money(min) + " dan " + plugin.money(max) + ".";
+            return "Price must be between " + plugin.money(min) + " and " + plugin.money(max) + ".";
         }
         int limit = Math.min(45, c.getInt("auction.max-listings-per-player", 10));
-        if (of(p.getUniqueId()).size() >= limit) return "Listing lo sudah penuh (max " + limit + ").";
+        if (of(p.getUniqueId()).size() >= limit) return "You have reached your listing limit (max " + limit + ").";
 
         double fee = Util.round2(price * c.getDouble("auction.listing-fee-percent", 0) / 100.0);
         if (fee > 0) {
-            if (!eco.has(p, fee)) return "Duit lo kurang buat biaya listing (" + plugin.money(fee) + ").";
+            if (!eco.has(p, fee)) return "You cannot afford the listing fee (" + plugin.money(fee) + ").";
             EconomyResponse r = eco.withdrawPlayer(p, fee);
-            if (!r.transactionSuccess()) return "Gagal bayar biaya listing.";
+            if (!r.transactionSuccess()) return "Failed to pay the listing fee.";
         }
 
         ItemStack copy = hand.clone();
@@ -152,26 +152,26 @@ public final class AuctionManager {
     /** @return pesan error, atau null kalau sukses */
     public String buy(Player buyer, UUID id) {
         Economy eco = plugin.economy();
-        if (eco == null) return "Plugin ekonomi belum aktif.";
+        if (eco == null) return "Economy plugin is not enabled yet.";
 
         Listing l = listings.get(id);
-        if (l == null) return "Barang itu sudah terjual atau dibatalkan.";
-        if (l.seller().equals(buyer.getUniqueId())) return "Itu barang lo sendiri. Pakai /ah mine buat batalin.";
+        if (l == null) return "That item was already sold or cancelled.";
+        if (l.seller().equals(buyer.getUniqueId())) return "That is your own listing. Use /ah mine to cancel it.";
         if (l.expiresAt() <= System.currentTimeMillis()) {
             expire();
-            return "Listing itu sudah kadaluarsa.";
+            return "That listing has expired.";
         }
-        if (!eco.has(buyer, l.price())) return "Duit lo kurang.";
+        if (!eco.has(buyer, l.price())) return "You do not have enough money.";
 
         EconomyResponse w = eco.withdrawPlayer(buyer, l.price());
-        if (!w.transactionSuccess()) return "Pembayaran gagal.";
+        if (!w.transactionSuccess()) return "Payment failed.";
 
         double tax = Util.round2(l.price() * plugin.getConfig().getDouble("auction.sales-tax-percent", 5) / 100.0);
         double payout = Util.round2(l.price() - tax);
         EconomyResponse d = eco.depositPlayer(Bukkit.getOfflinePlayer(l.seller()), payout);
         if (!d.transactionSuccess()) {
             eco.depositPlayer(buyer, l.price());
-            return "Gagal membayar penjual, transaksi dibatalkan.";
+            return "Failed to pay the seller; transaction cancelled.";
         }
 
         listings.remove(id);
@@ -180,9 +180,9 @@ public final class AuctionManager {
 
         Player seller = Bukkit.getPlayer(l.seller());
         if (seller != null) {
-            plugin.msg(seller, "<green>" + buyer.getName() + " beli <white>" + l.item().getAmount() + "x "
-                    + Util.pretty(l.item().getType()) + "<green> lo. Dapat <white>" + plugin.money(payout)
-                    + "<green> (pajak " + plugin.money(tax) + ").");
+            plugin.msg(seller, "<green>" + buyer.getName() + " bought <white>" + l.item().getAmount() + "x "
+                    + Util.pretty(l.item().getType()) + "<green> from you. You received <white>" + plugin.money(payout)
+                    + "<green> (tax " + plugin.money(tax) + ").");
         }
         return null;
     }
@@ -190,8 +190,8 @@ public final class AuctionManager {
     /** @return pesan error, atau null kalau sukses */
     public String cancel(Player p, UUID id) {
         Listing l = listings.get(id);
-        if (l == null) return "Listing itu sudah tidak ada.";
-        if (!l.seller().equals(p.getUniqueId())) return "Itu bukan listing lo.";
+        if (l == null) return "That listing no longer exists.";
+        if (!l.seller().equals(p.getUniqueId())) return "That is not your listing.";
         listings.remove(id);
         giveOrClaim(p, l.item().clone());
         save();
@@ -220,7 +220,7 @@ public final class AuctionManager {
         Map<Integer, ItemStack> left = p.getInventory().addItem(item);
         if (!left.isEmpty()) {
             for (ItemStack x : left.values()) addClaim(p.getUniqueId(), x);
-            plugin.msg(p, "<yellow>Inventory penuh. Sisa item disimpan, ambil pakai <white>/ah claim<yellow>.");
+            plugin.msg(p, "<yellow>Inventory full. Remaining items are saved; use <white>/ah claim<yellow>.");
         }
     }
 
@@ -247,7 +247,7 @@ public final class AuctionManager {
             Player seller = Bukkit.getPlayer(l.seller());
             if (seller != null) {
                 plugin.msg(seller, "<yellow>Listing <white>" + Util.pretty(l.item().getType())
-                        + "<yellow> lo kadaluarsa. Ambil pakai <white>/ah claim<yellow>.");
+                        + "<yellow> expired. Use <white>/ah claim<yellow>.");
             }
         }
         if (changed) save();

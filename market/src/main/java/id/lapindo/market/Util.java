@@ -39,8 +39,8 @@ final class Util {
         long days = minutes / (60 * 24);
         long hours = (minutes / 60) % 24;
         long mins = minutes % 60;
-        if (days > 0) return days + "h " + hours + "j";
-        if (hours > 0) return hours + "j " + mins + "m";
+        if (days > 0) return days + "d " + hours + "h";
+        if (hours > 0) return hours + "h " + mins + "m";
         return mins + "m";
     }
 

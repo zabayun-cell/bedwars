@@ -47,8 +47,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * TV Block (khusus admin): layar 4x3 dari map di item frame. Layar diam menampilkan logo,
- * dan video pendek diputar dari file zip berisi frame gambar (plugins/BedWarsSimple/tv/videos).
+ * TV Block (admin only): a 4x3 screen made of maps in item frames. The idle screen shows a logo,
+ * and short videos are played from zip files of image frames (plugins/BedWarsSimple/tv/videos).
  */
 class Tv implements Listener {
 
@@ -139,7 +139,7 @@ class Tv implements Listener {
         try (InputStream in = plugin.getResource("tv/idle.png")) {
             if (in != null) idle = MapPalette.imageToBytes(fit(ImageIO.read(in)));
         } catch (IOException e) {
-            plugin.getLogger().warning("Gagal baca layar standby TV: " + e.getMessage());
+            plugin.getLogger().warning("Failed to read the TV idle screen: " + e.getMessage());
         }
         YamlConfiguration data = YamlConfiguration.loadConfiguration(screensFile);
         ConfigurationSection root = data.getConfigurationSection("screens");
@@ -166,7 +166,7 @@ class Tv implements Listener {
                     s.views[i] = view;
                 }
                 if (!ok) {
-                    plugin.getLogger().warning("TV " + id + " dilewati: map-nya hilang.");
+                    plugin.getLogger().warning("TV " + id + " skipped: its maps are missing.");
                     continue;
                 }
                 attach(s);
@@ -198,7 +198,7 @@ class Tv implements Listener {
         try {
             data.save(screensFile);
         } catch (IOException e) {
-            plugin.getLogger().warning("Gagal simpan TV: " + e.getMessage());
+            plugin.getLogger().warning("Failed to save TV: " + e.getMessage());
         }
     }
 
@@ -246,7 +246,7 @@ class Tv implements Listener {
                 n += got;
             }
         } catch (DataFormatException e) {
-            plugin.getLogger().warning("Frame TV rusak: " + e.getMessage());
+            plugin.getLogger().warning("Corrupt TV frame: " + e.getMessage());
         } finally {
             inf.end();
         }
@@ -292,7 +292,7 @@ class Tv implements Listener {
                 }
             }
             entries.sort(Comparator.comparing(ZipEntry::getName));
-            if (entries.size() > max) throw new IOException("Terlalu panjang: " + entries.size() + " frame (maks " + max + ")");
+            if (entries.size() > max) throw new IOException("Too long: " + entries.size() + " frames (max " + max + ")");
             for (ZipEntry e : entries) {
                 try (InputStream in = zip.getInputStream(e)) {
                     BufferedImage img = ImageIO.read(in);
@@ -301,22 +301,22 @@ class Tv implements Listener {
                 }
             }
         }
-        if (v.frames.isEmpty()) throw new IOException("Zip kosong, gak ada frame .jpg/.png");
+        if (v.frames.isEmpty()) throw new IOException("Empty zip, no .jpg/.png frames found");
         return v;
     }
 
     private void play(CommandSender who, String name) {
         File file = videoFile(name);
         if (file == null) {
-            who.sendMessage(ChatColor.RED + "Video '" + name + "' gak ada. Cek /tv list.");
+            who.sendMessage(ChatColor.RED + "Video '" + name + "' not found. Check /tv list.");
             return;
         }
         if (screens.isEmpty()) {
-            who.sendMessage(ChatColor.RED + "Belum ada TV. Pasang dulu pakai item TV Block.");
+            who.sendMessage(ChatColor.RED + "No TV yet. Place one first using the TV Block item.");
             return;
         }
         if (loading) {
-            who.sendMessage(ChatColor.YELLOW + "Masih loading video lain, tunggu bentar.");
+            who.sendMessage(ChatColor.YELLOW + "Another video is still loading, please wait.");
             return;
         }
         loading = true;
@@ -334,12 +334,12 @@ class Tv implements Listener {
             Bukkit.getScheduler().runTask(plugin, () -> {
                 loading = false;
                 if (done == null) {
-                    who.sendMessage(ChatColor.RED + "Gagal load video: " + err);
+                    who.sendMessage(ChatColor.RED + "Failed to load video: " + err);
                     return;
                 }
                 playing = done;
                 frameIndex = -1;
-                who.sendMessage(ChatColor.GREEN + "Video " + name + " diputar (" + done.frames.size() + " frame, "
+                who.sendMessage(ChatColor.GREEN + "Now playing video " + name + " (" + done.frames.size() + " frames, "
                         + done.fps + " fps).");
             });
         });
@@ -406,8 +406,8 @@ class Tv implements Listener {
         ItemStack item = new ItemStack(Material.BLACK_CONCRETE);
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(ChatColor.AQUA + "" + ChatColor.BOLD + "TV Block");
-        meta.setLore(List.of(ChatColor.GRAY + "Klik kanan tembok datar buat pasang TV 4x3",
-                ChatColor.GRAY + "Khusus admin"));
+        meta.setLore(List.of(ChatColor.GRAY + "Right-click a flat wall to place a 4x3 TV",
+                ChatColor.GRAY + "Admins only"));
         meta.setItemModel(new NamespacedKey("lapindo", "tv_block"));
         meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, "block");
         item.setItemMeta(meta);
@@ -442,7 +442,7 @@ class Tv implements Listener {
     @SuppressWarnings("deprecation")
     private void place(Player p, Block clicked, BlockFace face) {
         if (face != BlockFace.NORTH && face != BlockFace.SOUTH && face != BlockFace.EAST && face != BlockFace.WEST) {
-            p.sendMessage(ChatColor.RED + "Klik sisi samping tembok (bukan atas atau bawah).");
+            p.sendMessage(ChatColor.RED + "Click the side of a wall (not the top or bottom).");
             return;
         }
         int nx = face.getModX(), nz = face.getModZ();
@@ -454,8 +454,8 @@ class Tv implements Listener {
                 Block air = base.getRelative(rx * (col - 1), k, rz * (col - 1));
                 Block wall = air.getRelative(-nx, 0, -nz);
                 if (!wall.getType().isSolid() || !air.getType().isAir() || frameAt(air) != null) {
-                    p.sendMessage(ChatColor.RED + "Tembok kurang pas. Butuh tembok datar kosong 4 lebar x 3 tinggi."
-                            + " Klik blok di tengah-bawah TV.");
+                    p.sendMessage(ChatColor.RED + "The wall does not fit. You need a flat, empty wall 4 wide x 3 tall."
+                            + " Click the block at the bottom center of the TV.");
                     return;
                 }
                 cells[(ROWS - 1 - k) * COLS + col] = air;
@@ -491,7 +491,7 @@ class Tv implements Listener {
         save();
         ItemStack hand = p.getInventory().getItemInMainHand();
         if (p.getGameMode() != GameMode.CREATIVE) hand.setAmount(hand.getAmount() - 1);
-        p.sendMessage(ChatColor.GREEN + "TV terpasang! Pukul TV sambil jongkok buat bongkar, klik kanan buat menu.");
+        p.sendMessage(ChatColor.GREEN + "TV placed! Hit the TV while sneaking to remove it, right-click for the menu.");
     }
 
     private Screen screenOf(Entity entity) {
@@ -536,7 +536,7 @@ class Tv implements Listener {
         e.setCancelled(true);
         if (!(e.getDamager() instanceof Player p) || !p.hasPermission("bedwars.admin")) return;
         if (!p.isSneaking()) {
-            p.sendMessage(ChatColor.YELLOW + "Jongkok (shift) terus pukul TV buat bongkar.");
+            p.sendMessage(ChatColor.YELLOW + "Sneak (shift) and hit the TV to remove it.");
             return;
         }
         remove(s);
@@ -558,22 +558,22 @@ class Tv implements Listener {
 
     private void openMenu(Player p) {
         Holder holder = new Holder();
-        Inventory menu = Bukkit.createInventory(holder, 27, ChatColor.DARK_AQUA + "" + ChatColor.BOLD + "Kontrol TV");
+        Inventory menu = Bukkit.createInventory(holder, 27, ChatColor.DARK_AQUA + "" + ChatColor.BOLD + "TV Control");
         holder.inventory = menu;
         List<String> names = videoNames();
         for (int i = 0; i < Math.min(18, names.size()); i++) {
             boolean now = playing != null && playing.name.equals(names.get(i));
             menu.setItem(i, button(now ? Material.LIME_DYE : Material.PAPER,
-                    ChatColor.AQUA + names.get(i), now ? "Lagi diputar" : "Klik buat putar"));
+                    ChatColor.AQUA + names.get(i), now ? "Now playing" : "Click to play"));
         }
         if (names.isEmpty()) {
-            menu.setItem(4, button(Material.BARRIER, ChatColor.RED + "Belum ada video",
-                    "Taruh file .zip di plugins/BedWarsSimple/tv/videos"));
+            menu.setItem(4, button(Material.BARRIER, ChatColor.RED + "No videos yet",
+                    "Put .zip files in plugins/BedWarsSimple/tv/videos"));
         }
-        menu.setItem(22, button(Material.RED_CONCRETE, ChatColor.RED + "Stop", "Matikan video, tampil logo"));
+        menu.setItem(22, button(Material.RED_CONCRETE, ChatColor.RED + "Stop", "Stop the video and show the logo"));
         menu.setItem(23, button(loop ? Material.LIME_CONCRETE : Material.GRAY_CONCRETE,
-                ChatColor.YELLOW + "Ulang terus: " + (loop ? "ON" : "OFF"), "Klik buat ganti"));
-        menu.setItem(26, button(Material.OAK_DOOR, ChatColor.GRAY + "Tutup"));
+                ChatColor.YELLOW + "Loop: " + (loop ? "ON" : "OFF"), "Click to toggle"));
+        menu.setItem(26, button(Material.OAK_DOOR, ChatColor.GRAY + "Close"));
         p.openInventory(menu);
     }
 
@@ -624,17 +624,17 @@ class Tv implements Listener {
         }
         String sub = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
         switch (sub) {
-            case "beri" -> {
+            case "beri", "give" -> {
                 Player target = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player p ? p : null;
                 if (target == null) {
-                    sender.sendMessage(ChatColor.RED + "Pemain gak ketemu. /tv beri <nama>");
+                    sender.sendMessage(ChatColor.RED + "Player not found. /tv give <name>");
                     return;
                 }
                 target.getInventory().addItem(tvItem());
-                sender.sendMessage(ChatColor.GREEN + "TV Block dikasih ke " + target.getName() + ".");
+                sender.sendMessage(ChatColor.GREEN + "TV Block given to " + target.getName() + ".");
             }
             case "play" -> {
-                if (args.length < 2) sender.sendMessage(ChatColor.YELLOW + "/tv play <nama video>");
+                if (args.length < 2) sender.sendMessage(ChatColor.YELLOW + "/tv play <video name>");
                 else play(sender, args[1]);
             }
             case "stop" -> {
@@ -643,13 +643,13 @@ class Tv implements Listener {
             }
             case "loop" -> {
                 loop = args.length > 1 ? args[1].equalsIgnoreCase("on") : !loop;
-                sender.sendMessage(ChatColor.YELLOW + "Ulang terus: " + (loop ? "ON" : "OFF"));
+                sender.sendMessage(ChatColor.YELLOW + "Loop: " + (loop ? "ON" : "OFF"));
             }
             case "list" -> {
                 List<String> names = videoNames();
-                sender.sendMessage(ChatColor.AQUA + "Video: " + (names.isEmpty() ? "(belum ada)" : String.join(", ", names)));
+                sender.sendMessage(ChatColor.AQUA + "Video: " + (names.isEmpty() ? "(none yet)" : String.join(", ", names)));
             }
-            case "hapus" -> {
+            case "hapus", "remove" -> {
                 if (!(sender instanceof Player p)) return;
                 Screen near = null;
                 double best = 15 * 15;
@@ -662,7 +662,7 @@ class Tv implements Listener {
                     }
                 }
                 if (near == null) {
-                    p.sendMessage(ChatColor.RED + "Gak ada TV dalam 15 blok.");
+                    p.sendMessage(ChatColor.RED + "No TV within 15 blocks.");
                     return;
                 }
                 remove(near);
@@ -670,7 +670,7 @@ class Tv implements Listener {
                 p.sendMessage(ChatColor.GREEN + "TV dibongkar, item TV Block balik ke tas.");
             }
             default -> sender.sendMessage(ChatColor.YELLOW
-                    + "/tv beri [nama] | /tv play <video> | /tv stop | /tv loop on/off | /tv list | /tv hapus");
+                    + "/tv give [name] | /tv play <video> | /tv stop | /tv loop on/off | /tv list | /tv remove");
         }
     }
 }

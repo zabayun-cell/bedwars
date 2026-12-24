@@ -18,11 +18,11 @@ public final class AhCommand implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player p)) {
-            sender.sendMessage("Command ini hanya untuk pemain.");
+            sender.sendMessage("This command is for players only.");
             return true;
         }
         if (plugin.economy() == null) {
-            plugin.msg(p, "<red>Plugin ekonomi belum aktif.");
+            plugin.msg(p, "<red>Economy plugin is not enabled yet.");
             return true;
         }
 
@@ -32,24 +32,24 @@ public final class AhCommand implements TabExecutor {
             case "mine" -> plugin.menus().openMine(p);
             case "claim" -> {
                 if (plugin.auction().claimCount(p.getUniqueId()) == 0) {
-                    plugin.msg(p, "<gray>Tidak ada item untuk diambil.");
+                    plugin.msg(p, "<gray>You have no items to claim.");
                     break;
                 }
                 int got = plugin.auction().claimAll(p);
                 int left = plugin.auction().claimCount(p.getUniqueId());
-                plugin.msg(p, "<green>Mengambil <white>" + got + "<green> item."
-                        + (left > 0 ? " <yellow>" + left + " item masih tersisa (inventory penuh)." : ""));
+                plugin.msg(p, "<green>Claimed <white>" + got + "<green> item(s)."
+                        + (left > 0 ? " <yellow>" + left + " item(s) still waiting (inventory full)." : ""));
             }
             case "sell" -> {
                 if (args.length < 2) {
-                    plugin.msg(p, "<gray>Pakai: <white>/ah sell <harga>");
+                    plugin.msg(p, "<gray>Usage: <white>/ah sell <price>");
                     break;
                 }
                 double price;
                 try {
                     price = Double.parseDouble(args[1]);
                 } catch (NumberFormatException ex) {
-                    plugin.msg(p, "<red>Harga harus angka.");
+                    plugin.msg(p, "<red>Price must be a number.");
                     break;
                 }
                 price = Util.round2(price);
@@ -58,11 +58,11 @@ public final class AhCommand implements TabExecutor {
                 if (err != null) {
                     plugin.msg(p, "<red>" + err);
                 } else {
-                    plugin.msg(p, "<green>Listing dibuat: <white>" + hand.getAmount() + "x "
-                            + Util.pretty(hand.getType()) + "<green> seharga <white>" + plugin.money(price) + "<green>.");
+                    plugin.msg(p, "<green>Listing created: <white>" + hand.getAmount() + "x "
+                            + Util.pretty(hand.getType()) + "<green> for <white>" + plugin.money(price) + "<green>.");
                 }
             }
-            default -> plugin.msg(p, "<gray>Pakai: <white>/ah<gray>, <white>/ah sell <harga><gray>, <white>/ah mine<gray>, <white>/ah claim");
+            default -> plugin.msg(p, "<gray>Usage: <white>/ah<gray>, <white>/ah sell <price><gray>, <white>/ah mine<gray>, <white>/ah claim");
         }
         return true;
     }

@@ -28,30 +28,30 @@ public final class SetPriceCommand implements TabExecutor {
             m = Material.matchMaterial(args[0]);
             priceArg = args[1];
         } else {
-            plugin.msg(sender, "<gray>Pakai: <white>/setprice <harga><gray> (item di tangan) atau <white>/setprice <ITEM> <harga>");
+            plugin.msg(sender, "<gray>Usage: <white>/setprice <price><gray> (item in hand) or <white>/setprice <ITEM> <price>");
             return true;
         }
         if (m == null || m.isAir() || !m.isItem()) {
-            plugin.msg(sender, "<red>Item tidak valid.");
+            plugin.msg(sender, "<red>Invalid item.");
             return true;
         }
         double price;
         try {
             price = Double.parseDouble(priceArg);
         } catch (NumberFormatException e) {
-            plugin.msg(sender, "<red>Harga harus angka.");
+            plugin.msg(sender, "<red>Price must be a number.");
             return true;
         }
         if (!Double.isFinite(price) || price < 0) {
-            plugin.msg(sender, "<red>Harga harus 0 atau lebih (0 = tidak bisa dijual).");
+            plugin.msg(sender, "<red>Price must be 0 or more (0 = cannot be sold).");
             return true;
         }
         price = Util.round2(price);
         if (plugin.sell().setPrice(m, price)) {
-            plugin.msg(sender, "<green>Harga jual <white>" + Util.pretty(m) + "<green> sekarang <white>"
+            plugin.msg(sender, "<green>Sell price of <white>" + Util.pretty(m) + "<green> is now <white>"
                     + plugin.money(price) + "<green>.");
         } else {
-            plugin.msg(sender, "<red>Gagal menyimpan prices.yml.");
+            plugin.msg(sender, "<red>Failed to save prices.yml.");
         }
         return true;
     }

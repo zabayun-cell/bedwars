@@ -1,29 +1,29 @@
-# Scoreboard di sisi kanan layar. Warna pakai & (contoh &e kuning, &l tebal, &#FFD700 hex).
-# Maksimal 15 baris.
+# Scoreboard on the right side of the screen. Colors use & (e.g. &e yellow, &l bold, &#FFD700 hex).
+# Maximum 15 lines.
 judul: "&#FFD700&lLAPINDO SMP"
 
-# Jeda update (detik)
+# Update interval (seconds)
 update-detik: 2
 
-# Isi. Yang bisa dipakai:
+# Contents. Available placeholders ({pemain}=player, {rank}, {uang}=money, {chip}, {main}=playtime, {kill}=kills, {mati}=deaths, {daily}, {online}, {jam}=time):
 # {pemain} {rank} {uang} {chip} {main} {kill} {mati} {daily} {online} {jam}
 baris:
   - "&8&m              "
-  - "&fPemain: &e{pemain}"
+  - "&fPlayer: &e{pemain}"
   - "&fRank: &b{rank}"
-  - "&fUang: &a${uang}"
+  - "&fMoney: &a${uang}"
   - "&fChip: &6{chip}"
   - " "
-  - "&fMain: &d{main}"
-  - "&fKill: &c{kill} &7| &fMati: &c{mati}"
+  - "&fPlayed: &d{main}"
+  - "&fKills: &c{kill} &7| &fDeaths: &c{mati}"
   - "&fDaily: {daily}"
   - " "
   - "&fOnline: &a{online}"
-  - "&fJam: &e{jam} WIB"
+  - "&fTime: &e{jam} WIB"
   - "&8&m              "
 
-# Rank dicek dari atas ke bawah, yang pertama cocok dipakai. "op" = admin (OP).
-# Kalau tidak ada yang cocok, tampil rank default.
+# Ranks are checked top to bottom; the first match is used. "op" = admin (OP). (izin = permission, nama = name)
+# If nothing matches, the default rank is shown.
 rank-default: "MEMBER"
 rank:
   - izin: "op"

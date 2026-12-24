@@ -76,14 +76,14 @@ class Fiery implements Listener {
             case "leave" -> leave(p);
             case "stop", "buildarena" -> {
                 if (!p.hasPermission("bedwars.admin")) {
-                    p.sendMessage(ChatColor.RED + "Khusus admin.");
+                    p.sendMessage(ChatColor.RED + "Admins only.");
                 } else if (sub.equals("stop")) {
                     queue.clear();
                     countdown = -1;
                     stop();
-                    p.sendMessage("Game dan antrean dihentikan.");
+                    p.sendMessage("The game and queue were stopped.");
                 } else if (running) {
-                    p.sendMessage(ChatColor.RED + "Game lagi jalan.");
+                    p.sendMessage(ChatColor.RED + "A game is already running.");
                 } else {
                     buildArena(p);
                 }
@@ -96,20 +96,20 @@ class Fiery implements Listener {
         UUID id = p.getUniqueId();
         if (plugin.isBusy(id)) return;
         if (arena() == null) {
-            p.sendMessage(ChatColor.RED + "Arena belum ada. Admin ketik /fiery buildarena dulu.");
+            p.sendMessage(ChatColor.RED + "The arena does not exist yet. An admin must run /fiery buildarena first.");
             return;
         }
         plugin.dequeueAll(id);
         if (queue.add(id)) countdown = queue.size() >= MAX ? 3 : WAIT;
-        Bukkit.broadcastMessage(ChatColor.RED + "[Fiery Footwork] " + p.getName() + " ikut antre ("
-                + queue.size() + "/" + MAX + "). Ketik /fiery buat ikut!");
+        Bukkit.broadcastMessage(ChatColor.RED + "[Fiery Footwork] " + p.getName() + " joined the queue ("
+                + queue.size() + "/" + MAX + "). Type /fiery to join!");
     }
 
     private void leave(Player p) {
         UUID id = p.getUniqueId();
         boolean queued = queue.remove(id);
         if (!players.remove(id)) {
-            if (queued && p.isOnline()) p.sendMessage("Kamu keluar dari antrean.");
+            if (queued && p.isOnline()) p.sendMessage("You left the queue.");
             return;
         }
         down.remove(id);
@@ -133,7 +133,7 @@ class Fiery implements Listener {
         if (countdown == WAIT || countdown == 10 || countdown <= 3) {
             for (UUID id : queue) {
                 Player p = Bukkit.getPlayer(id);
-                if (p != null) p.sendMessage(ChatColor.YELLOW + "Fiery Footwork mulai dalam " + countdown + "...");
+                if (p != null) p.sendMessage(ChatColor.YELLOW + "Fiery Footwork starts in " + countdown + "...");
             }
         }
         countdown--;
@@ -144,7 +144,7 @@ class Fiery implements Listener {
     private void start() {
         Location c = arena();
         if (c.getWorld().getDifficulty() == Difficulty.PEACEFUL) {
-            Bukkit.broadcastMessage(ChatColor.RED + "[Fiery Footwork] Difficulty Peaceful, Blaze gak bisa muncul.");
+            Bukkit.broadcastMessage(ChatColor.RED + "[Fiery Footwork] Difficulty is Peaceful, so Blazes cannot spawn.");
             queue.clear();
             return;
         }
@@ -199,7 +199,7 @@ class Fiery implements Listener {
             if (blaze.isValid()) blazes.add(blaze);
         }
         if (blazes.isEmpty()) {
-            say(ChatColor.RED + "Blaze gagal muncul (mungkin dicegah plugin lain). Game batal.");
+            say(ChatColor.RED + "Blaze failed to spawn (maybe blocked by another plugin). Game cancelled.");
             stop();
         }
     }
@@ -213,7 +213,7 @@ class Fiery implements Listener {
             nextShot = Math.max(8, 30 - seconds / 6); // makin lama makin ngebut
         }
         if (ticks % 20 != 0) return;
-        if (bar != null) bar.setTitle("Fiery Footwork | " + seconds + " detik | sisa " + alive().size() + " pemain");
+        if (bar != null) bar.setTitle("Fiery Footwork | " + seconds + " sec | " + alive().size() + " players left");
         if (seconds >= 10) {
             // platform pelan-pelan kebakar sendiri, biar rondenya pasti selesai
             List<Block> wood = wood();
@@ -222,7 +222,7 @@ class Fiery implements Listener {
             for (Block b : wood.subList(0, Math.min(amount, wood.size()))) ignite(b);
         }
         if (seconds >= TIME_LIMIT) {
-            Bukkit.broadcastMessage(ChatColor.GOLD + "[Fiery Footwork] Waktu habis, seri!");
+            Bukkit.broadcastMessage(ChatColor.GOLD + "[Fiery Footwork] Time is up, it's a draw!");
             stop();
         }
     }
@@ -302,7 +302,7 @@ class Fiery implements Listener {
         p.setGameMode(GameMode.SPECTATOR);
         p.setFireTicks(0);
         p.teleport(arena().clone().add(0.5, FLOOR + 10, 0.5));
-        Bukkit.broadcastMessage(ChatColor.RED + "[Fiery Footwork] " + p.getName() + " jatuh!");
+        Bukkit.broadcastMessage(ChatColor.RED + "[Fiery Footwork] " + p.getName() + " fell!");
         checkWin();
     }
 
@@ -311,11 +311,11 @@ class Fiery implements Listener {
         List<Player> left = alive();
         if (left.size() > 1) return;
         if (left.isEmpty()) {
-            Bukkit.broadcastMessage(ChatColor.GOLD + "[Fiery Footwork] Gak ada yang menang!");
+            Bukkit.broadcastMessage(ChatColor.GOLD + "[Fiery Footwork] Nobody won!");
         } else {
             Player winner = left.get(0);
             plugin.won("fiery", List.of(winner.getUniqueId()));
-            Bukkit.broadcastMessage(ChatColor.GOLD + "[Fiery Footwork] " + winner.getName() + " MENANG!");
+            Bukkit.broadcastMessage(ChatColor.GOLD + "[Fiery Footwork] " + winner.getName() + " WINS!");
         }
         stop();
     }
@@ -363,15 +363,15 @@ class Fiery implements Listener {
         World w = p.getWorld();
         if (arena() != null) {
             reset();
-            p.sendMessage(ChatColor.GREEN + "Arena diperbaiki di X " + arena().getBlockX() + " Z " + arena().getBlockZ() + ".");
+            p.sendMessage(ChatColor.GREEN + "Arena rebuilt at X " + arena().getBlockX() + " Z " + arena().getBlockZ() + ".");
             return;
         }
         if (w.getEnvironment() != World.Environment.NORMAL || p.getLocation().getY() > 90) {
-            p.sendMessage(ChatColor.RED + "Jalankan dari tanah (di bawah Y 90) di overworld.");
+            p.sendMessage(ChatColor.RED + "Run this from the ground (below Y 90) in the overworld.");
             return;
         }
         if (plugin.tooCloseToArena(p.getLocation(), RADIUS + 2)) {
-            p.sendMessage(ChatColor.RED + "Terlalu deket sama arena mini game lain. Jalan menjauh dulu.");
+            p.sendMessage(ChatColor.RED + "Terlalu deket sama arena mini game lain. Jalan menjauh first.");
             return;
         }
         int x = p.getLocation().getBlockX(), z = p.getLocation().getBlockZ();
@@ -379,7 +379,7 @@ class Fiery implements Listener {
             for (int dz = -RADIUS; dz <= RADIUS; dz++) {
                 for (int dy = -1; dy <= TOP; dy++) {
                     if (!w.getBlockAt(x + dx, HEIGHT + dy, z + dz).isEmpty()) {
-                        p.sendMessage(ChatColor.RED + "Di atas sini udah ada block. Pindah dulu.");
+                        p.sendMessage(ChatColor.RED + "There are blocks above this spot. Move somewhere else first.");
                         return;
                     }
                 }
@@ -388,7 +388,7 @@ class Fiery implements Listener {
         plugin.getConfig().set("fiery-arena", new Location(w, x, HEIGHT, z));
         plugin.saveConfig();
         reset();
-        p.sendMessage(ChatColor.GREEN + "Arena jadi! Player tinggal ketik /fiery atau /minigames.");
+        p.sendMessage(ChatColor.GREEN + "Arena is ready! Players can now type /fiery or /minigames.");
     }
 
     // bangun ulang: kolam lava, platform kayu, dan tiang blaze
@@ -543,7 +543,7 @@ class Fiery implements Listener {
         String cmd = e.getMessage().toLowerCase(Locale.ROOT);
         if (!cmd.equals("/fiery") && !cmd.startsWith("/fiery ")) {
             e.setCancelled(true);
-            e.getPlayer().sendMessage(ChatColor.RED + "Lagi main. /fiery leave buat keluar.");
+            e.getPlayer().sendMessage(ChatColor.RED + "You are in a game. Use /fiery leave to exit.");
         }
     }
 }

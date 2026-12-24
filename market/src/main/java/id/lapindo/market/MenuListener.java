@@ -125,12 +125,12 @@ public final class MenuListener implements Listener {
                 String err;
                 if (h.type == MenuHolder.Type.MINE || mine) {
                     err = plugin.auction().cancel(p, id);
-                    if (err == null) plugin.msg(p, "<green>Listing dibatalkan, item dikembalikan.");
+                    if (err == null) plugin.msg(p, "<green>Listing cancelled, item returned.");
                 } else {
                     err = plugin.auction().buy(p, id);
                     if (err == null && l != null) {
-                        plugin.msg(p, "<green>Berhasil beli <white>" + l.item().getAmount() + "x "
-                                + Util.pretty(l.item().getType()) + "<green> seharga <white>"
+                        plugin.msg(p, "<green>Purchased <white>" + l.item().getAmount() + "x "
+                                + Util.pretty(l.item().getType()) + "<green> for <white>"
                                 + plugin.money(l.price()) + "<green>.");
                     }
                 }
@@ -163,13 +163,13 @@ public final class MenuListener implements Listener {
     private void claim(Player p) {
         int before = plugin.auction().claimCount(p.getUniqueId());
         if (before == 0) {
-            plugin.msg(p, "<gray>Tidak ada item untuk diambil.");
+            plugin.msg(p, "<gray>You have no items to claim.");
             return;
         }
         int got = plugin.auction().claimAll(p);
         int left = plugin.auction().claimCount(p.getUniqueId());
-        plugin.msg(p, "<green>Mengambil <white>" + got + "<green> item."
-                + (left > 0 ? " <yellow>" + left + " item masih tersisa (inventory penuh)." : ""));
+        plugin.msg(p, "<green>Claimed <white>" + got + "<green> item(s)."
+                + (left > 0 ? " <yellow>" + left + " item(s) still waiting (inventory full)." : ""));
     }
 
     private void reopen(Player p, MenuHolder h, int page) {
@@ -193,7 +193,7 @@ public final class MenuListener implements Listener {
             if (!p.isOnline()) return;
             int c = plugin.auction().claimCount(p.getUniqueId());
             if (c > 0) {
-                plugin.msg(p, "<yellow>Lo punya <white>" + c + "<yellow> item menunggu. Ambil pakai <white>/ah claim<yellow>.");
+                plugin.msg(p, "<yellow>You have <white>" + c + "<yellow> item(s) waiting. Use <white>/ah claim<yellow>.");
             }
         }, 40L);
     }

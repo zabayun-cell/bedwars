@@ -48,7 +48,7 @@ public final class LapindoMarket extends JavaPlugin {
         register("shop", new ShopCommand(this));
         register("ah", new AhCommand(this));
 
-        getLogger().info("LapindoMarket aktif.");
+        getLogger().info("LapindoMarket enabled.");
     }
 
     @Override
@@ -75,9 +75,9 @@ public final class LapindoMarket extends JavaPlugin {
             try {
                 Files.move(f.toPath(), new File(getDataFolder(), name + ".old").toPath(),
                         StandardCopyOption.REPLACE_EXISTING);
-                getLogger().warning(name + " versi lama dipindah ke " + name + ".old, memakai versi baru.");
+                getLogger().warning(name + " is an old version; moved to " + name + ".old and using the new default.");
             } catch (IOException e) {
-                getLogger().warning("Gagal memperbarui " + name + ": " + e.getMessage());
+                getLogger().warning("Failed to update " + name + ": " + e.getMessage());
                 return;
             }
         }
@@ -93,17 +93,17 @@ public final class LapindoMarket extends JavaPlugin {
                 Files.move(f.toPath(), new File(getDataFolder(), "prices.yml.old").toPath(),
                         StandardCopyOption.REPLACE_EXISTING);
             } catch (IOException e) {
-                getLogger().warning("Gagal memindah prices.yml lama: " + e.getMessage());
+                getLogger().warning("Failed to move old prices.yml: " + e.getMessage());
                 return;
             }
         }
         try {
             java.util.List<String> guessed = PriceGenerator.write(f);
             Files.write(new File(getDataFolder(), "prices-estimated.txt").toPath(), guessed);
-            getLogger().info("prices.yml dibuat (harga semua item). " + guessed.size()
-                    + " item memakai harga perkiraan, daftarnya di prices-estimated.txt.");
+            getLogger().info("prices.yml generated (prices for all items). " + guessed.size()
+                    + " items use estimated prices; see prices-estimated.txt.");
         } catch (IOException e) {
-            getLogger().severe("Gagal membuat prices.yml: " + e.getMessage());
+            getLogger().severe("Failed to create prices.yml: " + e.getMessage());
         }
     }
 

@@ -100,7 +100,7 @@ class Pillar implements Listener {
         add(Material.TOTEM_OF_UNDYING, 1, 1);
         ItemStack stick = new ItemStack(Material.STICK);
         ItemMeta meta = stick.getItemMeta();
-        meta.setDisplayName(ChatColor.LIGHT_PURPLE + "Tongkat Mental");
+        meta.setDisplayName(ChatColor.LIGHT_PURPLE + "Knockback Stick");
         meta.addEnchant(Enchantment.KNOCKBACK, 3, true);
         stick.setItemMeta(meta);
         loot.add(stick);
@@ -116,14 +116,14 @@ class Pillar implements Listener {
             case "leave" -> leave(p);
             case "stop", "buildarena" -> {
                 if (!p.hasPermission("bedwars.admin")) {
-                    p.sendMessage(ChatColor.RED + "Khusus admin.");
+                    p.sendMessage(ChatColor.RED + "Admins only.");
                 } else if (sub.equals("stop")) {
                     queue.clear();
                     countdown = -1;
                     stop();
-                    p.sendMessage("Game dan antrean dihentikan.");
+                    p.sendMessage("The game and queue were stopped.");
                 } else if (running) {
-                    p.sendMessage(ChatColor.RED + "Game lagi jalan.");
+                    p.sendMessage(ChatColor.RED + "A game is already running.");
                 } else {
                     buildArena(p);
                 }
@@ -136,19 +136,19 @@ class Pillar implements Listener {
         UUID id = p.getUniqueId();
         if (plugin.isBusy(id)) return;
         if (arena() == null) {
-            p.sendMessage(ChatColor.RED + "Arena belum ada. Admin ketik /pof buildarena dulu.");
+            p.sendMessage(ChatColor.RED + "The arena does not exist yet. An admin must run /pof buildarena first.");
             return;
         }
         plugin.dequeueAll(id);
         if (queue.add(id)) countdown = queue.size() >= MAX ? 3 : WAIT;
-        Bukkit.broadcastMessage(ChatColor.GOLD + "[Pillar of Fortune] " + p.getName() + " ikut antre ("
-                + queue.size() + "/" + MAX + "). Ketik /pof buat ikut!");
+        Bukkit.broadcastMessage(ChatColor.GOLD + "[Pillar of Fortune] " + p.getName() + " joined the queue ("
+                + queue.size() + "/" + MAX + "). Type /pof to join!");
     }
 
     private void leave(Player p) {
         boolean queued = queue.remove(p.getUniqueId());
         if (players.contains(p.getUniqueId())) eliminate(p);
-        else if (queued && p.isOnline()) p.sendMessage("Kamu keluar dari antrean.");
+        else if (queued && p.isOnline()) p.sendMessage("You left the queue.");
     }
 
     // ---------- Game ----------
@@ -158,12 +158,12 @@ class Pillar implements Listener {
             seconds++;
             int left = ITEM_EVERY - seconds % ITEM_EVERY;
             if (bar != null) {
-                bar.setTitle("Item berikutnya: " + left + " detik");
+                bar.setTitle("Next item: " + left + " sec");
                 bar.setProgress(left / (double) ITEM_EVERY);
             }
             if (seconds % ITEM_EVERY == 0) giveItems();
             if (seconds >= TIME_LIMIT) {
-                Bukkit.broadcastMessage(ChatColor.GOLD + "[Pillar of Fortune] Waktu habis, seri!");
+                Bukkit.broadcastMessage(ChatColor.GOLD + "[Pillar of Fortune] Time is up, it's a draw!");
                 stop();
             }
             return;
@@ -181,7 +181,7 @@ class Pillar implements Listener {
         if (countdown == WAIT || countdown <= 3) {
             for (UUID id : queue) {
                 Player p = Bukkit.getPlayer(id);
-                if (p != null) p.sendMessage(ChatColor.YELLOW + "Pillar of Fortune mulai dalam " + countdown + "...");
+                if (p != null) p.sendMessage(ChatColor.YELLOW + "Pillar of Fortune starts in " + countdown + "...");
             }
         }
         countdown--;
@@ -204,7 +204,7 @@ class Pillar implements Listener {
         }
         if (list.size() < MIN) return;
         reset(list.size()); // jumlah tiang harus sama dengan jumlah pemain
-        bar = Bukkit.createBossBar("Siap-siap!", BarColor.YELLOW, BarStyle.SOLID);
+        bar = Bukkit.createBossBar("Get ready!", BarColor.YELLOW, BarStyle.SOLID);
         int i = 0;
         for (Player p : list) {
             p.closeInventory();
@@ -235,13 +235,13 @@ class Pillar implements Listener {
         if (!players.remove(p.getUniqueId())) return;
         if (bar != null) bar.removePlayer(p);
         if (!p.isDead()) inventories.restore(p);
-        Bukkit.broadcastMessage(ChatColor.GOLD + "[Pillar of Fortune] " + p.getName() + " gugur!");
+        Bukkit.broadcastMessage(ChatColor.GOLD + "[Pillar of Fortune] " + p.getName() + " is out!");
         if (running && players.size() <= 1) {
             plugin.won("pof", players);
             for (UUID id : players) {
                 Player winner = Bukkit.getPlayer(id);
                 if (winner != null) {
-                    Bukkit.broadcastMessage(ChatColor.GREEN + "[Pillar of Fortune] " + winner.getName() + " MENANG!");
+                    Bukkit.broadcastMessage(ChatColor.GREEN + "[Pillar of Fortune] " + winner.getName() + " WINS!");
                 }
             }
             stop();
@@ -287,16 +287,16 @@ class Pillar implements Listener {
         World w = p.getWorld();
         Location old = arena();
         if (w.getEnvironment() != World.Environment.NORMAL || p.getLocation().getY() > 90) {
-            p.sendMessage(ChatColor.RED + "Jalankan dari tanah (di bawah Y 90) di overworld.");
+            p.sendMessage(ChatColor.RED + "Run this from the ground (below Y 90) in the overworld.");
             return;
         }
         if (old != null) {
             reset(MAX);
-            p.sendMessage(ChatColor.GREEN + "Arena diperbaiki di X " + old.getBlockX() + " Z " + old.getBlockZ() + ".");
+            p.sendMessage(ChatColor.GREEN + "Arena rebuilt at X " + old.getBlockX() + " Z " + old.getBlockZ() + ".");
             return;
         }
         if (plugin.tooCloseToArena(p.getLocation(), HALF)) {
-            p.sendMessage(ChatColor.RED + "Terlalu deket sama arena mini game lain. Jalan menjauh dulu.");
+            p.sendMessage(ChatColor.RED + "Terlalu deket sama arena mini game lain. Jalan menjauh first.");
             return;
         }
         int x = p.getLocation().getBlockX(), z = p.getLocation().getBlockZ();
@@ -304,7 +304,7 @@ class Pillar implements Listener {
             for (int dz = -HALF; dz <= HALF; dz++) {
                 for (int dy = 0; dy <= ROOF; dy++) {
                     if (!w.getBlockAt(x + dx, HEIGHT + dy, z + dz).isEmpty()) {
-                        p.sendMessage(ChatColor.RED + "Di atas sini udah ada block. Pindah dulu.");
+                        p.sendMessage(ChatColor.RED + "There are blocks above this spot. Move somewhere else first.");
                         return;
                     }
                 }
@@ -313,7 +313,7 @@ class Pillar implements Listener {
         plugin.getConfig().set("pof-arena", new Location(w, x, HEIGHT, z));
         plugin.saveConfig();
         reset(MAX);
-        p.sendMessage(ChatColor.GREEN + "Arena jadi! Player tinggal ketik /pof atau /minigames.");
+        p.sendMessage(ChatColor.GREEN + "Arena is ready! Players can now type /pof or /minigames.");
     }
 
     // kosongkan arena lalu pasang tiang sebanyak total
@@ -467,7 +467,7 @@ class Pillar implements Listener {
         String cmd = e.getMessage().toLowerCase(Locale.ROOT);
         if (!cmd.equals("/pof") && !cmd.startsWith("/pof ")) {
             e.setCancelled(true);
-            e.getPlayer().sendMessage(ChatColor.RED + "Lagi main. /pof leave buat keluar.");
+            e.getPlayer().sendMessage(ChatColor.RED + "You are in a game. Use /pof leave to exit.");
         }
     }
 }

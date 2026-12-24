@@ -76,14 +76,14 @@ class Kejar implements Listener {
             case "leave" -> leave(p);
             case "stop", "buildarena" -> {
                 if (!p.hasPermission("bedwars.admin")) {
-                    p.sendMessage(ChatColor.RED + "Khusus admin.");
+                    p.sendMessage(ChatColor.RED + "Admins only.");
                 } else if (sub.equals("stop")) {
                     queue.clear();
                     countdown = -1;
                     stop();
-                    p.sendMessage("Game dan antrean dihentikan.");
+                    p.sendMessage("The game and queue were stopped.");
                 } else if (running) {
-                    p.sendMessage(ChatColor.RED + "Game lagi jalan.");
+                    p.sendMessage(ChatColor.RED + "A game is already running.");
                 } else {
                     buildArena(p);
                 }
@@ -96,28 +96,28 @@ class Kejar implements Listener {
         UUID id = p.getUniqueId();
         if (players.contains(id) || busy(id)) return;
         if (arena() == null) {
-            p.sendMessage(ChatColor.RED + "Arena belum ada. Admin ketik /kejar buildarena dulu.");
+            p.sendMessage(ChatColor.RED + "The arena does not exist yet. An admin must run /kejar buildarena first.");
             return;
         }
         plugin.dequeueAll(id);
         // tiap ada yang join, waktu tunggu diulang 15 detik
         if (queue.add(id)) countdown = queue.size() >= MAX ? 3 : WAIT;
-        Bukkit.broadcastMessage(ChatColor.AQUA + "[Kucing-kucingan] " + p.getName() + " ikut antre ("
-                + queue.size() + "/" + MAX + "). Ketik /kejar buat ikut!");
+        Bukkit.broadcastMessage(ChatColor.AQUA + "[Chase] " + p.getName() + " joined the queue ("
+                + queue.size() + "/" + MAX + "). Type /kejar to join!");
     }
 
     private void leave(Player p) {
         UUID id = p.getUniqueId();
         boolean queued = queue.remove(id);
         if (!players.remove(id)) {
-            if (queued && p.isOnline()) p.sendMessage("Kamu keluar dari antrean.");
+            if (queued && p.isOnline()) p.sendMessage("You left the queue.");
             return;
         }
         if (bar != null) bar.removePlayer(p);
         if (!p.isDead()) inventories.restore(p);
-        say(p.getName() + " keluar.");
+        say(p.getName() + " left.");
         if (players.size() < 2) {
-            say("Player kurang, game batal.");
+            say("Not enough players, game cancelled.");
             stop();
         } else if (id.equals(it)) {
             makeIt(randomPlayer());
@@ -147,7 +147,7 @@ class Kejar implements Listener {
         if (countdown == WAIT || countdown == 10 || countdown <= 3) {
             for (UUID id : queue) {
                 Player p = Bukkit.getPlayer(id);
-                if (p != null) p.sendMessage(ChatColor.YELLOW + "Kucing-kucingan mulai dalam " + countdown + "...");
+                if (p != null) p.sendMessage(ChatColor.YELLOW + "Chase starts in " + countdown + "...");
             }
         }
         countdown--;
@@ -186,7 +186,7 @@ class Kejar implements Listener {
         running = true;
         it = null;
         round++;
-        bar = Bukkit.createBossBar("Mengacak kucing...", BarColor.YELLOW, BarStyle.SOLID);
+        bar = Bukkit.createBossBar("Picking who is It...", BarColor.YELLOW, BarStyle.SOLID);
         players.forEach(id -> bar.addPlayer(Bukkit.getPlayer(id)));
         pick(0, round);
     }
@@ -205,7 +205,7 @@ class Kejar implements Listener {
         for (UUID id : ids) {
             Player p = Bukkit.getPlayer(id);
             if (p == null || shown == null) continue;
-            p.sendTitle(ChatColor.YELLOW + shown.getName(), "Siapa yang jadi kucing?", 0, 15, 0);
+            p.sendTitle(ChatColor.YELLOW + shown.getName(), "Who will be It?", 0, 15, 0);
             p.playSound(p.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.5f);
         }
         Bukkit.getScheduler().runTaskLater(plugin, () -> pick(step + 1, forRound), 2L + step / 3);
@@ -232,16 +232,16 @@ class Kejar implements Listener {
         p.getInventory().setHelmet(new ItemStack(Material.RED_WOOL));
         p.setGlowing(true);
         p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 20 * SECONDS, 0, false, false));
-        p.sendTitle(ChatColor.RED + "KAMU JADI!", "Pukul orang lain", 5, 30, 5);
+        p.sendTitle(ChatColor.RED + "YOU ARE IT!", "Hit another player", 5, 30, 5);
         p.playSound(p.getLocation(), Sound.ENTITY_CAT_AMBIENT, 1f, 1f);
-        say(ChatColor.RED + p.getName() + " sekarang jadi kucing!");
+        say(ChatColor.RED + p.getName() + " is now It!");
     }
 
     private void updateBar() {
         Player p = it == null ? null : Bukkit.getPlayer(it);
         if (bar == null || p == null) return;
         bar.setColor(BarColor.RED);
-        bar.setTitle("Kucing: " + p.getName() + " | " + timeLeft + " detik");
+        bar.setTitle("It: " + p.getName() + " | " + timeLeft + " sec");
         bar.setProgress(Math.max(0, Math.min(1, timeLeft / (double) SECONDS)));
     }
 
@@ -249,11 +249,11 @@ class Kejar implements Listener {
         Player loser = Bukkit.getPlayer(it);
         if (loser != null) {
             plugin.won("kejar", players.stream().filter(id -> !id.equals(it)).toList());
-            Bukkit.broadcastMessage(ChatColor.GOLD + "[Kucing-kucingan] Waktu habis! " + loser.getName() + " KALAH!");
+            Bukkit.broadcastMessage(ChatColor.GOLD + "[Chase] Time is up! " + loser.getName() + " LOSES!");
             for (UUID id : players) {
                 Player p = Bukkit.getPlayer(id);
-                if (p != null) p.sendTitle(ChatColor.RED + loser.getName() + " kalah!",
-                        id.equals(it) ? "Coba lagi!" : "Kamu selamat!", 5, 60, 10);
+                if (p != null) p.sendTitle(ChatColor.RED + loser.getName() + " loses!",
+                        id.equals(it) ? "Try again!" : "You survived!", 5, 60, 10);
             }
         }
         stop();
@@ -353,7 +353,7 @@ class Kejar implements Listener {
         String cmd = e.getMessage().toLowerCase(Locale.ROOT);
         if (!cmd.equals("/kejar") && !cmd.startsWith("/kejar ")) {
             e.setCancelled(true);
-            e.getPlayer().sendMessage(ChatColor.RED + "Lagi main. /kejar leave buat keluar.");
+            e.getPlayer().sendMessage(ChatColor.RED + "You are in a game. Use /kejar leave to exit.");
         }
     }
 
@@ -379,12 +379,12 @@ class Kejar implements Listener {
         World w = p.getWorld();
         Location old = arena();
         if (w.getEnvironment() != World.Environment.NORMAL || p.getLocation().getY() > 125) {
-            p.sendMessage(ChatColor.RED + "Jalankan dari tanah (di bawah Y 125) di overworld.");
+            p.sendMessage(ChatColor.RED + "Run this from the ground (below Y 125) in the overworld.");
             return;
         }
         if (old != null) {
             fill(old);
-            p.sendMessage(ChatColor.GREEN + "Arena diperbaiki di X " + old.getBlockX() + " Z " + old.getBlockZ() + ".");
+            p.sendMessage(ChatColor.GREEN + "Arena rebuilt at X " + old.getBlockX() + " Z " + old.getBlockZ() + ".");
             return;
         }
         int x = p.getLocation().getBlockX(), z = p.getLocation().getBlockZ();
@@ -392,7 +392,7 @@ class Kejar implements Listener {
             for (int dz = -HALF - 1; dz <= HALF + 1; dz++) {
                 for (int dy = 0; dy <= 8; dy++) {
                     if (!w.getBlockAt(x + dx, HEIGHT + dy, z + dz).isEmpty()) {
-                        p.sendMessage(ChatColor.RED + "Di atas sini udah ada block. Pindah dulu.");
+                        p.sendMessage(ChatColor.RED + "There are blocks above this spot. Move somewhere else first.");
                         return;
                     }
                 }
@@ -402,7 +402,7 @@ class Kejar implements Listener {
         plugin.getConfig().set("kejar-arena", c);
         plugin.saveConfig();
         fill(c);
-        p.sendMessage(ChatColor.GREEN + "Arena jadi! Player tinggal ketik /kejar atau /minigames.");
+        p.sendMessage(ChatColor.GREEN + "Arena is ready! Players can now type /kejar or /minigames.");
     }
 
     private void fill(Location c) {

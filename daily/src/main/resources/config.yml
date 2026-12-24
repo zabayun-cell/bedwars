@@ -1,4 +1,4 @@
-# Uang per hari (hari 1 sampai 7). Isi 0 kalau tidak mau ada uang.
+# Money per day (day 1 to 7). Use 0 for no money.
 uang:
   1: 100
   2: 150
@@ -7,9 +7,9 @@ uang:
   5: 400
   6: 500
   7: 1000
-# Command yang dijalankan konsol buat ngasih uang. {pemain} dan {jumlah} diganti otomatis.
+# Console command used to give money. {pemain} (player) and {jumlah} (amount) are replaced automatically.
 perintah-uang: "eco give {pemain} {jumlah}"
-# Hadiah main: uang untuk 1 sampai 5 jam main hari ini
+# Playtime rewards: money for 1 to 5 hours played today
 main:
   uang:
     1: 50
@@ -17,5 +17,5 @@ main:
     3: 150
     4: 200
     5: 300
-# Berapa menit diam sebelum dianggap AFK (waktu main berhenti dihitung)
+# Minutes of standing still before a player counts as AFK (playtime stops counting)
 afk-menit: 5
