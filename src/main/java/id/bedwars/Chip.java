@@ -138,7 +138,7 @@ class Chip {
             return;
         }
         UUID id = p.getUniqueId();
-        boolean all = args.length > 0 && (args[0].(args[0].equalsIgnoreCase("semua") || args[0].equalsIgnoreCase("all")) || args[0].equalsIgnoreCase("all"));
+        boolean all = args.length > 0 && (args[0].equalsIgnoreCase("semua") || args[0].equalsIgnoreCase("all"));
         int total = 0, heads = 0;
         if (all) {
             ItemStack[] contents = p.getInventory().getStorageContents();
