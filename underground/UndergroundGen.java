@@ -176,7 +176,7 @@ public final class UndergroundGen extends JavaPlugin implements Listener, TabExe
                 Builder b = new Builder(w, l.getBlockX() - t.sx / 2, y, l.getBlockZ() - t.sz / 2, t.sx, t.sy, t.sz, new Random());
                 Structures.build(t, v, b);
                 reg.add(new Registry.P(w.getName(), t.key, l.getBlockX(), y, l.getBlockZ()));
-                s.sendMessage(t.key + " varian " + (v + 1) + " dibuat di bawah kamu (Y " + y + ").");
+                s.sendMessage(t.key + " variant " + (v + 1) + " built below you (Y " + y + ").");
             }
             default -> s.sendMessage("/ugen <spawn|near|list|reload>");
         }

@@ -147,14 +147,14 @@ class Lomba implements Listener {
             }
             case "stop", "buildarena" -> {
                 if (!p.hasPermission("bedwars.admin")) {
-                    p.sendMessage(ChatColor.RED + "Khusus admin.");
+                    p.sendMessage(ChatColor.RED + "Admins only.");
                 } else if (sub.equals("stop")) {
                     queue.clear();
                     countdown = -1;
                     if (phase != Phase.IDLE) finish();
-                    p.sendMessage("Game dan antrean dihentikan.");
+                    p.sendMessage("Game and queue stopped.");
                 } else if (phase != Phase.IDLE || cleaning) {
-                    p.sendMessage(ChatColor.RED + "Game lagi jalan.");
+                    p.sendMessage(ChatColor.RED + "A game is running.");
                 } else {
                     buildArena(p);
                 }
@@ -167,15 +167,15 @@ class Lomba implements Listener {
         UUID id = p.getUniqueId();
         if (plugin.isBusy(id)) return;
         if (arena() == null) {
-            p.sendMessage(ChatColor.RED + "Arena belum ada. Admin ketik /lomba buildarena dulu.");
+            p.sendMessage(ChatColor.RED + "The arena does not exist yet. An admin must run /lomba buildarena first.");
             return;
         }
         plugin.dequeueAll(id);
         if (queue.add(id)) countdown = queue.size() >= MAX ? 3 : WAIT;
-        Bukkit.broadcastMessage(ChatColor.LIGHT_PURPLE + "[Lomba Build] " + p.getName() + " ikut antre ("
-                + queue.size() + "/" + MAX + "). Ketik /lomba buat ikut!");
+        Bukkit.broadcastMessage(ChatColor.LIGHT_PURPLE + "[Build Contest] " + p.getName() + " joined the queue ("
+                + queue.size() + "/" + MAX + "). Type /lomba to join!");
         if (phase != Phase.IDLE || cleaning) {
-            p.sendMessage(ChatColor.YELLOW + "Lomba lagi jalan. Kamu otomatis masuk ronde berikutnya.");
+            p.sendMessage(ChatColor.YELLOW + "A contest is running. You are queued for the next round.");
         }
     }
 
@@ -184,15 +184,15 @@ class Lomba implements Listener {
         boolean queued = queue.remove(id);
         Integer idx = plotOf.remove(id);
         if (idx == null) {
-            if (queued && p.isOnline()) p.sendMessage("Kamu keluar dari antrean.");
+            if (queued && p.isOnline()) p.sendMessage("You left the queue.");
             return;
         }
         votes.remove(id);
         if (bar != null) bar.removePlayer(p);
         p.closeInventory();
         if (!p.isDead()) inventories.restore(p);
-        Bukkit.broadcastMessage(ChatColor.LIGHT_PURPLE + "[Lomba Build] " + p.getName() + " keluar.");
-        if (phase != Phase.IDLE && plotOf.size() < MIN) abort("Pemain kurang, lomba dibatalkan.");
+        Bukkit.broadcastMessage(ChatColor.LIGHT_PURPLE + "[Build Contest] " + p.getName() + " left.");
+        if (phase != Phase.IDLE && plotOf.size() < MIN) abort("Not enough players, contest cancelled.");
     }
 
     // ---------- Alur game ----------
@@ -223,7 +223,7 @@ class Lomba implements Listener {
         if (countdown == WAIT || countdown == 10 || countdown <= 3) {
             for (UUID id : queue) {
                 Player p = Bukkit.getPlayer(id);
-                if (p != null) p.sendMessage(ChatColor.YELLOW + "Lomba Build mulai dalam " + countdown + "...");
+                if (p != null) p.sendMessage(ChatColor.YELLOW + "Build Contest starts in " + countdown + "...");
             }
         }
         countdown--;
@@ -261,7 +261,7 @@ class Lomba implements Listener {
         votes.clear();
         used.clear();
         judging = -1;
-        bar = Bukkit.createBossBar("Tema: " + theme, BarColor.PURPLE, BarStyle.SOLID);
+        bar = Bukkit.createBossBar("Theme: " + theme, BarColor.PURPLE, BarStyle.SOLID);
         for (Player p : list) {
             p.closeInventory();
             p.leaveVehicle();
@@ -276,14 +276,14 @@ class Lomba implements Listener {
             p.teleport(spawnOf(idx));
             bar.addPlayer(p);
             giveItems(p, Phase.BUILD);
-            p.sendTitle(ChatColor.GOLD + "" + ChatColor.BOLD + theme, ChatColor.YELLOW + "Bangun sesuai tema! "
+            p.sendTitle(ChatColor.GOLD + "" + ChatColor.BOLD + theme, ChatColor.YELLOW + "Build to the theme! "
                     + clock(totalTime), 10, 80, 20);
-            p.sendMessage(ChatColor.LIGHT_PURPLE + "[Lomba Build] Tema: " + ChatColor.GOLD + ChatColor.BOLD + theme
-                    + ChatColor.LIGHT_PURPLE + ". Waktu " + clock(totalTime) + ". Plot kamu nomor " + (idx + 1) + ".");
-            p.sendMessage(ChatColor.GRAY + "Dilarang: TNT, lava, command block, spawn mob. Menu ada di hotbar kanan.");
+            p.sendMessage(ChatColor.LIGHT_PURPLE + "[Build Contest] Theme: " + ChatColor.GOLD + ChatColor.BOLD + theme
+                    + ChatColor.LIGHT_PURPLE + ". Time: " + clock(totalTime) + ". Your plot is number " + (idx + 1) + ".");
+            p.sendMessage(ChatColor.GRAY + "Banned: TNT, lava, command blocks, spawning mobs. Menu items are on the right side of your hotbar.");
         }
         if (plotOf.size() < MIN) {
-            abort("Pemain kurang, lomba dibatalkan.");
+            abort("Not enough players, contest cancelled.");
             return;
         }
         phase = Phase.BUILD;
@@ -303,12 +303,12 @@ class Lomba implements Listener {
     private void tickBuild() {
         timeLeft--;
         if (bar != null) {
-            bar.setTitle("Tema: " + theme + " | " + clock(Math.max(0, timeLeft)));
+            bar.setTitle("Theme: " + theme + " | " + clock(Math.max(0, timeLeft)));
             bar.setProgress(Math.max(0, Math.min(1, timeLeft / (double) totalTime)));
         }
         if (timeLeft == 60 || timeLeft == 30 || timeLeft == 10 || (timeLeft <= 5 && timeLeft > 0)) {
             forPlayers(p -> {
-                p.sendMessage(ChatColor.YELLOW + "[Lomba Build] Sisa waktu " + clock(timeLeft) + "!");
+                p.sendMessage(ChatColor.YELLOW + "[Build Contest] Time left: " + clock(timeLeft) + "!");
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 1f, timeLeft <= 5 ? 1.8f : 1.2f);
             });
         }
@@ -322,7 +322,7 @@ class Lomba implements Listener {
             p.closeInventory();
             p.setAllowFlight(true);
             giveItems(p, Phase.VOTE);
-            p.sendTitle(ChatColor.GOLD + "" + ChatColor.BOLD + "WAKTU HABIS!", ChatColor.YELLOW + "Saatnya menilai", 5, 40, 10);
+            p.sendTitle(ChatColor.GOLD + "" + ChatColor.BOLD + "TIME IS UP!", ChatColor.YELLOW + "Time to rate the builds", 5, 40, 10);
             p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
         });
         nextPlot();
@@ -344,14 +344,14 @@ class Lomba implements Listener {
             p.teleport(view);
             p.setAllowFlight(true);
             p.setFlying(true);
-            p.sendTitle(ChatColor.GOLD + "Plot " + name, ChatColor.YELLOW + "Klik bintang di hotbar buat menilai", 5, 40, 10);
+            p.sendTitle(ChatColor.GOLD + "Plot " + name, ChatColor.YELLOW + "Use the star in your hotbar to rate", 5, 40, 10);
         });
     }
 
     private void tickVote() {
         timeLeft--;
         if (judging >= 0 && judging < order.size() && bar != null) {
-            bar.setTitle("Menilai plot " + nameOf(order.get(judging)) + " | " + Math.max(0, timeLeft) + " detik");
+            bar.setTitle("Rating plot of " + nameOf(order.get(judging)) + " | " + Math.max(0, timeLeft) + " sec");
             bar.setProgress(Math.max(0, Math.min(1, timeLeft / (double) VOTE_TIME)));
         }
         if (timeLeft <= 0) nextPlot();
@@ -361,12 +361,12 @@ class Lomba implements Listener {
         if (phase != Phase.VOTE || judging < 0 || judging >= order.size() || !isPlaying(p.getUniqueId())) return;
         UUID owner = order.get(judging);
         if (owner.equals(p.getUniqueId())) {
-            p.sendMessage(ChatColor.RED + "Gak bisa menilai plot sendiri.");
+            p.sendMessage(ChatColor.RED + "You cannot rate your own plot.");
             return;
         }
         votes.computeIfAbsent(owner, k -> new HashMap<>()).put(p.getUniqueId(), stars);
-        p.sendMessage(ChatColor.GREEN + "Kamu kasih " + ChatColor.YELLOW + stars + " bintang" + ChatColor.GREEN
-                + " buat plot " + nameOf(owner) + ".");
+        p.sendMessage(ChatColor.GREEN + "You gave " + ChatColor.YELLOW + stars + " stars" + ChatColor.GREEN
+                + " to the plot of " + nameOf(owner) + ".");
         p.playSound(p.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1f, 0.6f + stars * 0.2f);
         // semua sudah menilai: lanjut cepat
         boolean all = true;
@@ -397,7 +397,7 @@ class Lomba implements Listener {
         for (Score s : ranking) {
             if (top > 0 && Math.abs(s.average() - top) < 1e-9) winners.add(s.id());
         }
-        StringBuilder text = new StringBuilder(ChatColor.GOLD + "" + ChatColor.BOLD + "=== HASIL LOMBA BUILD: " + theme + " ===");
+        StringBuilder text = new StringBuilder(ChatColor.GOLD + "" + ChatColor.BOLD + "=== BUILD CONTEST RESULTS: " + theme + " ===");
         int rank = 0;
         double last = -1;
         for (int i = 0; i < ranking.size(); i++) {
@@ -407,7 +407,7 @@ class Lomba implements Listener {
             ChatColor color = rank == 1 ? ChatColor.GOLD : rank == 2 ? ChatColor.WHITE : rank == 3 ? ChatColor.RED : ChatColor.GRAY;
             text.append('\n').append(color).append(rank).append(". ").append(nameOf(s.id()))
                     .append(ChatColor.YELLOW).append("  ").append(String.format(Locale.US, "%.1f", s.average()))
-                    .append(" bintang").append(ChatColor.DARK_GRAY).append(" (").append(s.count()).append(" nilai)");
+                    .append(" stars").append(ChatColor.DARK_GRAY).append(" (").append(s.count()).append(" votes)");
         }
         String report = text.toString();
         forPlayers(p -> {
@@ -416,13 +416,13 @@ class Lomba implements Listener {
             p.sendMessage(report);
         });
         if (winners.isEmpty()) {
-            forPlayers(p -> p.sendMessage(ChatColor.GRAY + "Gak ada yang dapat nilai, jadi gak ada pemenang."));
+            forPlayers(p -> p.sendMessage(ChatColor.GRAY + "Nobody received any ratings, so there is no winner."));
         } else {
             plugin.won("build", winners);
             StringBuilder names = new StringBuilder();
             for (UUID id : winners) names.append(names.isEmpty() ? "" : ", ").append(nameOf(id));
-            Bukkit.broadcastMessage(ChatColor.LIGHT_PURPLE + "[Lomba Build] Tema " + theme + ": "
-                    + ChatColor.GOLD + names + ChatColor.LIGHT_PURPLE + " menang!");
+            Bukkit.broadcastMessage(ChatColor.LIGHT_PURPLE + "[Build Contest] Theme " + theme + ": "
+                    + ChatColor.GOLD + names + ChatColor.LIGHT_PURPLE + " won!");
             judging = order.indexOf(winners.get(0));
             Location view = viewOf(plotOf.get(winners.get(0)));
             String title = names.toString();
@@ -430,7 +430,7 @@ class Lomba implements Listener {
                 p.teleport(view);
                 p.setAllowFlight(true);
                 p.setFlying(true);
-                p.sendTitle(ChatColor.GOLD + "" + ChatColor.BOLD + "PEMENANG", ChatColor.YELLOW + title, 5, 80, 20);
+                p.sendTitle(ChatColor.GOLD + "" + ChatColor.BOLD + "WINNER", ChatColor.YELLOW + title, 5, 80, 20);
                 p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
             });
         }
@@ -441,7 +441,7 @@ class Lomba implements Listener {
     }
 
     private void abort(String message) {
-        forPlayers(p -> p.sendMessage(ChatColor.RED + "[Lomba Build] " + message));
+        forPlayers(p -> p.sendMessage(ChatColor.RED + "[Build Contest] " + message));
         finish();
     }
 
@@ -506,25 +506,25 @@ class Lomba implements Listener {
 
     private void giveItems(Player p, Phase forPhase) {
         if (forPhase == Phase.BUILD) {
-            p.getInventory().setItem(6, tagged(Material.OAK_DOOR, ChatColor.RED + "Keluar", "leave", "Keluar dari lomba"));
+            p.getInventory().setItem(6, tagged(Material.OAK_DOOR, ChatColor.RED + "Leave", "leave", "Leave the contest"));
             p.getInventory().setItem(7, tagged(Material.BARRIER, ChatColor.RED + "Reset plot", "reset",
-                    "Hapus semua bangunanmu", "Klik 2x buat konfirmasi"));
+                    "Remove everything you built", "Click twice to confirm"));
             p.getInventory().setItem(8, tagged(Material.PAPER, ChatColor.AQUA + "Info", "info",
-                    "Tema, sisa waktu, nomor plot"));
+                    "Theme, time left, plot number"));
         } else {
             p.getInventory().clear();
-            p.getInventory().setItem(4, tagged(Material.NETHER_STAR, ChatColor.YELLOW + "" + ChatColor.BOLD + "Beri nilai",
-                    "rate", "Klik kanan buat kasih bintang"));
-            p.getInventory().setItem(8, tagged(Material.OAK_DOOR, ChatColor.RED + "Keluar", "leave", "Keluar dari lomba"));
+            p.getInventory().setItem(4, tagged(Material.NETHER_STAR, ChatColor.YELLOW + "" + ChatColor.BOLD + "Rate plot",
+                    "rate", "Right-click to give stars"));
+            p.getInventory().setItem(8, tagged(Material.OAK_DOOR, ChatColor.RED + "Leave", "leave", "Leave the contest"));
         }
     }
 
     private void info(Player p) {
         Integer idx = plotOf.get(p.getUniqueId());
         if (idx == null) return;
-        p.sendMessage(ChatColor.LIGHT_PURPLE + "[Lomba Build] Tema: " + ChatColor.GOLD + theme + ChatColor.LIGHT_PURPLE
-                + " | Plot nomor " + (idx + 1)
-                + (phase == Phase.BUILD ? " | Sisa waktu " + clock(Math.max(0, timeLeft)) : ""));
+        p.sendMessage(ChatColor.LIGHT_PURPLE + "[Build Contest] Theme: " + ChatColor.GOLD + theme + ChatColor.LIGHT_PURPLE
+                + " | Plot number " + (idx + 1)
+                + (phase == Phase.BUILD ? " | Time left: " + clock(Math.max(0, timeLeft)) : ""));
     }
 
     private void reset(Player p) {
@@ -534,22 +534,22 @@ class Lomba implements Listener {
         Long asked = resetAsk.get(p.getUniqueId());
         if (asked == null || now - asked > 6000) {
             resetAsk.put(p.getUniqueId(), now);
-            p.sendMessage(ChatColor.RED + "Yakin hapus semua bangunanmu? Klik Reset plot lagi dalam 5 detik.");
+            p.sendMessage(ChatColor.RED + "Really delete everything you built? Click Reset plot again within 5 seconds.");
             return;
         }
         resetAsk.remove(p.getUniqueId());
         clearPlot(idx);
-        p.sendMessage(ChatColor.GREEN + "Plot kamu sudah dikosongkan.");
+        p.sendMessage(ChatColor.GREEN + "Your plot has been cleared.");
     }
 
     private void openRate(Player p) {
         if (phase != Phase.VOTE || judging < 0 || judging >= order.size() || !isPlaying(p.getUniqueId())) {
-            p.sendMessage(ChatColor.YELLOW + "Belum waktunya menilai.");
+            p.sendMessage(ChatColor.YELLOW + "It is not time to rate yet.");
             return;
         }
         UUID owner = order.get(judging);
         Holder holder = new Holder();
-        Inventory menu = Bukkit.createInventory(holder, 27, ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "Beri Nilai");
+        Inventory menu = Bukkit.createInventory(holder, 27, ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "Rate This Build");
         holder.inventory = menu;
         ItemStack pane = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
         ItemMeta paneMeta = pane.getItemMeta();
@@ -558,12 +558,12 @@ class Lomba implements Listener {
         for (int i = 0; i < 27; i++) menu.setItem(i, pane);
         Integer mine = votes.getOrDefault(owner, Map.of()).get(p.getUniqueId());
         boolean self = owner.equals(p.getUniqueId());
-        menu.setItem(4, tagged(Material.PAPER, ChatColor.GOLD + "Plot milik " + nameOf(owner), "none",
-                "Tema: " + theme,
-                self ? "Ini plot kamu, gak bisa dinilai" : mine == null ? "Kamu belum menilai" : "Nilaimu: " + mine + " bintang"));
+        menu.setItem(4, tagged(Material.PAPER, ChatColor.GOLD + "Plot of " + nameOf(owner), "none",
+                "Theme: " + theme,
+                self ? "This is your plot, it cannot be rated" : mine == null ? "You have not rated it yet" : "Your rating: " + mine + " stars"));
         for (int stars = 1; stars <= 5; stars++) {
             ItemStack star = tagged(Material.NETHER_STAR, ChatColor.YELLOW + "★".repeat(stars) + ChatColor.GRAY + " (" + stars + ")",
-                    "star", self ? "Gak bisa menilai plot sendiri" : "Klik buat kasih " + stars + " bintang");
+                    "star", self ? "You cannot rate your own plot" : "Click to give " + stars + " stars");
             star.setAmount(stars);
             if (mine != null && mine == stars) {
                 ItemMeta meta = star.getItemMeta();
@@ -572,7 +572,7 @@ class Lomba implements Listener {
             }
             menu.setItem(10 + stars, star);
         }
-        menu.setItem(22, tagged(Material.BARRIER, ChatColor.RED + "Tutup", "none"));
+        menu.setItem(22, tagged(Material.BARRIER, ChatColor.RED + "Close", "none"));
         p.openInventory(menu);
     }
 
@@ -702,7 +702,7 @@ class Lomba implements Listener {
         plugin.getConfig().set("lomba-arena", new Location(w, x, HEIGHT, z));
         plugin.saveConfig();
         paint();
-        p.sendMessage(ChatColor.GREEN + "Arena jadi di langit (Y " + HEIGHT + ")! Player tinggal ketik /lomba atau /minigames.");
+        p.sendMessage(ChatColor.GREEN + "Arena built in the sky (Y " + HEIGHT + ")! Players can now use /lomba or /minigames.");
     }
 
     // lantai: jalan batu halus, tiap plot rumput dengan bingkai andesit dan lampu di sudut
@@ -879,7 +879,7 @@ class Lomba implements Listener {
         String cmd = e.getMessage().toLowerCase(Locale.ROOT);
         if (!cmd.equals("/lomba") && !cmd.startsWith("/lomba ")) {
             e.setCancelled(true);
-            e.getPlayer().sendMessage(ChatColor.RED + "Lagi lomba. /lomba leave buat keluar.");
+            e.getPlayer().sendMessage(ChatColor.RED + "You are in a contest. Use /lomba leave to quit.");
         }
     }
 }

@@ -1,6 +1,8 @@
 package id.lapindo.market;
 
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.block.Container;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -56,6 +58,7 @@ public final class SellManager {
         if (item == null) return 0;
         Material m = item.getType();
         if (m.isAir() || !m.isItem()) return 0;
+        if (isKitItem(item)) return 0;
 
         FileConfiguration c = plugin.getConfig();
         if (c.getStringList("sell.blacklist").contains(m.name())) return 0;
@@ -71,6 +74,13 @@ public final class SellManager {
             }
         }
         return price;
+    }
+
+    /** True if the item came from a KitPindo kit (kit items cannot be sold). */
+    public boolean isKitItem(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return false;
+        return item.getItemMeta().getPersistentDataContainer()
+                .has(new NamespacedKey("kitpindo", "kit_item"), PersistentDataType.BYTE);
     }
 
     /** True kalau item berisi barang lain (shulker/chest isi, bundle isi) - jangan dihapus lewat /sell. */

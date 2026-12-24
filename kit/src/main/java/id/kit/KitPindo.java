@@ -17,7 +17,9 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -354,8 +356,17 @@ public class KitPindo extends JavaPlugin implements Listener {
             p.sendMessage(ChatColor.RED + "Not enough inventory space. You need " + items.size() + " free slot(s).");
             return false;
         }
-        for (ItemStack item : items) p.getInventory().addItem(item.clone());
+        for (ItemStack item : items) p.getInventory().addItem(markAsKit(item.clone()));
         return true;
+    }
+
+    // Hidden tag so LapindoMarket refuses to buy or auction kit items.
+    private ItemStack markAsKit(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) return item;
+        meta.getPersistentDataContainer().set(new NamespacedKey(this, "kit_item"), PersistentDataType.BYTE, (byte) 1);
+        item.setItemMeta(meta);
+        return item;
     }
 
     // currently in a minigame (inventory gets overwritten when it ends)

@@ -541,7 +541,7 @@ class Tv implements Listener {
         }
         remove(s);
         p.getInventory().addItem(tvItem());
-        p.sendMessage(ChatColor.GREEN + "TV dibongkar, item TV Block balik ke tas.");
+        p.sendMessage(ChatColor.GREEN + "TV removed, the TV Block item is back in your inventory.");
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -667,7 +667,7 @@ class Tv implements Listener {
                 }
                 remove(near);
                 p.getInventory().addItem(tvItem());
-                p.sendMessage(ChatColor.GREEN + "TV dibongkar, item TV Block balik ke tas.");
+                p.sendMessage(ChatColor.GREEN + "TV removed, the TV Block item is back in your inventory.");
             }
             default -> sender.sendMessage(ChatColor.YELLOW
                     + "/tv give [name] | /tv play <video> | /tv stop | /tv loop on/off | /tv list | /tv remove");

@@ -97,6 +97,7 @@ public class BedWars extends JavaPlugin implements Listener {
     private Huruf huruf;
     private Lomba lomba;
     private Tv tv;
+    private AntiStack antiStack;
     private Boss boss;
     private Fiery fiery;
     private Leaderboard leaderboard;
@@ -134,6 +135,8 @@ public class BedWars extends JavaPlugin implements Listener {
         lomba.enable();
         tv = new Tv(this);
         tv.enable();
+        antiStack = new AntiStack(this);
+        antiStack.enable();
         boss = new Boss(this, cpvp);
         boss.enable();
         fiery = new Fiery(this, cpvp);

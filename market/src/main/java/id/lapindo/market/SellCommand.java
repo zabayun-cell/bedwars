@@ -41,7 +41,7 @@ public final class SellCommand implements TabExecutor {
             } else if (sm.holdsContents(hand)) {
                 plugin.msg(p, "<red>Empty this item first before selling it.");
             } else if (sm.unitPrice(hand) <= 0) {
-                plugin.msg(p, "<red>This item cannot be sold.");
+                plugin.msg(p, sm.isKitItem(hand) ? "<red>Kit items cannot be sold." : "<red>This item cannot be sold.");
             } else {
                 plugin.msg(p, "<gray>Sell price: <green>" + plugin.money(Util.round2(sm.unitPrice(hand)))
                         + " <gray>/ item, this stack: <green>" + plugin.money(sm.stackValue(hand)));
@@ -73,7 +73,7 @@ public final class SellCommand implements TabExecutor {
         }
         double total = sm.stackValue(hand);
         if (total <= 0) {
-            plugin.msg(p, "<red>This item cannot be sold.");
+            plugin.msg(p, sm.isKitItem(hand) ? "<red>Kit items cannot be sold." : "<red>This item cannot be sold.");
             return;
         }
         EconomyResponse r = eco.depositPlayer(p, total);

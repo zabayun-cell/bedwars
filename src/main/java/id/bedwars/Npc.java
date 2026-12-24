@@ -47,7 +47,7 @@ class Npc implements Listener {
             v.setCustomNameVisible(true);
             v.getPersistentDataContainer().set(key, PersistentDataType.STRING, run);
             p.sendMessage(ChatColor.GREEN + "NPC created. Right-click = /" + run);
-        } else if (sub.equals("hapus") || sub.equals("delete") || sub.equals("remove") || sub.equals("delete") || sub.equals("remove")) {
+        } else if (sub.equals("hapus") || sub.equals("delete") || sub.equals("remove")) {
             Entity nearest = null;
             for (Entity e : p.getNearbyEntities(3, 3, 3)) {
                 if (commandOf(e) == null) continue;

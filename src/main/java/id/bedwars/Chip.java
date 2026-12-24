@@ -99,7 +99,7 @@ class Chip {
     // ---------- Command ----------
 
     void chipCommand(CommandSender sender, String[] args) {
-        if (args.length > 0 && (args[0].equalsIgnoreCase("beri") || args[0].equalsIgnoreCase("give") || args[0].equalsIgnoreCase("give"))) {
+        if (args.length > 0 && (args[0].equalsIgnoreCase("beri") || args[0].equalsIgnoreCase("give"))) {
             if (!sender.hasPermission("bedwars.admin")) {
                 sender.sendMessage("§cYou are not an admin.");
                 return;

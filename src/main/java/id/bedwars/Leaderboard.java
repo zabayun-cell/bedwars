@@ -201,8 +201,6 @@ class Leaderboard {
         String game = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
         if (game.equals("delete") || game.equals("remove")) game = "hapus";
         else if (game.equals("back")) game = "balik";
-        if (game.equals("delete") || game.equals("remove")) game = "hapus";
-        else if (game.equals("back")) game = "balik";
         if (sender instanceof Player p && (game.isEmpty() || game.equals("set")
                 || game.equals("hapus") || game.equals("balik"))) {
             room(p, game);

@@ -121,6 +121,7 @@ public final class AuctionManager {
         if (eco == null) return "Economy plugin is not enabled yet.";
         if (hand == null || hand.getType().isAir()) return "Hold the item you want to sell first.";
         if (!Double.isFinite(price)) return "Invalid price.";
+        if (plugin.sell().isKitItem(hand)) return "Kit items cannot be sold.";
 
         FileConfiguration c = plugin.getConfig();
         double min = c.getDouble("auction.min-price", 1);
