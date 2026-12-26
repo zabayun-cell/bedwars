@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "undergroundgen",
+  "version": "1.0.0",
+  "name": "UndergroundGen",
+  "description": "Generates hidden underground bases, farms and stashes",
+  "environment": "*",
+  "entrypoints": { "main": ["dev.ugen.UndergroundGen"] },
+  "depends": { "fabricloader": ">=0.19.3", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
+}
