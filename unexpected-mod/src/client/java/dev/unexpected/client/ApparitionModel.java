@@ -30,6 +30,22 @@ public final class ApparitionModel extends HumanoidModel<HumanoidRenderState> {
 
     static Shape shape(Kind kind) {
         return switch (kind) {
+            case CRAWLING_ONE -> new Shape(9, 6, 7, 15, 3, 18, 3, 7, Extra.SPINES, Anim.CRAWL);
+            case FACELESS -> new Shape(9, 9, 7, 13, 3, 13, 3, 12, Extra.NONE, Anim.TILT);
+            case TALL_GUEST -> new Shape(7, 7, 6, 13, 2, 17, 3, 15, Extra.HAT, Anim.BREATHE);
+            case MIMIC -> new Shape(8, 8, 9, 12, 4, 12, 4, 12, Extra.GRIN, Anim.TWITCH);
+            case PALE_CHILD -> new Shape(10, 10, 6, 9, 2, 10, 3, 9, Extra.HAIR, Anim.TILT);
+            case COLLECTOR -> new Shape(8, 8, 11, 14, 3, 15, 4, 11, Extra.PACK, Anim.SWAY);
+            case FORGOTTEN -> new Shape(8, 8, 8, 14, 3, 13, 3, 9, Extra.HOOD, Anim.FLOAT);
+            case STALKER -> new Shape(7, 7, 6, 12, 2, 15, 3, 14, Extra.EYES, Anim.SWAY);
+            case DROWNED_MAN -> new Shape(9, 9, 10, 13, 4, 13, 4, 11, Extra.WEED, Anim.SWAY);
+            case WINDOW_MAN -> new Shape(8, 9, 8, 12, 3, 12, 3, 12, Extra.FRAME, Anim.BREATHE);
+            case WHISPERER -> new Shape(8, 8, 6, 12, 2, 12, 2, 12, Extra.EARS, Anim.TILT);
+            case LOST_ONE -> new Shape(8, 8, 7, 11, 3, 11, 3, 11, Extra.PACK, Anim.TWITCH);
+            case SLEEPER -> new Shape(9, 8, 10, 12, 4, 14, 4, 8, Extra.APRON, Anim.BREATHE);
+            case GRINNER -> new Shape(12, 9, 7, 12, 3, 14, 3, 12, Extra.GRIN, Anim.TWITCH);
+            case SILENT_ONE -> new Shape(6, 9, 7, 18, 2, 16, 2, 10, Extra.HALO, Anim.FLOAT);
+            case UNKNOWN -> new Shape(10, 12, 13, 10, 5, 19, 2, 17, Extra.BIGEYE, Anim.TWITCH);
             case KRAMPUS -> new Shape(8, 8, 9, 12, 4, 13, 4, 12, Extra.HORNS, Anim.BREATHE);
             case TALL_MAN -> new Shape(6, 8, 6, 14, 2, 20, 2, 18, Extra.NONE, Anim.SWAY);
             case SMILE -> new Shape(10, 8, 8, 12, 3, 12, 3, 12, Extra.GRIN, Anim.TILT);

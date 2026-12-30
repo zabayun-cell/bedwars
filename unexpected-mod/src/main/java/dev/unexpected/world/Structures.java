@@ -2,6 +2,9 @@ package dev.unexpected.world;
 
 import dev.unexpected.data.ModState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,8 +18,48 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 
 /** Papan misterius, peti Mimic, dan reruntuhan khas biome. */
 public final class Structures {
-    private static final String[] SIGNS = {"I see you from far away.", "I've been watching you.",
-            "You are not alone.", "Don't look behind you.", "You came back.", "Don't trust the trees."};
+    private static final String[] SIGNS = {
+            "I see you from far away.",
+            "I've been watching you.",
+            "You are not alone.",
+            "Don't look behind you.",
+            "You came back.",
+            "Don't trust the trees.",
+            "I was here before you.",
+            "This place remembers you.",
+            "Turn back.",
+            "Why are you still here?",
+            "Something is watching.",
+            "It knows your name.",
+            "You shouldn't have come here.",
+            "Do not answer.",
+            "Count the doors.",
+            "The lights lie.",
+            "It followed you home.",
+            "Stay on the path.",
+            "There is no path.",
+            "Sleep is not safe.",
+            "We waited for you.",
+            "Who opened the door?",
+            "Keep walking.",
+            "Stop walking.",
+            "Listen closely.",
+            "It is behind the tall one.",
+            "You already passed this.",
+            "Your torch helps it see.",
+            "Nobody left this place.",
+            "The quiet is a warning.",
+            "Look up.",
+            "Do not look up.",
+            "Room for one more.",
+            "I can hear you read.",
+            "This sign was not here.",
+            "You forgot something.",
+            "It is closer now.",
+            "Do not run.",
+            "The forest is counting.",
+            "Go home while you can.",
+    };
 
     public static boolean sign(ServerPlayer player) {
         BlockPos pos = Effects.surface(player, 24, 48);
@@ -24,7 +67,14 @@ public final class Structures {
             return false;
         }
         ServerLevel level = player.level();
-        level.setBlock(pos, Blocks.OAK_SIGN.defaultBlockState(), Block.UPDATE_ALL);
+        // teks menghadap pemain; batal bila sisi depannya tertutup blok
+        float yaw = (float) Math.toDegrees(Math.atan2(player.getZ() - pos.getZ() - 0.5,
+                player.getX() - pos.getX() - 0.5)) - 90f;
+        if (!level.getBlockState(pos.relative(Direction.fromYRot(yaw))).isAir()) {
+            return false;
+        }
+        level.setBlock(pos, Blocks.OAK_SIGN.defaultBlockState()
+                .setValue(BlockStateProperties.ROTATION_16, RotationSegment.convertToSegment(yaw)), Block.UPDATE_ALL);
         if (level.getBlockEntity(pos) instanceof SignBlockEntity sign) {
             String[] words = SIGNS[player.getRandom().nextInt(SIGNS.length)].split(" ");
             StringBuilder[] lines = {new StringBuilder(), new StringBuilder(), new StringBuilder(), new StringBuilder()};
@@ -43,6 +93,25 @@ public final class Structures {
             }, true);
         }
         return true;
+    }
+
+    /** Papan penunjuk yang tulisannya berubah setelah 30 detik. */
+    public static boolean wrongWay(ServerPlayer player) {
+        BlockPos pos = Effects.surface(player, 12, 20);
+        if (pos == null) {
+            return false;
+        }
+        ServerLevel level = player.level();
+        level.setBlock(pos, Blocks.OAK_SIGN.defaultBlockState(), Block.UPDATE_ALL);
+        write(level, pos, "HOME ->");
+        Scheduler.after(level.getServer(), 600, () -> write(level, pos, "<- NOT HOME"));
+        return true;
+    }
+
+    private static void write(ServerLevel level, BlockPos pos, String line) {
+        if (level.getBlockEntity(pos) instanceof SignBlockEntity sign) {
+            sign.updateText(text -> text.setMessage(1, Component.literal(line)), true);
+        }
     }
 
     /** Peti tampak normal; saat dibuka terdengar ketukan (lihat onOpen). Isinya bonus kecil. */

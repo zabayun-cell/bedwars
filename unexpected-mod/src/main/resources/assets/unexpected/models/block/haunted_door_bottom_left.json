@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/door_bottom_left",
+ "textures": {
+  "bottom": "unexpected:block/haunted_door_bottom",
+  "top": "unexpected:block/haunted_door_top"
+ }
+}

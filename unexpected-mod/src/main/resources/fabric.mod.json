@@ -3,7 +3,7 @@
   "id": "unexpected",
   "version": "${version}",
   "name": "UNEXPECTED",
-  "description": "Mod horror eksplorasi. Versi 0.1.0 (belum diuji).",
+  "description": "Mod horror eksplorasi. Beta 0.0.3 (belum diuji).",
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {

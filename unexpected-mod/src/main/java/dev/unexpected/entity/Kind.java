@@ -33,7 +33,23 @@ public enum Kind {
     LAMPLIGHTER(1.2f, Rarity.RARE, 900, Behavior.WANDER),
     FARAWAY(2.2f, Rarity.UNCOMMON, 600, Behavior.FLEE_FAR),
     LAST_VISITOR(1.4f, Rarity.MYTHICAL, 700, Behavior.TELEPORT),
-    HEROBRINE(1.0f, Rarity.MYTHICAL, 700, Behavior.LOOK_AWAY);
+    HEROBRINE(1.0f, Rarity.MYTHICAL, 700, Behavior.LOOK_AWAY),
+    CRAWLING_ONE(0.8f, Rarity.RARE, 600, Behavior.FOLLOW),
+    FACELESS(1.1f, Rarity.RARE, 600, Behavior.APPROACH),
+    TALL_GUEST(1.7f, Rarity.EPIC, 2000, Behavior.SIT),
+    MIMIC(1.0f, Rarity.LEGENDARY, 900, Behavior.MIRROR),
+    PALE_CHILD(0.6f, Rarity.UNCOMMON, 600, Behavior.SHY),
+    COLLECTOR(1.3f, Rarity.EPIC, 700, Behavior.FOLLOW),
+    FORGOTTEN(1.0f, Rarity.COMMON, 900, Behavior.FADE),
+    STALKER(1.2f, Rarity.RARE, 900, Behavior.FOLLOW),
+    DROWNED_MAN(1.1f, Rarity.UNCOMMON, 700, Behavior.APPROACH),
+    WINDOW_MAN(1.2f, Rarity.EPIC, 600, Behavior.LOOK_AWAY),
+    WHISPERER(1.0f, Rarity.UNCOMMON, 700, Behavior.WANDER),
+    LOST_ONE(0.9f, Rarity.COMMON, 900, Behavior.WANDER),
+    SLEEPER(1.0f, Rarity.RARE, 900, Behavior.STILL),
+    GRINNER(1.2f, Rarity.LEGENDARY, 500, Behavior.CHARGE),
+    SILENT_ONE(1.4f, Rarity.RARE, 700, Behavior.STILL),
+    UNKNOWN(1.6f, Rarity.MYTHICAL, 600, Behavior.TELEPORT);
 
     public enum Behavior { FLEE_NEAR, FLEE_FAR, LOOK_AWAY, CHARGE, SHY, APPROACH, SIT, FOLLOW, STILL, FADE, WANDER, TELEPORT, MIRROR }
 

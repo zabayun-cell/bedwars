@@ -78,6 +78,7 @@ public final class QuestManager {
     }
 
     private static void finish(ServerPlayer player) {
+        dev.unexpected.data.Journal.record(player, "quest:" + data(player).quest);
         // Sebagian quest berakhir tanpa penjelasan
         if (player.getRandom().nextInt(6) == 0) {
             say(player, "...");

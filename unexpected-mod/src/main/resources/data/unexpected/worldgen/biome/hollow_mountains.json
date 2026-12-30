@@ -1,0 +1,35 @@
+{
+ "attributes": {
+  "minecraft:visual/fog_color": "#6d7682",
+  "minecraft:visual/fog_start_distance": 24.0,
+  "minecraft:visual/fog_end_distance": 150.0,
+  "minecraft:visual/sky_color": "#566072",
+  "minecraft:visual/water_fog_color": "#1f2d33"
+ },
+ "carvers": [],
+ "downfall": 0.3,
+ "effects": {
+  "water_color": "#4a6070",
+  "grass_color": "#5d6b55",
+  "foliage_color": "#5d6b55"
+ },
+ "features": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   "minecraft:trees_taiga"
+  ],
+  []
+ ],
+ "has_precipitation": true,
+ "spawn_costs": {},
+ "spawners": {},
+ "temperature": 0.2
+}

@@ -41,7 +41,9 @@ public final class ModContent {
 
     static void register() {
         for (String name : new String[]{"forest", "whisper", "footstep", "knock", "wind", "branch",
-                "monster", "krampus", "jumpscare", "bloodmoon"}) {
+                "monster", "krampus", "jumpscare", "bloodmoon",
+                "music_explore", "music_dread", "music_near", "music_event",
+                "static", "water", "insects", "embers", "cold_wind", "echo"}) {
             SOUNDS.put(name, Registry.register(BuiltInRegistries.SOUND_EVENT, id(name),
                     SoundEvent.createVariableRangeEvent(id(name))));
         }
@@ -66,10 +68,14 @@ public final class ModContent {
             EGGS.put(kind, Registry.register(BuiltInRegistries.ITEM, egg,
                     new SpawnEggItem(new Item.Properties().spawnEgg(type).setId(egg))));
         }
+        ModBlocks.register();
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("main"), FabricItemGroup.builder()
                 .title(Component.literal("UNEXPECTED"))
                 .icon(() -> new ItemStack(EGGS.get(Kind.HEROBRINE)))
-                .displayItems((parameters, output) -> EGGS.values().forEach(output::accept))
+                .displayItems((parameters, output) -> {
+                    ModBlocks.ITEMS.forEach(output::accept);
+                    EGGS.values().forEach(output::accept);
+                })
                 .build());
     }
 

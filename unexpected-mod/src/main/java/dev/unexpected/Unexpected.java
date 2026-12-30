@@ -9,7 +9,12 @@ import dev.unexpected.net.Payloads;
 import dev.unexpected.night.BloodMoon;
 import dev.unexpected.night.Nightmare;
 import dev.unexpected.quest.QuestManager;
+import dev.unexpected.world.Director;
 import dev.unexpected.world.Effects;
+import dev.unexpected.world.Gateway;
+import dev.unexpected.world.Scheduler;
+import dev.unexpected.world.StructureHaunt;
+import dev.unexpected.world.Traps;
 import dev.unexpected.world.ImpossibleDoor;
 import dev.unexpected.world.Structures;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
@@ -40,23 +45,45 @@ public final class Unexpected implements ModInitializer {
         Encounters.register();
         ModCommands.register();
 
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            Gateway.removeAll(server);
+            Scheduler.flush();
+        });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             EventManager.reset();
             Nightmare.reset();
+            Director.reset();
+            Traps.reset();
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             Nightmare.tick(server);
+            Scheduler.tick(server);
             int tick = server.getTickCount();
+            if (tick % 5 == 0) {
+                for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                    Traps.step(player);
+                    if (player.level().dimension() == ModContent.HOUSE) {
+                        ImpossibleDoor.corridor(player);
+                    }
+                }
+            }
             if (tick % 20 != 0) {
                 return;
             }
             BloodMoon.tick(server);
+            Gateway.tick(server);
             EventManager.tick(server);
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 if (player.isSpectator()) {
                     continue;
                 }
                 QuestManager.tick(player);
+                Director.music(player);
+                Director.ambient(player);
+                Director.sanity(player);
+                if (tick % 100 == 0) {
+                    StructureHaunt.tick(player);
+                }
                 if (tick % 1200 == 0) {
                     Payloads.atmosphere(player);
                 }
@@ -71,6 +98,12 @@ public final class Unexpected implements ModInitializer {
             if (!(player instanceof ServerPlayer serverPlayer) || hand != InteractionHand.MAIN_HAND
                     || player.isSpectator()) {
                 return InteractionResult.PASS;
+            }
+            if (Gateway.use(serverPlayer, hit.getBlockPos())) {
+                return InteractionResult.SUCCESS;
+            }
+            if (Traps.use(serverPlayer, hit.getBlockPos())) {
+                return InteractionResult.FAIL;
             }
             ModState state = ModState.get(serverPlayer.level().getServer());
             if (state.mimics.remove(ModState.key(serverPlayer.level(), hit.getBlockPos()))) {

@@ -244,5 +244,163 @@
    "unexpected:spawn_herobrine"
   ],
   "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_crawling_one": {
+  "sounds": [
+   "unexpected:spawn_crawling_one"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_faceless": {
+  "sounds": [
+   "unexpected:spawn_faceless"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_tall_guest": {
+  "sounds": [
+   "unexpected:spawn_tall_guest"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_mimic": {
+  "sounds": [
+   "unexpected:spawn_mimic"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_pale_child": {
+  "sounds": [
+   "unexpected:spawn_pale_child"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_collector": {
+  "sounds": [
+   "unexpected:spawn_collector"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_forgotten": {
+  "sounds": [
+   "unexpected:spawn_forgotten"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_stalker": {
+  "sounds": [
+   "unexpected:spawn_stalker"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_drowned_man": {
+  "sounds": [
+   "unexpected:spawn_drowned_man"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_window_man": {
+  "sounds": [
+   "unexpected:spawn_window_man"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_whisperer": {
+  "sounds": [
+   "unexpected:spawn_whisperer"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_lost_one": {
+  "sounds": [
+   "unexpected:spawn_lost_one"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_sleeper": {
+  "sounds": [
+   "unexpected:spawn_sleeper"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_grinner": {
+  "sounds": [
+   "unexpected:spawn_grinner"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_silent_one": {
+  "sounds": [
+   "unexpected:spawn_silent_one"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_unknown": {
+  "sounds": [
+   "unexpected:spawn_unknown"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "music_explore": {
+  "sounds": [
+   {
+    "name": "unexpected:music_explore",
+    "stream": true
+   }
+  ]
+ },
+ "music_dread": {
+  "sounds": [
+   {
+    "name": "unexpected:music_dread",
+    "stream": true
+   }
+  ]
+ },
+ "music_near": {
+  "sounds": [
+   {
+    "name": "unexpected:music_near",
+    "stream": true
+   }
+  ]
+ },
+ "music_event": {
+  "sounds": [
+   {
+    "name": "unexpected:music_event",
+    "stream": true
+   }
+  ]
+ },
+ "static": {
+  "sounds": [
+   "unexpected:static"
+  ]
+ },
+ "water": {
+  "sounds": [
+   "unexpected:water"
+  ]
+ },
+ "insects": {
+  "sounds": [
+   "unexpected:insects"
+  ]
+ },
+ "embers": {
+  "sounds": [
+   "unexpected:embers"
+  ]
+ },
+ "cold_wind": {
+  "sounds": [
+   "unexpected:cold_wind"
+  ]
+ },
+ "echo": {
+  "sounds": [
+   "unexpected:echo"
+  ]
  }
 }

@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "unexpected:item/grinner_spawn_egg"
+ }
+}

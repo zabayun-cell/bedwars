@@ -1,0 +1,30 @@
+{
+ "values": [
+  "unexpected:forsaken_mansion",
+  "unexpected:silent_hospital",
+  "unexpected:forgotten_school",
+  "unexpected:deep_shelter",
+  "unexpected:hollow_church",
+  "unexpected:dead_village",
+  "unexpected:watchers_cabin",
+  "unexpected:blacksite_09",
+  "unexpected:last_station",
+  "unexpected:empty_hotel",
+  "unexpected:impossible_house",
+  "unexpected:underground_laboratory",
+  "unexpected:destroyed_city",
+  "unexpected:abandoned_mall",
+  "unexpected:abandoned_prison",
+  "unexpected:watchtower",
+  "unexpected:research_facility",
+  "unexpected:abandoned_mine",
+  "unexpected:forgotten_cemetery",
+  "unexpected:abandoned_factory",
+  "unexpected:underground_apartment",
+  "unexpected:survivor_camp",
+  "unexpected:strange_observatory",
+  "unexpected:old_gas_station",
+  "unexpected:broken_bridge",
+  "unexpected:mysterious_monument"
+ ]
+}

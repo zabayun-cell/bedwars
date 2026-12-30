@@ -1,0 +1,36 @@
+{
+ "attributes": {
+  "minecraft:visual/fog_color": "#e3edf5",
+  "minecraft:visual/fog_start_distance": 4.0,
+  "minecraft:visual/fog_end_distance": 60.0,
+  "minecraft:visual/sky_color": "#b7c7d8",
+  "minecraft:visual/water_fog_color": "#1f2d33"
+ },
+ "carvers": [],
+ "downfall": 0.6,
+ "effects": {
+  "water_color": "#4a6070",
+  "grass_color": "#90a8a0",
+  "foliage_color": "#90a8a0"
+ },
+ "features": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   "minecraft:ice_spike",
+   "minecraft:freeze_top_layer"
+  ],
+  []
+ ],
+ "has_precipitation": true,
+ "spawn_costs": {},
+ "spawners": {},
+ "temperature": -0.7
+}

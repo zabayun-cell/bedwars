@@ -10,6 +10,12 @@ import dev.unexpected.world.ImpossibleDoor;
 import dev.unexpected.world.Structures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import dev.unexpected.net.Payloads;
+import dev.unexpected.world.Director;
+import dev.unexpected.world.WorldEvents;
+import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -99,6 +105,58 @@ public final class Encounters {
             return true;
         });
         add("impossible_door", Rarity.LEGENDARY, 3600, false, forest, ImpossibleDoor::appear);
+
+        add("shadow_passing", Rarity.UNCOMMON, 400, false, any, p -> {
+            var side = p.position().add(p.getViewVector(1f).scale(8));
+            p.level().sendParticles(p, ParticleTypes.LARGE_SMOKE, false, false, side.x, side.y + 1, side.z,
+                    40, 0.3, 0.8, 0.3, 0.02);
+            return sound(p, "wind", 4);
+        });
+        add("strange_light", Rarity.RARE, 600, false, dark, p -> {
+            var at = Effects.around(p, 14);
+            p.level().sendParticles(p, ParticleTypes.END_ROD, true, false, at.x, at.y + 3, at.z,
+                    25, 0.2, 0.2, 0.2, 0.001);
+            return true;
+        });
+        add("sudden_silence", Rarity.RARE, 900, false, any, p -> {
+            p.connection.send(new ClientboundStopSoundPacket(null, null));
+            return true;
+        });
+        add("distortion", Rarity.EPIC, 900, false, dark, p -> {
+            p.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 20 * 7, 0, false, false));
+            Director.play(p, "music_event");
+            return true;
+        });
+        add("jumpscare", Rarity.LEGENDARY, 1800, false, dark, p -> {
+            Payloads.jumpscare(p);
+            Effects.sound(p, "jumpscare", p.position(), 0.8f, 1f);
+            return true;
+        });
+
+        add("leafless", Rarity.EPIC, 1800, false, any, WorldEvents::leafless);
+        add("void_hole", Rarity.LEGENDARY, 3600, false, dark, WorldEvents::voidHole);
+        add("distorted_forest", Rarity.EPIC, 2400, false, forest, WorldEvents::distortedTrees);
+        add("following_lights", Rarity.RARE, 900, false, forest, WorldEvents::followingLights);
+        add("fake_player", Rarity.EPIC, 1200, true, any,
+                p -> spawn(p, Kind.IMPOSTOR, Effects.surface(p, 26, 40), false));
+        add("something_in_trees", Rarity.UNCOMMON, 600, true, forest,
+                p -> spawn(p, Kind.OBSERVER, Effects.surface(p, 30, 48), false));
+        add("red_sky", Rarity.EPIC, 1800, false, any, p -> {
+            p.connection.send(new ClientboundStopSoundPacket(null, null));
+            Payloads.tint(p, 0x50A01010, 20 * 30);
+            return true;
+        });
+        add("wrong_way", Rarity.RARE, 1500, false, any, Structures::wrongWay);
+        add("missing_house", Rarity.LEGENDARY, 3600, false, dark, p -> {
+            BlockPos at = Effects.surface(p, 30, 40);
+            if (at == null || p.level().dimension() != ModContent.UNKNOWN) {
+                return false;
+            }
+            // rumah semu dari partikel yang lenyap; tidak menyentuh bangunan pemain
+            p.level().sendParticles(p, ParticleTypes.LARGE_SMOKE, true, false, at.getX(), at.getY() + 3, at.getZ(),
+                    300, 3, 3, 3, 0.01);
+            return sound(p, "echo", 20);
+        });
 
         // Lingkungan dinamis
         add("branch", Rarity.COMMON, 120, false, forest, p -> sound(p, "branch", 10));

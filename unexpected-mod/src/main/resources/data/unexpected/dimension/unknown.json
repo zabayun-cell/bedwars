@@ -2,7 +2,7 @@
  "type": "unexpected:unknown",
  "generator": {
   "type": "minecraft:noise",
-  "settings": "minecraft:overworld",
+  "settings": "unexpected:horror",
   "biome_source": {
    "type": "minecraft:multi_noise",
    "biomes": [
@@ -10,12 +10,12 @@
      "biome": "unexpected:forgotten_woods",
      "parameters": {
       "temperature": [
-       -1.0,
-       -0.5
+       -0.999,
+       -0.667
       ],
       "humidity": [
-       -1.0,
-       -0.5
+       -0.999,
+       -0.667
       ],
       "continentalness": [
        -0.1,
@@ -37,12 +37,849 @@
      "biome": "unexpected:deadwood",
      "parameters": {
       "temperature": [
-       -0.5,
-       0.0
+       -0.666,
+       -0.334
       ],
       "humidity": [
-       -1.0,
-       -0.5
+       -0.999,
+       -0.667
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:hollow_swamp",
+     "parameters": {
+      "temperature": [
+       -0.333,
+       -0.001
+      ],
+      "humidity": [
+       -0.999,
+       -0.667
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:forgotten_village",
+     "parameters": {
+      "temperature": [
+       0.0,
+       0.332
+      ],
+      "humidity": [
+       -0.999,
+       -0.667
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:pale_silence",
+     "parameters": {
+      "temperature": [
+       0.333,
+       0.665
+      ],
+      "humidity": [
+       -0.999,
+       -0.667
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:broken_reality",
+     "parameters": {
+      "temperature": [
+       0.666,
+       0.998
+      ],
+      "humidity": [
+       -0.999,
+       -0.667
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:endless_forest",
+     "parameters": {
+      "temperature": [
+       -0.999,
+       -0.667
+      ],
+      "humidity": [
+       -0.666,
+       -0.334
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:nowhere",
+     "parameters": {
+      "temperature": [
+       -0.666,
+       -0.334
+      ],
+      "humidity": [
+       -0.666,
+       -0.334
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:forgotten_place",
+     "parameters": {
+      "temperature": [
+       -0.333,
+       -0.001
+      ],
+      "humidity": [
+       -0.666,
+       -0.334
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:ashen_land",
+     "parameters": {
+      "temperature": [
+       0.0,
+       0.332
+      ],
+      "humidity": [
+       -0.666,
+       -0.334
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:frozen_silence",
+     "parameters": {
+      "temperature": [
+       0.333,
+       0.665
+      ],
+      "humidity": [
+       -0.666,
+       -0.334
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:crimson_woods",
+     "parameters": {
+      "temperature": [
+       0.666,
+       0.998
+      ],
+      "humidity": [
+       -0.666,
+       -0.334
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:drowned_forest",
+     "parameters": {
+      "temperature": [
+       -0.999,
+       -0.667
+      ],
+      "humidity": [
+       -0.333,
+       -0.001
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:lost_time",
+     "parameters": {
+      "temperature": [
+       -0.666,
+       -0.334
+      ],
+      "humidity": [
+       -0.333,
+       -0.001
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:empty_institution",
+     "parameters": {
+      "temperature": [
+       -0.333,
+       -0.001
+      ],
+      "humidity": [
+       -0.333,
+       -0.001
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:silent_garden",
+     "parameters": {
+      "temperature": [
+       0.0,
+       0.332
+      ],
+      "humidity": [
+       -0.333,
+       -0.001
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:bloodwood_forest",
+     "parameters": {
+      "temperature": [
+       0.333,
+       0.665
+      ],
+      "humidity": [
+       -0.333,
+       -0.001
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:silent_swamp",
+     "parameters": {
+      "temperature": [
+       0.666,
+       0.998
+      ],
+      "humidity": [
+       -0.333,
+       -0.001
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:deadwood_forest",
+     "parameters": {
+      "temperature": [
+       -0.999,
+       -0.667
+      ],
+      "humidity": [
+       0.0,
+       0.332
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:forgotten_plains",
+     "parameters": {
+      "temperature": [
+       -0.666,
+       -0.334
+      ],
+      "humidity": [
+       0.0,
+       0.332
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:ashen_forest",
+     "parameters": {
+      "temperature": [
+       -0.333,
+       -0.001
+      ],
+      "humidity": [
+       0.0,
+       0.332
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:hollow_mountains",
+     "parameters": {
+      "temperature": [
+       0.0,
+       0.332
+      ],
+      "humidity": [
+       0.0,
+       0.332
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:blackwater_marsh",
+     "parameters": {
+      "temperature": [
+       0.333,
+       0.665
+      ],
+      "humidity": [
+       0.0,
+       0.332
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:dying_meadow",
+     "parameters": {
+      "temperature": [
+       0.666,
+       0.998
+      ],
+      "humidity": [
+       0.0,
+       0.332
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:frozen_wasteland",
+     "parameters": {
+      "temperature": [
+       -0.999,
+       -0.667
+      ],
+      "humidity": [
+       0.333,
+       0.665
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:crimson_valley",
+     "parameters": {
+      "temperature": [
+       -0.666,
+       -0.334
+      ],
+      "humidity": [
+       0.333,
+       0.665
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:endless_woods",
+     "parameters": {
+      "temperature": [
+       -0.333,
+       -0.001
+      ],
+      "humidity": [
+       0.333,
+       0.665
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:rotten_fields",
+     "parameters": {
+      "temperature": [
+       0.0,
+       0.332
+      ],
+      "humidity": [
+       0.333,
+       0.665
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:misty_highlands",
+     "parameters": {
+      "temperature": [
+       0.333,
+       0.665
+      ],
+      "humidity": [
+       0.333,
+       0.665
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:shadow_grove",
+     "parameters": {
+      "temperature": [
+       0.666,
+       0.998
+      ],
+      "humidity": [
+       0.333,
+       0.665
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:desolate_coast",
+     "parameters": {
+      "temperature": [
+       -0.999,
+       -0.667
+      ],
+      "humidity": [
+       0.666,
+       0.998
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:forgotten_woods",
+     "parameters": {
+      "temperature": [
+       -0.666,
+       -0.334
+      ],
+      "humidity": [
+       0.666,
+       0.998
+      ],
+      "continentalness": [
+       -0.1,
+       1.0
+      ],
+      "erosion": [
+       -1,
+       1
+      ],
+      "depth": 0,
+      "weirdness": [
+       -1,
+       1
+      ],
+      "offset": 0
+     }
+    },
+    {
+     "biome": "unexpected:deadwood",
+     "parameters": {
+      "temperature": [
+       -0.333,
+       -0.001
+      ],
+      "humidity": [
+       0.666,
+       0.998
       ],
       "continentalness": [
        -0.1,
@@ -65,11 +902,11 @@
      "parameters": {
       "temperature": [
        0.0,
-       0.5
+       0.332
       ],
       "humidity": [
-       -1.0,
-       -0.5
+       0.666,
+       0.998
       ],
       "continentalness": [
        -0.1,
@@ -91,12 +928,12 @@
      "biome": "unexpected:forgotten_village",
      "parameters": {
       "temperature": [
-       0.5,
-       1.0
+       0.333,
+       0.665
       ],
       "humidity": [
-       -1.0,
-       -0.5
+       0.666,
+       0.998
       ],
       "continentalness": [
        -0.1,
@@ -118,309 +955,12 @@
      "biome": "unexpected:pale_silence",
      "parameters": {
       "temperature": [
-       -1.0,
-       -0.5
+       0.666,
+       0.998
       ],
       "humidity": [
-       -0.5,
-       0.0
-      ],
-      "continentalness": [
-       -0.1,
-       1.0
-      ],
-      "erosion": [
-       -1,
-       1
-      ],
-      "depth": 0,
-      "weirdness": [
-       -1,
-       1
-      ],
-      "offset": 0
-     }
-    },
-    {
-     "biome": "unexpected:broken_reality",
-     "parameters": {
-      "temperature": [
-       -0.5,
-       0.0
-      ],
-      "humidity": [
-       -0.5,
-       0.0
-      ],
-      "continentalness": [
-       -0.1,
-       1.0
-      ],
-      "erosion": [
-       -1,
-       1
-      ],
-      "depth": 0,
-      "weirdness": [
-       -1,
-       1
-      ],
-      "offset": 0
-     }
-    },
-    {
-     "biome": "unexpected:endless_forest",
-     "parameters": {
-      "temperature": [
-       0.0,
-       0.5
-      ],
-      "humidity": [
-       -0.5,
-       0.0
-      ],
-      "continentalness": [
-       -0.1,
-       1.0
-      ],
-      "erosion": [
-       -1,
-       1
-      ],
-      "depth": 0,
-      "weirdness": [
-       -1,
-       1
-      ],
-      "offset": 0
-     }
-    },
-    {
-     "biome": "unexpected:nowhere",
-     "parameters": {
-      "temperature": [
-       0.5,
-       1.0
-      ],
-      "humidity": [
-       -0.5,
-       0.0
-      ],
-      "continentalness": [
-       -0.1,
-       1.0
-      ],
-      "erosion": [
-       -1,
-       1
-      ],
-      "depth": 0,
-      "weirdness": [
-       -1,
-       1
-      ],
-      "offset": 0
-     }
-    },
-    {
-     "biome": "unexpected:forgotten_place",
-     "parameters": {
-      "temperature": [
-       -1.0,
-       -0.5
-      ],
-      "humidity": [
-       0.0,
-       0.5
-      ],
-      "continentalness": [
-       -0.1,
-       1.0
-      ],
-      "erosion": [
-       -1,
-       1
-      ],
-      "depth": 0,
-      "weirdness": [
-       -1,
-       1
-      ],
-      "offset": 0
-     }
-    },
-    {
-     "biome": "unexpected:ashen_land",
-     "parameters": {
-      "temperature": [
-       -0.5,
-       0.0
-      ],
-      "humidity": [
-       0.0,
-       0.5
-      ],
-      "continentalness": [
-       -0.1,
-       1.0
-      ],
-      "erosion": [
-       -1,
-       1
-      ],
-      "depth": 0,
-      "weirdness": [
-       -1,
-       1
-      ],
-      "offset": 0
-     }
-    },
-    {
-     "biome": "unexpected:frozen_silence",
-     "parameters": {
-      "temperature": [
-       0.0,
-       0.5
-      ],
-      "humidity": [
-       0.0,
-       0.5
-      ],
-      "continentalness": [
-       -0.1,
-       1.0
-      ],
-      "erosion": [
-       -1,
-       1
-      ],
-      "depth": 0,
-      "weirdness": [
-       -1,
-       1
-      ],
-      "offset": 0
-     }
-    },
-    {
-     "biome": "unexpected:crimson_woods",
-     "parameters": {
-      "temperature": [
-       0.5,
-       1.0
-      ],
-      "humidity": [
-       0.0,
-       0.5
-      ],
-      "continentalness": [
-       -0.1,
-       1.0
-      ],
-      "erosion": [
-       -1,
-       1
-      ],
-      "depth": 0,
-      "weirdness": [
-       -1,
-       1
-      ],
-      "offset": 0
-     }
-    },
-    {
-     "biome": "unexpected:drowned_forest",
-     "parameters": {
-      "temperature": [
-       -1.0,
-       -0.5
-      ],
-      "humidity": [
-       0.5,
-       1.0
-      ],
-      "continentalness": [
-       -0.1,
-       1.0
-      ],
-      "erosion": [
-       -1,
-       1
-      ],
-      "depth": 0,
-      "weirdness": [
-       -1,
-       1
-      ],
-      "offset": 0
-     }
-    },
-    {
-     "biome": "unexpected:lost_time",
-     "parameters": {
-      "temperature": [
-       -0.5,
-       0.0
-      ],
-      "humidity": [
-       0.5,
-       1.0
-      ],
-      "continentalness": [
-       -0.1,
-       1.0
-      ],
-      "erosion": [
-       -1,
-       1
-      ],
-      "depth": 0,
-      "weirdness": [
-       -1,
-       1
-      ],
-      "offset": 0
-     }
-    },
-    {
-     "biome": "unexpected:empty_institution",
-     "parameters": {
-      "temperature": [
-       0.0,
-       0.5
-      ],
-      "humidity": [
-       0.5,
-       1.0
-      ],
-      "continentalness": [
-       -0.1,
-       1.0
-      ],
-      "erosion": [
-       -1,
-       1
-      ],
-      "depth": 0,
-      "weirdness": [
-       -1,
-       1
-      ],
-      "offset": 0
-     }
-    },
-    {
-     "biome": "unexpected:silent_garden",
-     "parameters": {
-      "temperature": [
-       0.5,
-       1.0
-      ],
-      "humidity": [
-       0.5,
-       1.0
+       0.666,
+       0.998
       ],
       "continentalness": [
        -0.1,

@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "unexpected:item/pale_child_spawn_egg"
+ }
+}

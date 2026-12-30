@@ -103,6 +103,9 @@ public final class EventManager {
     public static boolean run(ServerPlayer player, HorrorEvent event) {
         boolean done = event.action().test(player);
         if (done) {
+            if (!event.monster()) {
+                dev.unexpected.data.Journal.record(player, "event:" + event.id());
+            }
             COOLDOWNS.computeIfAbsent(player.getUUID(), k -> new HashMap<>())
                     .put(event.id(), player.level().getServer().getTickCount() + 20L * event.cooldownSeconds());
         }

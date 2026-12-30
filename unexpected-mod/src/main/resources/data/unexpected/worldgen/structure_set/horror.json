@@ -1,0 +1,114 @@
+{
+ "structures": [
+  {
+   "structure": "unexpected:forsaken_mansion",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:silent_hospital",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:forgotten_school",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:deep_shelter",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:hollow_church",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:dead_village",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:watchers_cabin",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:blacksite_09",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:last_station",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:empty_hotel",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:impossible_house",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:underground_laboratory",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:destroyed_city",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:abandoned_mall",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:abandoned_prison",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:watchtower",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:research_facility",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:abandoned_mine",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:forgotten_cemetery",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:abandoned_factory",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:underground_apartment",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:survivor_camp",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:strange_observatory",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:old_gas_station",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:broken_bridge",
+   "weight": 1
+  },
+  {
+   "structure": "unexpected:mysterious_monument",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 20,
+  "separation": 9,
+  "salt": 918273
+ }
+}

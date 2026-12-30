@@ -25,6 +25,7 @@ public final class ModState extends SavedData {
     public int houseCount;
     public boolean bloodMoon;
     public long lastNight = -1;
+    public long spawn;
 
     private static final Codec<Set<String>> SET = Codec.STRING.listOf()
             .xmap(list -> (Set<String>) new HashSet<>(list), set -> (List<String>) new ArrayList<>(set));
@@ -36,8 +37,9 @@ public final class ModState extends SavedData {
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, PlayerData.CODEC).fieldOf("players").forGetter(s -> s.players),
             Codec.INT.fieldOf("houses").forGetter(s -> s.houseCount),
             Codec.BOOL.fieldOf("blood_moon").forGetter(s -> s.bloodMoon),
-            Codec.LONG.fieldOf("last_night").forGetter(s -> s.lastNight)
-    ).apply(i, (doors, mimics, cells, players, houses, blood, night) -> {
+            Codec.LONG.fieldOf("last_night").forGetter(s -> s.lastNight),
+            Codec.LONG.optionalFieldOf("spawn", 0L).forGetter(s -> s.spawn)
+    ).apply(i, (doors, mimics, cells, players, houses, blood, night, spawn) -> {
         ModState s = new ModState();
         s.doors.addAll(doors);
         s.mimics.addAll(mimics);
@@ -46,6 +48,7 @@ public final class ModState extends SavedData {
         s.houseCount = houses;
         s.bloodMoon = blood;
         s.lastNight = night;
+        s.spawn = spawn;
         return s;
     }));
 

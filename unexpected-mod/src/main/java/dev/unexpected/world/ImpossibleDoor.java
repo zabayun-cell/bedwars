@@ -131,6 +131,25 @@ public final class ImpossibleDoor {
         level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_ALL);
     }
 
+    private static final java.util.Map<java.util.UUID, Integer> LOOPS = new java.util.HashMap<>();
+
+    /** Lorong berulang 3 kali lalu membiarkan pemain lewat, jadi tidak pernah terjebak. */
+    public static void corridor(ServerPlayer player) {
+        int z = player.getBlockZ();
+        if (z < 4) {
+            LOOPS.remove(player.getUUID());
+            return;
+        }
+        int count = LOOPS.getOrDefault(player.getUUID(), 0);
+        if (z >= 20 && z < 22 && count < 3 && Math.abs(player.getX() - Math.round(player.getX() / 512) * 512) < 2) {
+            LOOPS.put(player.getUUID(), count + 1);
+            player.teleportTo(player.getX(), player.getY(), player.getZ() - 9);
+            put(player.level(), new BlockPos(Math.round(player.getBlockX() / 512f) * 512 - 1, Y + 1, 12 + count * 3),
+                    Blocks.SOUL_LANTERN);
+            Effects.sound(player, "whisper", player.position(), 1f, 0.7f);
+        }
+    }
+
     /** Kejadian di dalam rumah, dipanggil tiap detik. */
     public static void haunt(ServerPlayer player) {
         ServerLevel level = player.level();

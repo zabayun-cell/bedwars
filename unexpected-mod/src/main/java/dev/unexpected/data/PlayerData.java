@@ -21,6 +21,8 @@ public final class PlayerData {
     public long target;
     public long deadline;
     public long lastOffer;
+    public Origin origin;
+    public final java.util.Set<String> log = new java.util.HashSet<>();
 
     public static final Codec<PlayerData> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.fieldOf("house").forGetter(d -> d.house),
@@ -33,8 +35,10 @@ public final class PlayerData {
             Codec.INT.fieldOf("progress").forGetter(d -> d.progress),
             Codec.LONG.fieldOf("target").forGetter(d -> d.target),
             Codec.LONG.fieldOf("deadline").forGetter(d -> d.deadline),
-            Codec.LONG.optionalFieldOf("last_offer", 0L).forGetter(d -> d.lastOffer)
-    ).apply(i, (house, away, dim, x, y, z, quest, progress, target, deadline, lastOffer) -> {
+            Codec.LONG.optionalFieldOf("last_offer", 0L).forGetter(d -> d.lastOffer),
+            Origin.CODEC.optionalFieldOf("origin").forGetter(d -> java.util.Optional.ofNullable(d.origin)),
+            Codec.STRING.listOf().optionalFieldOf("log", java.util.List.of()).forGetter(d -> java.util.List.copyOf(d.log))
+    ).apply(i, (house, away, dim, x, y, z, quest, progress, target, deadline, lastOffer, origin, log) -> {
         PlayerData d = new PlayerData();
         d.house = house;
         d.away = away;
@@ -47,6 +51,8 @@ public final class PlayerData {
         d.target = target;
         d.deadline = deadline;
         d.lastOffer = lastOffer;
+        d.origin = origin.orElse(null);
+        d.log.addAll(log);
         return d;
     }));
 

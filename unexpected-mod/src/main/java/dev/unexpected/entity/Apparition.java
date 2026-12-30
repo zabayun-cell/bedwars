@@ -81,6 +81,9 @@ public class Apparition extends PathfinderMob {
         }
         double distance = distanceTo(player);
         boolean looked = isLookedAt(player);
+        if (looked && !seen) {
+            dev.unexpected.data.Journal.record(player, "monster:" + kind.id());
+        }
         seen |= looked;
         lookTicks = looked ? lookTicks + 1 : 0;
         if (!charging) {

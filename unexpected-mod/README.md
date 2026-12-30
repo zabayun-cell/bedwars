@@ -1,4 +1,4 @@
-# UNEXPECTED 0.2.0 (belum dikompilasi)
+# UNEXPECTED Beta 0.0.3 (belum dikompilasi)
 
 ## Build
 1. Pasang JDK 25.
@@ -20,32 +20,18 @@ Minecraft 1.21.11 + Fabric Loader 0.19.3. Taruh JAR mod dan Fabric API di folder
 | JDK | 25 (bytecode Java 21) | Kompilasi | Hanya build | https://adoptium.net |
 Mapping: Mojang official (diunduh Loom). Gson dan SLF4J sudah dibawa Minecraft.
 
-## Perintah (aktifkan cheats)
-- `/unexpected visit` : ke dimensi berisi 16 biome
-- `/unexpected trigger <event>` (misalnya tall_man, watcher, impossible_door, sign, mimic)
-- `/unexpected quest <id>`, `/unexpected abandon`
-- `/unexpected bloodmoon`, `/unexpected nightmare <dream|distorted|false_morning|visitor>`
-- `/unexpected reload` : baca ulang config/unexpected.json
+## Beta 0.0.3 (belum dikompilasi/diuji di game)
+Perintah (cheats): `/unexpected visit` memunculkan pintu, buka untuk masuk. `/unexpected return` memunculkan pintu pulang.
+`/unexpected trigger <event>`, `/unexpected quest <id>`, `/unexpected bloodmoon`, `/unexpected nightmare <jenis>`, `/unexpected reload`.
+Buat WORLD BARU untuk menguji struktur dan biome: `/locate structure unexpected:abandoned_mall`.
 
-## Sudah ditulis (BELUM dikompilasi atau diuji di game)
-16 biome dengan fog masing-masing, 10 entitas dan perilakunya, random encounters, Impossible Door,
-papan, Mimic, reruntuhan, suara ambient, partikel cuaca, 7 quest, Blood Moon, Nightmare,
-enam tingkat kelangkaan, konfigurasi, event per pemain untuk multiplayer, aset hasil generate.
+Isi: 31 biome, 26 struktur x 3 variasi, 47 entitas, 50 Survivor Notes, 40 tulisan papan, 4 musik,
+gerbang pintu, jebakan pelat (petunjuk: chiseled deepslate; hancurkan pelat untuk mematikan).
 
-## Keterbatasan
-- Biome ada di dimensi `unexpected:unknown`, bukan di Overworld.
-- Bentuk tanah memakai noise Overworld; pulau melayang dan bangunan disusun dari blok saat pemain mendekat.
-- Dynamic Fog dan Blood Moon berupa lapisan warna layar; warna bulan dan langit tidak berubah.
-- False Morning hanya lapisan warna terang.
-- Model entitas humanoid dengan tambahan khas tiap monster; animasi memakai animasi humanoid bawaan.
-- Suara dan tekstur sederhana (dibuat lewat skrip tools_gen.py).
-- Tidak ada menu pengaturan di dalam game.
-- Intensitas jumpscare hanya mengubah durasinya.
+Tambahan: permukaan tanah khas 16 biome, pintu Haunted Door sendiri, 7 blok, Old Radio, Encounter Journal
+(/unexpected log), jebakan tripwire/lantai runtuh/peti palsu/pintu terkunci/pintu palsu, mobil, terowongan,
+ambient per biome, sanity, lorong berulang, kejadian di struktur, event anomali. Struktur kini hanya di Horror Dimension.
 
-## Update 0.2.0 (belum dikompilasi/diuji)
-Perbaikan: entitas /summon langsung hilang; /unexpected visit [biome] mendarat di tanah aman, plus /unexpected return.
-Tambahan: 31 entitas + spawn egg + Creative Tab, 6 tingkat rarity (40/25/15/10/7/3), cooldown quest 10 menit,
-11 struktur worldgen (uji dengan /locate structure unexpected:hollow_church di world baru).
-Belum: kategori block/item di Creative Tab, event baru (Distorted Forest s.d. The Leafless), mobil, terowongan,
-radio interaktif, sanity, Encounter Log, ambient per biome, Endless Corridor yang berulang, Something in the Trees,
-kejadian di dalam struktur, pengaturan intensitas fog. Animasi khusus dan suara monster masih sederhana.
+Belum/terbatas: Encounter Log berupa teks chat (bukan layar UI); intensitas kabut belum bisa diatur;
+animasi monster masih sederhana; bentuk gunung/lembah semua biome sama (hanya permukaan yang beda);
+fake safe room belum ada. Seluruhnya BELUM dikompilasi atau diuji di game.

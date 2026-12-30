@@ -57,6 +57,10 @@ public final class Payloads {
         ServerPlayNetworking.send(player, new Screen(TINT, color, 20 * 70));
     }
 
+    public static void tint(ServerPlayer player, int color, int ticks) {
+        ServerPlayNetworking.send(player, new Screen(TINT, color, ticks));
+    }
+
     public static void falseMorning(ServerPlayer player) {
         ServerPlayNetworking.send(player, new Screen(TINT, 0x60FFD890, 20 * 12));
     }
