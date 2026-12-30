@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "unexpected:item/deepwatcher_spawn_egg"
+ }
+}

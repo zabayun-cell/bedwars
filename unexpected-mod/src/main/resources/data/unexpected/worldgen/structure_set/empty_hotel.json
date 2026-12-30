@@ -1,0 +1,14 @@
+{
+ "structures": [
+  {
+   "structure": "unexpected:empty_hotel",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 38,
+  "separation": 12,
+  "salt": 989544
+ }
+}

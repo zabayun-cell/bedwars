@@ -1,7 +1,8 @@
 package dev.unexpected.event;
 
+/** weight = peluang tingkat (persen) setelah pemeriksaan encounter berhasil. */
 public enum Rarity {
-    COMMON(100), UNCOMMON(40), RARE(14), VERY_RARE(5), EXTREMELY_RARE(1.5), SECRET(0.3);
+    COMMON(40), UNCOMMON(25), RARE(15), EPIC(10), LEGENDARY(7), MYTHICAL(3);
 
     public final double weight;
 

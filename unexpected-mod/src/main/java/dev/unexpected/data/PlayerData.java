@@ -20,6 +20,7 @@ public final class PlayerData {
     public int progress;
     public long target;
     public long deadline;
+    public long lastOffer;
 
     public static final Codec<PlayerData> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.fieldOf("house").forGetter(d -> d.house),
@@ -31,8 +32,9 @@ public final class PlayerData {
             Codec.STRING.fieldOf("quest").forGetter(d -> d.quest),
             Codec.INT.fieldOf("progress").forGetter(d -> d.progress),
             Codec.LONG.fieldOf("target").forGetter(d -> d.target),
-            Codec.LONG.fieldOf("deadline").forGetter(d -> d.deadline)
-    ).apply(i, (house, away, dim, x, y, z, quest, progress, target, deadline) -> {
+            Codec.LONG.fieldOf("deadline").forGetter(d -> d.deadline),
+            Codec.LONG.optionalFieldOf("last_offer", 0L).forGetter(d -> d.lastOffer)
+    ).apply(i, (house, away, dim, x, y, z, quest, progress, target, deadline, lastOffer) -> {
         PlayerData d = new PlayerData();
         d.house = house;
         d.away = away;
@@ -44,6 +46,7 @@ public final class PlayerData {
         d.progress = progress;
         d.target = target;
         d.deadline = deadline;
+        d.lastOffer = lastOffer;
         return d;
     }));
 

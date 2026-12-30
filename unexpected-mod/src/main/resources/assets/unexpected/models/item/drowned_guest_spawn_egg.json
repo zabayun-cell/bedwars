@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "unexpected:item/drowned_guest_spawn_egg"
+ }
+}

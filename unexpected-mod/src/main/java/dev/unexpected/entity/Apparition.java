@@ -66,7 +66,15 @@ public class Apparition extends PathfinderMob {
         if (!(level() instanceof ServerLevel level)) {
             return;
         }
-        ServerPlayer player = target == null ? null : level.getServer().getPlayerList().getPlayer(target);
+        if (target == null) {
+            // Dipanggil lewat /summon atau spawn egg: tetap ada, hanya menatap pemain terdekat
+            var near = level.getNearestPlayer(this, 48);
+            if (near != null) {
+                face(near.getEyePosition());
+            }
+            return;
+        }
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(target);
         if (player == null || player.level() != level || player.isSpectator() || tickCount > kind.lifetime) {
             vanish(level);
             return;
@@ -76,32 +84,27 @@ public class Apparition extends PathfinderMob {
         seen |= looked;
         lookTicks = looked ? lookTicks + 1 : 0;
         if (!charging) {
-            lookAt(EntityAnchorArgument.Anchor.EYES, player.getEyePosition());
-            setYBodyRot(getYRot());
-            setYHeadRot(getYRot());
+            face(player.getEyePosition());
         }
-        if (copy) {
+        if (copy || kind.behavior == Kind.Behavior.MIRROR) {
             mirror(player);
             return;
         }
-        switch (kind) {
-            case TALL_MAN -> vanishIf(level, distance < 18);
-            case SMILE -> vanishIf(level, seen && !looked);
-            case PEEKER -> vanishIf(level, distance < 8);
-            case KRAMPUS -> vanishIf(level, distance < 14);
-            case BEDROOM -> vanishIf(level, distance < 2);
-            case GUEST -> vanishIf(level, distance > 24);
-            case LONER -> vanishIf(level, distance < 6 && random.nextInt(60) == 0);
-            case STRANGER -> {
+        switch (kind.behavior) {
+            case FLEE_FAR -> vanishIf(level, distance < 18);
+            case FLEE_NEAR -> vanishIf(level, distance < 14);
+            case SHY -> vanishIf(level, distance < 8);
+            case LOOK_AWAY -> vanishIf(level, distance < 10 || (seen && !looked));
+            case STILL -> vanishIf(level, distance < 4);
+            case SIT -> vanishIf(level, distance > 24);
+            case FADE -> vanishIf(level, distance < 6 && random.nextInt(60) == 0);
+            case APPROACH -> {
                 if (!looked && tickCount % 40 == 0) {
-                    Vec3 step = player.position().subtract(position()).normalize().scale(2);
-                    if (level.noCollision(this, getBoundingBox().move(step))) {
-                        setPos(position().add(step));
-                    }
+                    step(player.position().subtract(position()).normalize().scale(2));
                 }
-                vanishIf(level, distance < 6);
+                vanishIf(level, distance < 5);
             }
-            case FOLLOWER -> {
+            case FOLLOW -> {
                 if (distance > 16 && tickCount % 10 == 0) {
                     getNavigation().moveTo(player, 0.9);
                 } else if (distance <= 14) {
@@ -109,12 +112,25 @@ public class Apparition extends PathfinderMob {
                 }
                 vanishIf(level, lookTicks > 40);
             }
-            case WATCHER -> {
+            case WANDER -> {
+                if (tickCount % 80 == 0) {
+                    getNavigation().moveTo(getX() + random.nextInt(17) - 8, getY(), getZ() + random.nextInt(17) - 8, 0.6);
+                }
+                vanishIf(level, distance < 6);
+            }
+            case TELEPORT -> {
+                if (!looked && seen && tickCount % 60 == 0) {
+                    double angle = random.nextDouble() * Math.PI * 2;
+                    step(player.position().add(Math.cos(angle) * 18, 0, Math.sin(angle) * 18).subtract(position()));
+                    seen = false;
+                }
+                vanishIf(level, distance < 7);
+            }
+            case CHARGE -> {
                 charging |= lookTicks > 5 && tickCount > 40;
                 if (charging) {
-                    Vec3 step = player.position().subtract(position()).normalize().scale(1.4);
-                    setPos(position().add(step));
-                    lookAt(EntityAnchorArgument.Anchor.EYES, player.getEyePosition());
+                    setPos(position().add(player.position().subtract(position()).normalize().scale(1.4)));
+                    face(player.getEyePosition());
                     if (distanceTo(player) < 2.5) {
                         Payloads.jumpscare(player);
                         Effects.sound(player, "jumpscare", player.position(), 1f, 1f);
@@ -122,6 +138,20 @@ public class Apparition extends PathfinderMob {
                     }
                 }
             }
+            default -> {
+            }
+        }
+    }
+
+    private void face(Vec3 at) {
+        lookAt(EntityAnchorArgument.Anchor.EYES, at);
+        setYBodyRot(getYRot());
+        setYHeadRot(getYRot());
+    }
+
+    private void step(Vec3 delta) {
+        if (level().noCollision(this, getBoundingBox().move(delta))) {
+            setPos(position().add(delta));
         }
     }
 
@@ -153,7 +183,9 @@ public class Apparition extends PathfinderMob {
 
     private void vanish(ServerLevel level) {
         if (!isRemoved()) {
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1, getZ(), 12, 0.2, 0.6, 0.2, 0.01);
+            if (dev.unexpected.Unexpected.config().particles) {
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1, getZ(), 12, 0.2, 0.6, 0.2, 0.01);
+            }
             discard();
         }
     }

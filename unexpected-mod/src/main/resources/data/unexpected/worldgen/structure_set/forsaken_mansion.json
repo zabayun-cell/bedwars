@@ -1,0 +1,14 @@
+{
+ "structures": [
+  {
+   "structure": "unexpected:forsaken_mansion",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 34,
+  "separation": 11,
+  "salt": 918273
+ }
+}

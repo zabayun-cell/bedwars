@@ -1,4 +1,4 @@
-# UNEXPECTED 0.1.0 (tahap 1-13, belum dikompilasi)
+# UNEXPECTED 0.2.0 (belum dikompilasi)
 
 ## Build
 1. Pasang JDK 25.
@@ -41,3 +41,11 @@ enam tingkat kelangkaan, konfigurasi, event per pemain untuk multiplayer, aset h
 - Suara dan tekstur sederhana (dibuat lewat skrip tools_gen.py).
 - Tidak ada menu pengaturan di dalam game.
 - Intensitas jumpscare hanya mengubah durasinya.
+
+## Update 0.2.0 (belum dikompilasi/diuji)
+Perbaikan: entitas /summon langsung hilang; /unexpected visit [biome] mendarat di tanah aman, plus /unexpected return.
+Tambahan: 31 entitas + spawn egg + Creative Tab, 6 tingkat rarity (40/25/15/10/7/3), cooldown quest 10 menit,
+11 struktur worldgen (uji dengan /locate structure unexpected:hollow_church di world baru).
+Belum: kategori block/item di Creative Tab, event baru (Distorted Forest s.d. The Leafless), mobil, terowongan,
+radio interaktif, sanity, Encounter Log, ambient per biome, Endless Corridor yang berulang, Something in the Trees,
+kejadian di dalam struktur, pengaturan intensitas fog. Animasi khusus dan suara monster masih sederhana.

@@ -23,6 +23,8 @@ public final class UnexpectedConfig {
     public boolean nightmares = true;
     public boolean ambientSounds = true;
     public boolean biomeEvents = true;
+    public boolean herobrine = true;
+    public boolean particles = true;
     /** Saklar per event, misalnya "the_knock": false. */
     public Map<String, Boolean> events = new LinkedHashMap<>();
 

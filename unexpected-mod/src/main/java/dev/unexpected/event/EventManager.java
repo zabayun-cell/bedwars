@@ -53,11 +53,14 @@ public final class EventManager {
             if (QuestManager.hasQuest(player)) {
                 boost *= 1.4;
             }
-            double wait = (90 + player.getRandom().nextInt(180)) / (config.eventFrequency * boost);
+            // pemeriksaan tiap 2-4 menit; tidak semua menghasilkan encounter
+            double wait = (120 + player.getRandom().nextInt(121)) / (config.eventFrequency * boost);
             NEXT.put(player.getUUID(), now + (long) (20 * wait));
-            HorrorEvent event = pick(player, now);
-            if (event != null) {
-                run(player, event);
+            if (player.getRandom().nextFloat() < 0.7f) {
+                HorrorEvent event = pick(player, now);
+                if (event != null) {
+                    run(player, event);
+                }
             }
         }
     }
@@ -67,36 +70,31 @@ public final class EventManager {
         Map<String, Long> cooldowns = COOLDOWNS.getOrDefault(player.getUUID(), Map.of());
         int nearby = player.level().getEntitiesOfClass(Apparition.class, player.getBoundingBox().inflate(96),
                 a -> a.belongsTo(player)).size();
-        List<HorrorEvent> pool = new ArrayList<>();
-        List<Double> weights = new ArrayList<>();
-        double total = 0;
-        for (HorrorEvent e : EVENTS.values()) {
-            if (!config.isEventEnabled(e.id()) || cooldowns.getOrDefault(e.id(), 0L) > now
-                    || (e.monster() && (nearby >= MAX_ENTITIES || config.monsterFrequency <= 0))
-                    || !e.condition().test(player)) {
-                continue;
+        double roll = player.getRandom().nextDouble() * 100;
+        int tier = 0;
+        for (Rarity r : Rarity.values()) {
+            roll -= r.weight;
+            if (roll < 0) {
+                tier = r.ordinal();
+                break;
             }
-            double weight = e.rarity().weight;
-            if (e.monster()) {
-                weight *= config.monsterFrequency;
-                if (e.rarity().ordinal() >= Rarity.RARE.ordinal()) {
-                    // monsterRarity > 1 membuat monster langka lebih sulit muncul
-                    weight /= Math.max(0.1, config.monsterRarity);
-                }
-            }
-            if (BloodMoon.active(player.level().getServer())
-                    && (e.id().equals("watcher") || e.id().equals("tall_man") || e.id().equals("follower"))) {
-                weight *= 3;
-            }
-            pool.add(e);
-            weights.add(weight);
-            total += weight;
         }
-        double roll = player.getRandom().nextDouble() * total;
-        for (int i = 0; i < pool.size(); i++) {
-            roll -= weights.get(i);
-            if (roll <= 0) {
-                return pool.get(i);
+        // bila tingkat terpilih kosong, turun ke tingkat di bawahnya
+        for (; tier >= 0; tier--) {
+            List<HorrorEvent> pool = new ArrayList<>();
+            for (HorrorEvent e : EVENTS.values()) {
+                if (e.rarity().ordinal() != tier || !config.isEventEnabled(e.id())
+                        || cooldowns.getOrDefault(e.id(), 0L) > now
+                        || (e.monster() && (nearby >= MAX_ENTITIES
+                        || player.getRandom().nextDouble() > config.monsterFrequency))
+                        || (e.id().equals("herobrine") && !config.herobrine)
+                        || !e.condition().test(player)) {
+                    continue;
+                }
+                pool.add(e);
+            }
+            if (!pool.isEmpty()) {
+                return pool.get(player.getRandom().nextInt(pool.size()));
             }
         }
         return null;

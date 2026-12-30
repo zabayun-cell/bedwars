@@ -3,7 +3,12 @@ package dev.unexpected;
 import dev.unexpected.entity.Apparition;
 import dev.unexpected.entity.Kind;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.Registry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -20,6 +25,7 @@ import java.util.Map;
 
 public final class ModContent {
     public static final Map<Kind, EntityType<Apparition>> ENTITIES = new EnumMap<>(Kind.class);
+    public static final Map<Kind, Item> EGGS = new EnumMap<>(Kind.class);
     public static final Map<String, SoundEvent> SOUNDS = new HashMap<>();
     public static final ResourceKey<Level> UNKNOWN = dimension("unknown");
     public static final ResourceKey<Level> HOUSE = dimension("house");
@@ -52,7 +58,19 @@ public final class ModContent {
                     .add(Attributes.FOLLOW_RANGE, 64)
                     .add(Attributes.SCALE, kind.scale));
             ENTITIES.put(kind, type);
+
+            String sound = "spawn_" + kind.id();
+            SOUNDS.put(sound, Registry.register(BuiltInRegistries.SOUND_EVENT, id(sound),
+                    SoundEvent.createVariableRangeEvent(id(sound))));
+            ResourceKey<Item> egg = ResourceKey.create(Registries.ITEM, id(kind.id() + "_spawn_egg"));
+            EGGS.put(kind, Registry.register(BuiltInRegistries.ITEM, egg,
+                    new SpawnEggItem(new Item.Properties().spawnEgg(type).setId(egg))));
         }
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("main"), FabricItemGroup.builder()
+                .title(Component.literal("UNEXPECTED"))
+                .icon(() -> new ItemStack(EGGS.get(Kind.HEROBRINE)))
+                .displayItems((parameters, output) -> EGGS.values().forEach(output::accept))
+                .build());
     }
 
     private ModContent() {

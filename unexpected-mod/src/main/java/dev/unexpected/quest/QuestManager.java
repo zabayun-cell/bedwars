@@ -111,7 +111,14 @@ public final class QuestManager {
             return;
         }
         if (d.quest.isEmpty()) {
-            if (Unexpected.config().nightQuests && Effects.night(level) && player.getRandom().nextInt(900) == 0) {
+            // satu kesempatan tiap minimal 10 menit nyata, peluang 40%
+            long clock = System.currentTimeMillis();
+            if (Unexpected.config().nightQuests && Effects.night(level) && clock - d.lastOffer >= 600_000) {
+                d.lastOffer = clock;
+                dirty(player);
+                if (player.getRandom().nextInt(5) >= 2) {
+                    return;
+                }
                 offer(player, IDS[player.getRandom().nextInt(IDS.length)]);
             }
             return;

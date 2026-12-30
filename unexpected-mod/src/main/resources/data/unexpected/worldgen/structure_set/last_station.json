@@ -1,0 +1,14 @@
+{
+ "structures": [
+  {
+   "structure": "unexpected:last_station",
+   "weight": 1
+  }
+ ],
+ "placement": {
+  "type": "minecraft:random_spread",
+  "spacing": 29,
+  "separation": 9,
+  "salt": 981625
+ }
+}

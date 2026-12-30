@@ -41,42 +41,51 @@ public final class Encounters {
         Predicate<ServerPlayer> indoors = p -> !p.level().canSeeSky(p.blockPosition())
                 && p.getY() > p.level().getSeaLevel() - 4;
 
-        // Entitas
-        monster(Kind.KRAMPUS, p -> night(p.level()) && (christmas() || Effects.biome(p).contains("frozen")
-                || Effects.biome(p).contains("snow")), p -> {
-            Effects.sound(p, "krampus", Effects.around(p, 14), 1f, 0.8f);
-            // Kadang hanya suara
-            return p.getRandom().nextInt(3) == 0 || spawn(p, Kind.KRAMPUS, Effects.surface(p, 28, 40), false);
-        });
-        monster(Kind.TALL_MAN, forest, p -> spawn(p, Kind.TALL_MAN, Effects.surface(p, 30, 48), false));
-        monster(Kind.SMILE, indoors.or(p -> Effects.biome(p).contains("village")
-                        || Effects.biome(p).contains("institution")),
-                p -> spawn(p, Kind.SMILE, Effects.surface(p, 16, 28), false));
-        monster(Kind.WATCHER, dark, p -> spawn(p, Kind.WATCHER, Effects.surface(p, 24, 36), false));
-        monster(Kind.PEEKER, any, p -> spawn(p, Kind.PEEKER,
-                indoors.test(p) ? Effects.nearby(p, 9) : Effects.surface(p, 14, 24), false));
-        monster(Kind.STRANGER, any, p -> spawn(p, Kind.STRANGER, Effects.surface(p, 24, 36), false));
-        monster(Kind.GUEST, indoors, p -> spawn(p, Kind.GUEST, chair(p), false));
-        monster(Kind.FOLLOWER, dark, p -> spawn(p, Kind.FOLLOWER, Effects.surface(p, 16, 24), false));
-        monster(Kind.BEDROOM, indoors.and(dark), p -> spawn(p, Kind.BEDROOM, Effects.nearby(p, 6), false));
-        monster(Kind.LONER, any, p -> spawn(p, Kind.LONER, Effects.surface(p, 20, 34), false));
+        // Entitas. Sebagian punya syarat khusus, sisanya muncul di malam hari atau biome hutan.
+        for (Kind kind : Kind.values()) {
+            Predicate<ServerPlayer> when = switch (kind) {
+                case KRAMPUS -> p -> night(p.level()) && (christmas() || Effects.biome(p).contains("frozen")
+                        || Effects.biome(p).contains("snow"));
+                case GUEST, RESIDENT, DOORFRAME -> indoors;
+                case BEDROOM, SLEEPLESS -> indoors.and(dark);
+                case DROWNED_GUEST, DEEPWATCHER -> p -> Effects.biome(p).contains("swamp")
+                        || Effects.biome(p).contains("drowned") || Effects.biome(p).contains("ocean");
+                case TALL_MAN, FARAWAY -> forest;
+                case PEEKER, LONER, WANDERER, OBSERVER, STRANGER, LITTLE_ONE -> any;
+                case LAST_VISITOR, BLACKOUT -> p -> BloodMoon.active(p.level().getServer());
+                case HEROBRINE -> forest;
+                default -> dark;
+            };
+            monster(kind, when, p -> {
+                BlockPos pos = switch (kind) {
+                    case GUEST -> chair(p);
+                    case RESIDENT, DOORFRAME, BEDROOM, SLEEPLESS -> Effects.nearby(p, 8);
+                    default -> Effects.surface(p, 22, 40);
+                };
+                boolean done = spawn(p, kind, pos, false);
+                if (done && kind == Kind.HEROBRINE) {
+                    Structures.sign(p);
+                }
+                return done;
+            });
+        }
 
         // Random encounters
         add("visitor", Rarity.UNCOMMON, 600, true, any,
                 p -> spawn(p, Kind.LONER, Effects.surface(p, 36, 48), false));
-        add("copy", Rarity.VERY_RARE, 1200, true, any,
+        add("copy", Rarity.EPIC, 1200, true, any,
                 p -> spawn(p, Kind.STRANGER, Effects.surface(p, 20, 28), true));
         add("knock", Rarity.UNCOMMON, 300, false, indoors, p -> sound(p, "knock", 8));
         add("footsteps", Rarity.COMMON, 180, false, any, p -> {
             Effects.sound(p, "footstep", p.position().subtract(p.getViewVector(1f).scale(4)), 1f, 0.9f);
             return true;
         });
-        add("message", Rarity.VERY_RARE, 1800, false, any, p -> {
+        add("message", Rarity.EPIC, 1800, false, any, p -> {
             p.sendSystemMessage(Component.literal(MESSAGES[p.getRandom().nextInt(MESSAGES.length)]));
             return true;
         });
         add("disappearance", Rarity.RARE, 900, false, dark, Encounters::snuffTorch);
-        add("mimic", Rarity.VERY_RARE, 2400, false, any, Structures::mimic);
+        add("mimic", Rarity.EPIC, 2400, false, any, Structures::mimic);
         add("sign", Rarity.RARE, 1200, false, forest, Structures::sign);
         add("abandoned_item", Rarity.RARE, 900, false, any, p -> {
             BlockPos pos = Effects.surface(p, 16, 32);
@@ -89,7 +98,7 @@ public final class Encounters {
                     items[p.getRandom().nextInt(items.length)]));
             return true;
         });
-        add("impossible_door", Rarity.EXTREMELY_RARE, 3600, false, forest, ImpossibleDoor::appear);
+        add("impossible_door", Rarity.LEGENDARY, 3600, false, forest, ImpossibleDoor::appear);
 
         // Lingkungan dinamis
         add("branch", Rarity.COMMON, 120, false, forest, p -> sound(p, "branch", 10));
@@ -106,7 +115,7 @@ public final class Encounters {
                     600, 10, 4, 10, 0.01);
             return true;
         });
-        add("before_dawn", Rarity.SECRET, 3600, false, p -> {
+        add("before_dawn", Rarity.MYTHICAL, 3600, false, p -> {
             long t = p.level().getDayTime() % 24000;
             return t > 21500 && t < 23000;
         }, p -> {
@@ -123,7 +132,7 @@ public final class Encounters {
     }
 
     private static void monster(Kind kind, Predicate<ServerPlayer> condition, Predicate<ServerPlayer> action) {
-        add(kind.id(), kind.rarity, kind.lifetime / 20 + 300, true, condition, action);
+        add(kind.id(), kind.rarity, kind == Kind.HEROBRINE ? 3600 : kind.lifetime / 20 + 300, true, condition, action);
     }
 
     private static boolean christmas() {
@@ -151,8 +160,10 @@ public final class Encounters {
         entity.snapTo(at.x, at.y, at.z, 0, 0);
         entity.haunt(player, copy);
         boolean added = level.addFreshEntity(entity);
-        if (added && Unexpected.config().ambientSounds && player.getRandom().nextInt(4) == 0) {
-            Effects.sound(player, "monster", at, 0.6f, 0.7f);
+        if (added && Unexpected.config().ambientSounds && player.getRandom().nextInt(3) != 0) {
+            // posisi suara sengaja digeser agar tidak membocorkan letak monster
+            Effects.sound(player, "spawn_" + kind.id(), at.add(player.getRandom().nextInt(17) - 8, 0,
+                    player.getRandom().nextInt(17) - 8), 1.5f, 0.9f + player.getRandom().nextFloat() * .2f);
         }
         return added;
     }

@@ -1,0 +1,26 @@
+{
+ "values": [
+  "unexpected:ashen_land",
+  "unexpected:broken_reality",
+  "unexpected:crimson_woods",
+  "unexpected:deadwood",
+  "unexpected:drowned_forest",
+  "unexpected:empty_institution",
+  "unexpected:endless_forest",
+  "unexpected:forgotten_place",
+  "unexpected:forgotten_village",
+  "unexpected:forgotten_woods",
+  "unexpected:frozen_silence",
+  "unexpected:hollow_swamp",
+  "unexpected:lost_time",
+  "unexpected:nowhere",
+  "unexpected:pale_silence",
+  "unexpected:silent_garden",
+  "minecraft:forest",
+  "minecraft:dark_forest",
+  "minecraft:taiga",
+  "minecraft:plains",
+  "minecraft:snowy_plains",
+  "minecraft:swamp"
+ ]
+}

@@ -58,5 +58,191 @@
    "unexpected:bloodmoon"
   ],
   "subtitle": "subtitles.unexpected.bloodmoon"
+ },
+ "spawn_krampus": {
+  "sounds": [
+   "unexpected:spawn_krampus"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_tall_man": {
+  "sounds": [
+   "unexpected:spawn_tall_man"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_smile": {
+  "sounds": [
+   "unexpected:spawn_smile"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_watcher": {
+  "sounds": [
+   "unexpected:spawn_watcher"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_peeker": {
+  "sounds": [
+   "unexpected:spawn_peeker"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_stranger": {
+  "sounds": [
+   "unexpected:spawn_stranger"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_guest": {
+  "sounds": [
+   "unexpected:spawn_guest"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_follower": {
+  "sounds": [
+   "unexpected:spawn_follower"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_bedroom": {
+  "sounds": [
+   "unexpected:spawn_bedroom"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_loner": {
+  "sounds": [
+   "unexpected:spawn_loner"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_hollow": {
+  "sounds": [
+   "unexpected:spawn_hollow"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_crawler": {
+  "sounds": [
+   "unexpected:spawn_crawler"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_observer": {
+  "sounds": [
+   "unexpected:spawn_observer"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_blackout": {
+  "sounds": [
+   "unexpected:spawn_blackout"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_resident": {
+  "sounds": [
+   "unexpected:spawn_resident"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_drowned_guest": {
+  "sounds": [
+   "unexpected:spawn_drowned_guest"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_longneck": {
+  "sounds": [
+   "unexpected:spawn_longneck"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_wanderer": {
+  "sounds": [
+   "unexpected:spawn_wanderer"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_colossus": {
+  "sounds": [
+   "unexpected:spawn_colossus"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_distorted": {
+  "sounds": [
+   "unexpected:spawn_distorted"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_little_one": {
+  "sounds": [
+   "unexpected:spawn_little_one"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_doorframe": {
+  "sounds": [
+   "unexpected:spawn_doorframe"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_drifter": {
+  "sounds": [
+   "unexpected:spawn_drifter"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_deepwatcher": {
+  "sounds": [
+   "unexpected:spawn_deepwatcher"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_pale": {
+  "sounds": [
+   "unexpected:spawn_pale"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_sleepless": {
+  "sounds": [
+   "unexpected:spawn_sleepless"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_impostor": {
+  "sounds": [
+   "unexpected:spawn_impostor"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_lamplighter": {
+  "sounds": [
+   "unexpected:spawn_lamplighter"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_faraway": {
+  "sounds": [
+   "unexpected:spawn_faraway"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_last_visitor": {
+  "sounds": [
+   "unexpected:spawn_last_visitor"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
+ },
+ "spawn_herobrine": {
+  "sounds": [
+   "unexpected:spawn_herobrine"
+  ],
+  "subtitle": "subtitles.unexpected.spawn"
  }
 }
