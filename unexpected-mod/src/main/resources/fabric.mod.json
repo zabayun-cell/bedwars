@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "unexpected",
+  "version": "${version}",
+  "name": "UNEXPECTED",
+  "description": "Mod horror eksplorasi. Versi 0.1.0 (belum diuji).",
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.unexpected.Unexpected"],
+    "client": ["dev.unexpected.client.UnexpectedClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

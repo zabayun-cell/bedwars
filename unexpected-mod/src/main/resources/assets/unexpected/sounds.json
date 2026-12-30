@@ -1,0 +1,62 @@
+{
+ "forest": {
+  "sounds": [
+   "unexpected:forest"
+  ],
+  "subtitle": "subtitles.unexpected.forest"
+ },
+ "whisper": {
+  "sounds": [
+   "unexpected:whisper"
+  ],
+  "subtitle": "subtitles.unexpected.whisper"
+ },
+ "footstep": {
+  "sounds": [
+   "unexpected:footstep"
+  ],
+  "subtitle": "subtitles.unexpected.footstep"
+ },
+ "knock": {
+  "sounds": [
+   "unexpected:knock"
+  ],
+  "subtitle": "subtitles.unexpected.knock"
+ },
+ "wind": {
+  "sounds": [
+   "unexpected:wind"
+  ],
+  "subtitle": "subtitles.unexpected.wind"
+ },
+ "branch": {
+  "sounds": [
+   "unexpected:branch"
+  ],
+  "subtitle": "subtitles.unexpected.branch"
+ },
+ "monster": {
+  "sounds": [
+   "unexpected:monster"
+  ],
+  "subtitle": "subtitles.unexpected.monster"
+ },
+ "krampus": {
+  "sounds": [
+   "unexpected:krampus"
+  ],
+  "subtitle": "subtitles.unexpected.krampus"
+ },
+ "jumpscare": {
+  "sounds": [
+   "unexpected:jumpscare"
+  ],
+  "subtitle": "subtitles.unexpected.jumpscare"
+ },
+ "bloodmoon": {
+  "sounds": [
+   "unexpected:bloodmoon"
+  ],
+  "subtitle": "subtitles.unexpected.bloodmoon"
+ }
+}

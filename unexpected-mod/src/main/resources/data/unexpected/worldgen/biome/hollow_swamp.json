@@ -1,0 +1,38 @@
+{
+ "attributes": {
+  "minecraft:visual/fog_color": "#53684a",
+  "minecraft:visual/fog_start_distance": 4.0,
+  "minecraft:visual/fog_end_distance": 72.0,
+  "minecraft:visual/sky_color": "#66755a",
+  "minecraft:visual/water_fog_color": "#1f2d33"
+ },
+ "carvers": [],
+ "downfall": 0.9,
+ "effects": {
+  "water_color": "#3b4a3a",
+  "grass_color": "#4c5a34",
+  "foliage_color": "#4c5a34"
+ },
+ "features": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [
+   "minecraft:trees_swamp",
+   "minecraft:brown_mushroom_normal",
+   "minecraft:red_mushroom_normal",
+   "minecraft:seagrass_swamp"
+  ],
+  []
+ ],
+ "has_precipitation": true,
+ "spawn_costs": {},
+ "spawners": {},
+ "temperature": 0.7
+}
