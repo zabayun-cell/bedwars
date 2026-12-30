@@ -26,7 +26,7 @@ public final class UnexpectedClient implements ClientModInitializer {
                     context -> new ApparitionRenderer(context, kind));
         }
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Screen.TYPE, (payload, context) -> {
-            if (payload.type() == Payloads.JUMPSCARE) {
+            if (payload.kind() == Payloads.JUMPSCARE) {
                 scareTicks = payload.value();
             } else {
                 tint = payload.value();

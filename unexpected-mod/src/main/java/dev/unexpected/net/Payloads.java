@@ -16,11 +16,11 @@ public final class Payloads {
     public static final int TINT = 0;
     public static final int JUMPSCARE = 1;
 
-    /** @param value untuk TINT: warna ARGB; untuk JUMPSCARE: durasi tick. @param ticks lama tint */
-    public record Screen(int type, int value, int ticks) implements CustomPacketPayload {
+    /** @param kind TINT atau JUMPSCARE. @param value untuk TINT: warna ARGB; untuk JUMPSCARE: durasi tick. @param ticks lama tint */
+    public record Screen(int kind, int value, int ticks) implements CustomPacketPayload {
         public static final Type<Screen> TYPE = new Type<>(ModContent.id("screen"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Screen> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, Screen::type,
+                ByteBufCodecs.VAR_INT, Screen::kind,
                 ByteBufCodecs.INT, Screen::value,
                 ByteBufCodecs.VAR_INT, Screen::ticks,
                 Screen::new);
